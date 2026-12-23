@@ -1,0 +1,886 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SCHOLVENZA – School Admin</title>
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --input-bg: #f8fafc;
+      --primary: #4f46e5;
+      --primary-soft: #eef2ff;
+      --navy: #0f172a;
+      --success: #10b981;
+      --danger: #ef4444;
+      --warn: #f59e0b;
+      --wa: #16a34a;
+      --shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
+    }
+    [data-theme="dark"] {
+      --bg: #0b1120;
+      --card: #111827;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: #1f2937;
+      --input-bg: #0b1120;
+      --primary: #6366f1;
+      --primary-soft: #1e1b4b;
+      --navy: #e2e8f0;
+      --shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding: 12px 12px 32px; transition: 0.2s; }
+    .wrap { max-width: 560px; margin: 0 auto; }
+
+    /* Header */
+    header {
+      display: flex; justify-content: space-between; align-items: center;
+      background: var(--card); padding: 12px 14px; border-radius: 16px;
+      border: 1px solid var(--border); box-shadow: var(--shadow); margin-bottom: 14px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .brand-logo {
+      width: 38px; height: 38px; border-radius: 10px; object-fit: contain;
+      background: #fff; border: 1px solid var(--border); padding: 2px; flex-shrink: 0;
+    }
+    header h2 { font-size: 15px; font-weight: 800; color: var(--navy); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    header p { font-size: 11px; color: var(--muted); font-weight: 600; }
+    .hdr-actions { display: flex; gap: 6px; }
+    .chip-btn {
+      background: var(--input-bg); color: var(--text); border: 1px solid var(--border);
+      padding: 7px 10px; border-radius: 10px; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .logout-btn {
+      background: var(--danger); color: #fff; border: none;
+      padding: 7px 11px; border-radius: 10px; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+
+    /* Profile Hero Banner */
+    .hero {
+      background: linear-gradient(135deg, #312e81, #4f46e5);
+      color: #fff; border-radius: 20px; padding: 16px;
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 14px; box-shadow: 0 8px 20px rgba(79,70,229,0.22);
+    }
+    .hero-left { display: flex; align-items: center; gap: 12px; }
+    .hero-avatar {
+      width: 48px; height: 48px; border-radius: 14px; background: rgba(255,255,255,0.2);
+      display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 800;
+    }
+    .hero h3 { font-size: 15px; font-weight: 800; }
+    .hero p { font-size: 11.5px; opacity: 0.9; margin-top: 2px; }
+    .hero-tag {
+      background: rgba(255,255,255,0.2); padding: 5px 10px; border-radius: 99px;
+      font-size: 11px; font-weight: 700;
+    }
+
+    /* 4 KPI Cards */
+    .kpi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+    .kpi {
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+      padding: 14px; box-shadow: var(--shadow); cursor: pointer;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .kpi span { font-size: 11.5px; color: var(--muted); font-weight: 600; display: block; }
+    .kpi h3 { font-size: 20px; font-weight: 800; color: var(--text); margin-top: 4px; }
+    .kpi-arrow {
+      width: 30px; height: 30px; border-radius: 10px;
+      display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 800;
+    }
+    .ka-blue { background: #e0e7ff; color: #4338ca; }
+    .ka-green { background: #dcfce7; color: #15803d; }
+    .ka-amber { background: #fef3c7; color: #b45309; }
+    .ka-pink { background: #fce7f3; color: #be185d; }
+
+    /* Cards & Charts */
+    .card {
+      background: var(--card); padding: 16px; border-radius: 18px;
+      border: 1px solid var(--border); box-shadow: var(--shadow); margin-bottom: 14px;
+    }
+    .card-hdr { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .card-hdr h3 { font-size: 14.5px; font-weight: 800; color: var(--navy); }
+    .mini-btn {
+      background: var(--primary-soft); color: var(--primary); border: none;
+      padding: 6px 10px; border-radius: 8px; font-size: 11.5px; font-weight: 700; cursor: pointer;
+    }
+
+    /* Donut Chart */
+    .donut-row { display: flex; align-items: center; gap: 18px; }
+    .donut {
+      width: 116px; height: 116px; border-radius: 50%; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      background: conic-gradient(#10b981 0% 100%, #ef4444 100% 100%);
+    }
+    .donut-hole {
+      width: 78px; height: 78px; border-radius: 50%; background: var(--card);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+    }
+    .donut-hole b { font-size: 14px; font-weight: 800; color: var(--text); }
+    .donut-hole span { font-size: 9.5px; color: var(--muted); font-weight: 600; }
+    .donut-stats { flex: 1; display: flex; flex-direction: column; gap: 10px; }
+    .ds-pill {
+      padding: 9px 12px; border-radius: 12px; background: var(--input-bg);
+      border: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center;
+      font-size: 12.5px; font-weight: 700;
+    }
+    .ds-pill.inc b { color: #10b981; }
+    .ds-pill.exp b { color: #ef4444; }
+
+    /* 7-Day Bar Chart */
+    .bar-chart {
+      display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px;
+      align-items: end; height: 130px; padding-top: 18px;
+      border-bottom: 1px solid var(--border);
+    }
+    .bar-col { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; gap: 4px; }
+    .bar-val { font-size: 9.5px; color: var(--muted); font-weight: 700; }
+    .bar-fill {
+      width: 100%; max-width: 24px; min-height: 4px; border-radius: 8px 8px 3px 3px;
+      background: linear-gradient(180deg, #6366f1, #4f46e5); transition: height 0.4s;
+    }
+    .bar-labels { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; text-align: center; margin-top: 6px; font-size: 10.5px; color: var(--muted); font-weight: 700; }
+
+    /* Modules Grid */
+    .mod-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px 8px; }
+    .mod-tile {
+      display: flex; flex-direction: column; align-items: center; gap: 6px;
+      background: none; border: none; cursor: pointer; text-decoration: none; color: var(--text);
+    }
+    .mod-ico {
+      width: 48px; height: 48px; border-radius: 14px;
+      display: flex; align-items: center; justify-content: center; font-size: 20px;
+    }
+    .mod-tile span { font-size: 11px; font-weight: 600; text-align: center; line-height: 1.2; color: var(--text); }
+
+    /* Tabs */
+    .tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-bottom: 12px; }
+    .tab-btn {
+      padding: 9px 4px; border-radius: 11px; border: 1px solid var(--border);
+      background: var(--card); color: var(--text); font-size: 11px; font-weight: 700; cursor: pointer;
+    }
+    .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    /* Forms & Lists */
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    label { display: block; font-size: 11px; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
+    input, select {
+      width: 100%; padding: 10px; margin-bottom: 10px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--input-bg); color: var(--text); font-size: 13px;
+    }
+    .btn {
+      background: var(--primary); color: #fff; border: none; padding: 12px;
+      border-radius: 12px; font-weight: 700; font-size: 13.5px; cursor: pointer; width: 100%;
+    }
+    .item {
+      background: var(--input-bg); padding: 12px; border-radius: 12px;
+      border: 1px solid var(--border); margin-top: 10px;
+    }
+    .item-meta { font-size: 12px; color: var(--muted); margin-top: 4px; line-height: 1.5; }
+    .share-row { display: flex; gap: 6px; margin-top: 10px; }
+    .wa-btn, .sms-btn, .del-btn, .view-btn {
+      flex: 1; padding: 7px; border-radius: 8px; border: none;
+      font-size: 11.5px; font-weight: 700; cursor: pointer; text-align: center; text-decoration: none;
+    }
+    .wa-btn { background: var(--wa); color: #fff; }
+    .sms-btn { background: #0284c7; color: #fff; }
+    .view-btn { background: var(--primary-soft); color: var(--primary); }
+    .del-btn { background: var(--card); color: var(--danger); border: 1px solid var(--border); }
+    .msg { font-size: 12px; text-align: center; margin-top: 8px; min-height: 16px; font-weight: 600; }
+    .cred-box {
+      background: #dbeafe; color: #1e3a8a; padding: 12px; border-radius: 10px;
+      font-size: 12px; margin-top: 10px; display: none; line-height: 1.6;
+    }
+    .hidden { display: none !important; }
+
+    /* Staff Detail Modal */
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(15,23,42,0.55); z-index: 90;
+      display: none; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-bg.open { display: flex; }
+    .modal {
+      background: var(--card); width: 100%; max-width: 420px; border-radius: 20px;
+      overflow: hidden; box-shadow: 0 20px 40px rgba(0,0,0,0.25);
+    }
+    .modal-top {
+      background: linear-gradient(135deg, #1e3a8a, #4f46e5); color: #fff;
+      padding: 20px 16px; text-align: center; position: relative;
+    }
+    .modal-close {
+      position: absolute; top: 12px; right: 12px; width: 30px; height: 30px;
+      border-radius: 50%; border: none; background: rgba(255,255,255,0.2); color: #fff;
+      font-weight: 800; cursor: pointer;
+    }
+    .modal-body { padding: 14px 16px 18px; }
+    .detail-row {
+      display: flex; justify-content: space-between; padding: 9px 10px;
+      background: var(--input-bg); border: 1px solid var(--border);
+      border-radius: 10px; margin-bottom: 7px; font-size: 12.5px;
+    }
+    .detail-row span { color: var(--muted); font-weight: 600; }
+    .detail-row b { color: var(--text); }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <img src="logo.png" alt="SCHOLVENZA" class="brand-logo" />
+      <div>
+        <h2 id="schoolTitle">SCHOLVENZA</h2>
+        <p id="schoolCodeBadge">School Code: Loading...</p>
+      </div>
+    </div>
+    <div class="hdr-actions">
+      <button class="chip-btn" id="themeToggle">🌙</button>
+      <button class="logout-btn" onclick="logout()">Logout</button>
+    </div>
+  </header>
+
+  <!-- Navigation Tabs -->
+  <div class="tabs">
+    <button class="tab-btn active" id="tabDash" onclick="switchTab('dash')">Dashboard</button>
+    <button class="tab-btn" id="tabStudents" onclick="switchTab('students')">Students</button>
+    <button class="tab-btn" id="tabTeachers" onclick="switchTab('teachers')">Staff</button>
+    <button class="tab-btn" id="tabFinance" onclick="switchTab('finance')">Accounts</button>
+    <button class="tab-btn" id="tabEvents" onclick="switchTab('events')">Events</button>
+  </div>
+
+  <!-- TAB 1: MODERN DASHBOARD -->
+  <div id="dashSection">
+    <div class="hero">
+      <div class="hero-left">
+        <div class="hero-avatar">A</div>
+        <div>
+          <h3 id="heroSchoolName">School Admin</h3>
+          <p id="heroSub">SCHOLVENZA ERP • 2026-27</p>
+        </div>
+      </div>
+      <span class="hero-tag">ADMIN</span>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi" onclick="switchTab('finance')">
+        <div><span>Fee Collection</span><h3 id="kpiFees">₹0</h3></div>
+        <div class="kpi-arrow ka-green">→</div>
+      </div>
+      <div class="kpi" onclick="switchTab('events')">
+        <div><span>Notices / Events</span><h3 id="kpiEvents">0</h3></div>
+        <div class="kpi-arrow ka-amber">→</div>
+      </div>
+      <div class="kpi" onclick="switchTab('students')">
+        <div><span>Student Strength</span><h3 id="kpiStudents">0</h3></div>
+        <div class="kpi-arrow ka-blue">→</div>
+      </div>
+      <div class="kpi" onclick="switchTab('teachers')">
+        <div><span>Staff Strength</span><h3 id="kpiStaff">0</h3></div>
+        <div class="kpi-arrow ka-pink">→</div>
+      </div>
+    </div>
+
+    <!-- Income vs Expenses Monthly Donut -->
+    <div class="card">
+      <div class="card-hdr">
+        <h3>Income & Expenses (Monthly)</h3>
+        <button class="mini-btn" onclick="switchTab('finance')">+ Add</button>
+      </div>
+      <div class="donut-row">
+        <div class="donut" id="incExpDonut">
+          <div class="donut-hole">
+            <b id="netBalTxt">₹0</b>
+            <span>Net Balance</span>
+          </div>
+        </div>
+        <div class="donut-stats">
+          <div class="ds-pill inc"><span>Income</span><b id="totIncTxt">₹0</b></div>
+          <div class="ds-pill exp"><span>Expenses</span><b id="totExpTxt">₹0</b></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Fee Collection 7 Days Bar Chart -->
+    <div class="card">
+      <div class="card-hdr">
+        <h3>Fee Collection (Last 7 Days)</h3>
+        <button class="mini-btn" onclick="switchTab('finance')">Report</button>
+      </div>
+      <div class="bar-chart" id="bar7Days"></div>
+      <div class="bar-labels" id="bar7Labels"></div>
+    </div>
+
+    <!-- Quick Modules Grid -->
+    <div class="card">
+      <div class="card-hdr"><h3>All School Modules</h3></div>
+      <div class="mod-grid">
+        <a href="fees.html" class="mod-tile"><div class="mod-ico" style="background:#dcfce7;">💰</div><span>Fees</span></a>
+        <a href="idcards.html" class="mod-tile"><div class="mod-ico" style="background:#e0e7ff;">🪪</div><span>ID Cards</span></a>
+        <a href="reportcard.html" class="mod-tile"><div class="mod-ico" style="background:#ccfbf1;">📊</div><span>Reports</span></a>
+        <button class="mod-tile" onclick="switchTab('teachers')"><div class="mod-ico" style="background:#fce7f3;">👨‍🏫</div><span>Staff</span></button>
+        <button class="mod-tile" onclick="switchTab('students')"><div class="mod-ico" style="background:#dbeafe;">🎓</div><span>Students</span></button>
+        <button class="mod-tile" onclick="switchTab('events')"><div class="mod-ico" style="background:#fef3c7;">🔔</div><span>E-Notice</span></button>
+        <button class="mod-tile" onclick="switchTab('finance')"><div class="mod-ico" style="background:#f3e8fd;">🧾</div><span>Expenses</span></button>
+        <button class="mod-tile" onclick="switchTab('events')"><div class="mod-ico" style="background:#ffedd5;">🖼️</div><span>Gallery</span></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 2: STUDENTS -->
+  <div id="studentsSection" class="hidden">
+    <div class="card">
+      <div class="card-hdr"><h3>New Student Admission (+ Parent Login)</h3></div>
+      <div class="grid-2">
+        <div><label>School Code *</label><input type="text" id="schoolCode" placeholder="e.g. SCH101" /></div>
+        <div><label>Admission No. (Auto if blank)</label><input type="text" id="admNo" placeholder="e.g. 202600125" /></div>
+      </div>
+      <label>Student Full Name *</label>
+      <input type="text" id="studentName" placeholder="Full name" />
+      <div class="grid-2">
+        <div>
+          <label>Class *</label>
+          <select id="studentClass">
+            <option value="Pre-Nursery">Pre-Nursery</option><option value="Nursery">Nursery</option>
+            <option value="LKG">LKG</option><option value="UKG">UKG</option>
+            <option value="Class 1">Class 1</option><option value="Class 2">Class 2</option>
+            <option value="Class 3">Class 3</option><option value="Class 4">Class 4</option>
+            <option value="Class 5">Class 5</option><option value="Class 6">Class 6</option>
+            <option value="Class 7">Class 7</option><option value="Class 8">Class 8</option>
+            <option value="Class 9">Class 9</option><option value="Class 10">Class 10</option>
+            <option value="Class 11">Class 11</option><option value="Class 12">Class 12</option>
+          </select>
+        </div>
+        <div><label>Section</label><input type="text" id="studentSection" value="A" placeholder="A" /></div>
+      </div>
+      <div class="grid-2">
+        <div><label>Father / Guardian Name *</label><input type="text" id="fatherName" placeholder="Father name" /></div>
+        <div><label>Parent Mobile / WhatsApp *</label><input type="tel" id="parentPhone" placeholder="10-digit number" /></div>
+      </div>
+      <label>Temporary Parent Password * (min 6 chars)</label>
+      <input type="text" id="parentPassword" value="Parent@123" />
+      <button class="btn" onclick="admitStudent()">Save Admission & Create Parent Login</button>
+      <p id="statusMsg" class="msg"></p>
+      <div id="credBox" class="cred-box"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-hdr"><h3>Admitted Students</h3></div>
+      <input type="text" id="searchBox" placeholder="Search by name, admission no. or class..." oninput="renderStudents()" />
+      <div id="studentList"><p class="item-meta">Loading students...</p></div>
+    </div>
+  </div>
+
+  <!-- TAB 3: STAFF / TEACHERS -->
+  <div id="teachersSection" class="hidden">
+    <div class="card">
+      <div class="card-hdr"><h3>Add New Staff (+ Teacher Login)</h3></div>
+      <div class="grid-2">
+        <div><label>Employee ID (Auto if blank)</label><input type="text" id="empId" placeholder="e.g. TCH101" /></div>
+        <div><label>Qualification</label><input type="text" id="tQualification" placeholder="e.g. B.Sc, B.Ed" /></div>
+      </div>
+      <label>Staff Full Name *</label>
+      <input type="text" id="tName" placeholder="Full name" />
+      <div class="grid-2">
+        <div><label>Subject / Dept *</label><input type="text" id="tSubject" placeholder="e.g. Mathematics" /></div>
+        <div><label>Mobile / WhatsApp *</label><input type="tel" id="tPhone" placeholder="10-digit number" /></div>
+      </div>
+      <div class="grid-2">
+        <div>
+          <label>Assigned Class</label>
+          <select id="tClass">
+            <option value="All">All Classes</option>
+            <option value="Nursery">Nursery</option><option value="LKG">LKG</option><option value="UKG">UKG</option>
+            <option value="Class 1">Class 1</option><option value="Class 2">Class 2</option>
+            <option value="Class 3">Class 3</option><option value="Class 4">Class 4</option>
+            <option value="Class 5">Class 5</option><option value="Class 6">Class 6</option>
+            <option value="Class 7">Class 7</option><option value="Class 8">Class 8</option>
+            <option value="Class 9">Class 9</option><option value="Class 10">Class 10</option>
+            <option value="Class 11">Class 11</option><option value="Class 12">Class 12</option>
+          </select>
+        </div>
+        <div><label>Section</label><input type="text" id="tSection" value="A" /></div>
+      </div>
+      <label>Teacher Login Email *</label>
+      <input type="email" id="tEmail" placeholder="teacher@school.com" />
+      <label>Temporary Password * (min 6 chars)</label>
+      <input type="text" id="tPassword" value="Teacher@123" />
+      <button class="btn" onclick="addTeacher()">Save Staff & Create Login</button>
+      <p id="tStatusMsg" class="msg"></p>
+      <div id="tCredBox" class="cred-box"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-hdr"><h3>School Staff Directory</h3></div>
+      <input type="text" id="tSearchBox" placeholder="Search by name, subject or ID..." oninput="renderTeachers()" />
+      <div id="teacherList"><p class="item-meta">Loading staff...</p></div>
+    </div>
+  </div>
+
+  <!-- TAB 4: ACCOUNTS (EXPENSES & FEE REPORT FILTER) -->
+  <div id="financeSection" class="hidden">
+    <div class="card">
+      <div class="card-hdr"><h3>Add Income / Expense Voucher</h3></div>
+      <div class="grid-2">
+        <div>
+          <label>Type</label>
+          <select id="txType">
+            <option value="expense">Expense</option>
+            <option value="income">Other Income</option>
+          </select>
+        </div>
+        <div><label>Date</label><input type="date" id="txDate" /></div>
+      </div>
+      <div class="grid-2">
+        <div><label>Title / Purpose *</label><input type="text" id="txTitle" placeholder="e.g. Electricity Bill" /></div>
+        <div><label>Amount (₹) *</label><input type="number" id="txAmount" placeholder="e.g. 500" /></div>
+      </div>
+      <button class="btn" onclick="addTransaction()">Save Entry</button>
+      <p id="txMsg" class="msg"></p>
+    </div>
+
+    <div class="card">
+      <div class="card-hdr"><h3>Fees Collection Report</h3></div>
+      <div class="grid-2">
+        <div><label>From Date</label><input type="date" id="fltFrom" /></div>
+        <div><label>To Date</label><input type="date" id="fltTo" /></div>
+      </div>
+      <button class="btn" style="background:#0f766e;" onclick="filterFeeRevenue()">Calculate Revenue</button>
+      <div class="item" style="margin-top:10px;display:flex;justify-content:space-between;align-items:center;">
+        <span style="font-size:13px;font-weight:600;">Total Fee Revenue</span>
+        <b id="fltRevenue" style="font-size:18px;color:#10b981;">₹0</b>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-hdr"><h3>Recent Vouchers</h3></div>
+      <div id="txList"><p class="item-meta">No entries yet.</p></div>
+    </div>
+  </div>
+
+  <!-- TAB 5: EVENTS / NOTICES -->
+  <div id="eventsSection" class="hidden">
+    <div class="card">
+      <div class="card-hdr"><h3>Post Notice / Function Photo</h3></div>
+      <label>Title *</label>
+      <input type="text" id="evTitle" placeholder="e.g. Annual Sports Day / Holiday Notice" />
+      <div class="grid-2">
+        <div>
+          <label>Type</label>
+          <select id="evType">
+            <option value="Notice">Notice / Announcement</option>
+            <option value="Function">School Function / Event</option>
+          </select>
+        </div>
+        <div><label>Date</label><input type="date" id="evDate" /></div>
+      </div>
+      <label>Details *</label>
+      <input type="text" id="evDesc" placeholder="Short description for parents..." />
+      <label>Upload Photo (Optional)</label>
+      <input type="file" accept="image/*" onchange="readEventPhoto(event)" />
+      <button class="btn" onclick="postEvent()">Publish to Parents</button>
+      <p id="evMsg" class="msg"></p>
+    </div>
+
+    <div class="card">
+      <div class="card-hdr"><h3>Published Notices & Events</h3></div>
+      <div id="eventList"><p class="item-meta">Loading...</p></div>
+    </div>
+  </div>
+</div>
+
+<!-- STAFF DETAIL MODAL -->
+<div class="modal-bg" id="staffModal" onclick="if(event.target===this) closeStaffModal()">
+  <div class="modal">
+    <div class="modal-top">
+      <button class="modal-close" onclick="closeStaffModal()">✕</button>
+      <div style="width:60px;height:60px;border-radius:50%;background:rgba(255,255,255,0.2);margin:0 auto 8px;display:flex;align-items:center;justify-content:center;font-size:26px;">👨‍🏫</div>
+      <h3 id="mdName">Teacher Name</h3>
+      <p id="mdSub" style="font-size:12px;opacity:0.9;">Emp ID: -</p>
+    </div>
+    <div class="modal-body" id="mdBody"></div>
+  </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="firebase-config.js"></script>
+<script>
+  let allStudents = [], allTeachers = [], allReceipts = [], allTx = [], allEvents = [];
+  let currentSchoolCode = localStorage.getItem("scholvenza_school_code") || "CP1001";
+  let evPhotoData = "";
+
+  const todayISO = new Date().toISOString().split("T")[0];
+  document.getElementById("evDate").value = todayISO;
+  document.getElementById("txDate").value = todayISO;
+  document.getElementById("fltTo").value = todayISO;
+  const weekAgo = new Date(); weekAgo.setDate(weekAgo.getDate() - 30);
+  document.getElementById("fltFrom").value = weekAgo.toISOString().split("T")[0];
+
+  const secondaryApp = firebase.apps.find(a => a.name === "Secondary") || firebase.initializeApp(firebaseConfig, "Secondary");
+  const secondaryAuth = secondaryApp.auth();
+
+  document.getElementById("themeToggle").addEventListener("click", (e) => {
+    const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+    document.documentElement.setAttribute("data-theme", isDark ? "light" : "dark");
+    e.target.textContent = isDark ? "🌙" : "☀️";
+  });
+
+  function switchTab(tab) {
+    const map = { dash: "dashSection", students: "studentsSection", teachers: "teachersSection", finance: "financeSection", events: "eventsSection" };
+    const btns = { dash: "tabDash", students: "tabStudents", teachers: "tabTeachers", finance: "tabFinance", events: "tabEvents" };
+    Object.keys(map).forEach(k => {
+      document.getElementById(map[k]).classList.toggle("hidden", k !== tab);
+      document.getElementById(btns[k]).classList.toggle("active", k === tab);
+    });
+    if (tab === "events") loadEvents();
+    window.scrollTo(0, 0);
+  }
+
+  auth.onAuthStateChanged(async (user) => {
+    if (!user) { window.location.href = "index.html"; return; }
+    const snap = await db.collection("schools").where("email", "==", user.email).limit(1).get();
+    if (!snap.empty) {
+      const s = snap.docs[0].data();
+      currentSchoolCode = s.code;
+      document.getElementById("schoolTitle").textContent = s.name;
+      document.getElementById("heroSchoolName").textContent = s.name;
+    }
+    document.getElementById("schoolCode").value = currentSchoolCode;
+    document.getElementById("schoolCodeBadge").textContent = "Code: " + currentSchoolCode;
+    loadAllDashboard();
+  });
+
+  async function loadAllDashboard() {
+    await Promise.all([loadStudents(), loadTeachers(), loadReceipts(), loadTransactions(), loadEvents()]);
+    updateAnalytics();
+  }
+
+  function updateAnalytics() {
+    const feeIncome = allReceipts.reduce((s, r) => s + (Number(r.paidAmount) || 0), 0);
+    const otherInc = allTx.filter(t => t.type === "income").reduce((s, t) => s + (Number(t.amount) || 0), 0);
+    const expenses = allTx.filter(t => t.type === "expense").reduce((s, t) => s + (Number(t.amount) || 0), 0);
+    const totalInc = feeIncome + otherInc;
+    const net = totalInc - expenses;
+
+    document.getElementById("kpiFees").textContent = "₹" + feeIncome.toLocaleString("en-IN");
+    document.getElementById("kpiStudents").textContent = allStudents.length;
+    document.getElementById("kpiStaff").textContent = allTeachers.length;
+    document.getElementById("kpiEvents").textContent = allEvents.length;
+
+    document.getElementById("totIncTxt").textContent = "₹" + totalInc.toLocaleString("en-IN");
+    document.getElementById("totExpTxt").textContent = "₹" + expenses.toLocaleString("en-IN");
+    document.getElementById("netBalTxt").textContent = "₹" + net.toLocaleString("en-IN");
+
+    const sum = totalInc + expenses;
+    const incPct = sum > 0 ? Math.round((totalInc / sum) * 100) : 100;
+    document.getElementById("incExpDonut").style.background =
+      `conic-gradient(#10b981 0% ${incPct}%, #ef4444 ${incPct}% 100%)`;
+
+    // 7-Day Fee Bar Chart
+    const barsEl = document.getElementById("bar7Days");
+    const lblsEl = document.getElementById("bar7Labels");
+    const days = [];
+    for (let i = 6; i >= 0; i--) {
+      const d = new Date(); d.setDate(d.getDate() - i);
+      const iso = d.toISOString().split("T")[0];
+      const dayTotal = allReceipts.filter(r => r.payDate === iso).reduce((s, r) => s + (Number(r.paidAmount) || 0), 0);
+      days.push({ label: d.getDate(), val: dayTotal });
+    }
+    const maxVal = Math.max(...days.map(d => d.val), 1);
+    barsEl.innerHTML = days.map(d => {
+      const h = d.val > 0 ? Math.max(10, Math.round((d.val / maxVal) * 100)) : 4;
+      return `<div class="bar-col"><span class="bar-val">${d.val > 0 ? '₹' + d.val : ''}</span><div class="bar-fill" style="height:${h}%;${d.val === 0 ? 'background:var(--border);' : ''}"></div></div>`;
+    }).join("");
+    lblsEl.innerHTML = days.map(d => `<span>${d.label}</span>`).join("");
+    filterFeeRevenue();
+  }
+
+  async function loadReceipts() {
+    const snap = await db.collection("fee_receipts").where("schoolCode", "==", currentSchoolCode).get();
+    allReceipts = snap.docs.map(d => d.data());
+  }
+
+  function filterFeeRevenue() {
+    const from = document.getElementById("fltFrom").value;
+    const to = document.getElementById("fltTo").value;
+    const rev = allReceipts
+      .filter(r => (!from || r.payDate >= from) && (!to || r.payDate <= to))
+      .reduce((s, r) => s + (Number(r.paidAmount) || 0), 0);
+    document.getElementById("fltRevenue").textContent = "₹" + rev.toLocaleString("en-IN");
+  }
+
+  async function loadTransactions() {
+    const snap = await db.collection("transactions").where("schoolCode", "==", currentSchoolCode).get();
+    allTx = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+    const box = document.getElementById("txList");
+    if (!allTx.length) { box.innerHTML = '<p class="item-meta">No entries yet.</p>'; return; }
+    box.innerHTML = allTx.map(t => `
+      <div class="item" style="display:flex;justify-content:space-between;align-items:center;">
+        <div>
+          <strong>${t.title}</strong><br/>
+          <small style="color:var(--muted);">${t.date} • ${t.type.toUpperCase()}</small>
+        </div>
+        <div style="text-align:right;">
+          <b style="color:${t.type === 'income' ? '#10b981' : '#ef4444'};">${t.type === 'income' ? '+' : '-'}₹${t.amount}</b><br/>
+          <button onclick="deleteTx('${t.id}')" style="background:none;border:none;color:#ef4444;font-size:11px;cursor:pointer;font-weight:700;">Delete</button>
+        </div>
+      </div>
+    `).join("");
+  }
+
+  async function addTransaction() {
+    const msg = document.getElementById("txMsg");
+    const type = document.getElementById("txType").value;
+    const date = document.getElementById("txDate").value;
+    const title = document.getElementById("txTitle").value.trim();
+    const amount = Number(document.getElementById("txAmount").value);
+    if (!title || !amount || amount <= 0) {
+      msg.style.color = "#ef4444"; msg.textContent = "Enter valid title and amount."; return;
+    }
+    await db.collection("transactions").add({ schoolCode: currentSchoolCode, type, date, title, amount, createdAt: firebase.firestore.FieldValue.serverTimestamp() });
+    document.getElementById("txTitle").value = ""; document.getElementById("txAmount").value = "";
+    msg.style.color = "#10b981"; msg.textContent = "Saved!";
+    await loadTransactions(); updateAnalytics();
+  }
+
+  async function deleteTx(id) {
+    if (!confirm("Delete this entry?")) return;
+    await db.collection("transactions").doc(id).delete();
+    await loadTransactions(); updateAnalytics();
+  }
+
+  // STUDENTS
+  function generateAdmNo() { return `${new Date().getFullYear()}${Math.floor(10000 + Math.random() * 90000)}`; }
+  function generateEmpId() { return `TCH${Math.floor(100 + Math.random() * 900)}`; }
+
+  async function admitStudent() {
+    const msg = document.getElementById("statusMsg");
+    const credBox = document.getElementById("credBox");
+    credBox.style.display = "none";
+    const schoolCode = document.getElementById("schoolCode").value.trim().toUpperCase();
+    const admNo = (document.getElementById("admNo").value.trim() || generateAdmNo()).toUpperCase();
+    const name = document.getElementById("studentName").value.trim();
+    const cls = document.getElementById("studentClass").value;
+    const section = document.getElementById("studentSection").value.trim().toUpperCase() || "A";
+    const father = document.getElementById("fatherName").value.trim();
+    const phone = document.getElementById("parentPhone").value.trim();
+    const pass = document.getElementById("parentPassword").value.trim();
+    if (!schoolCode || !name || !father || !phone || pass.length < 6) {
+      msg.style.color = "#ef4444"; msg.textContent = "Fill all required fields (Password min 6 chars)."; return;
+    }
+    msg.style.color = "#4f46e5"; msg.textContent = "Saving...";
+    const parentAuthEmail = `${admNo.toLowerCase()}.${schoolCode.toLowerCase()}@parent.scholvenza.app`;
+    try {
+      await secondaryAuth.createUserWithEmailAndPassword(parentAuthEmail, pass);
+      await secondaryAuth.signOut();
+      await db.collection("students").add({ schoolCode, admNo, name, class: cls, section, father, phone, parentAuthEmail, parentActive: true, createdAt: firebase.firestore.FieldValue.serverTimestamp() });
+      msg.style.color = "#10b981"; msg.textContent = "Admission saved!";
+      const shareText = `Welcome to SCHOLVENZA!\nStudent: ${name} (${cls}-${section})\nSchool Code: ${schoolCode}\nParent Login ID: ${admNo}\nTemp Password: ${pass}`;
+      credBox.innerHTML = `<strong>Parent Login Ready!</strong><br/>ID: <b>${admNo}</b> | Pass: <b>${pass}</b>
+        <div class="share-row">
+          <a class="wa-btn" href="https://wa.me/91${phone.replace(/\D/g, "")}?text=${encodeURIComponent(shareText)}" target="_blank">WhatsApp</a>
+          <a class="sms-btn" href="sms:${phone}?body=${encodeURIComponent(shareText)}">SMS</a>
+        </div>`;
+      credBox.style.display = "block";
+      document.getElementById("admNo").value = ""; document.getElementById("studentName").value = "";
+      document.getElementById("fatherName").value = ""; document.getElementById("parentPhone").value = "";
+      await loadStudents(); updateAnalytics();
+    } catch (err) { msg.style.color = "#ef4444"; msg.textContent = err.message; }
+  }
+
+  async function loadStudents() {
+    const snap = await db.collection("students").orderBy("createdAt", "desc").get();
+    allStudents = snap.docs.map(d => ({ id: d.id, ...d.data() })).filter(s => !currentSchoolCode || s.schoolCode === currentSchoolCode);
+    renderStudents();
+  }
+
+  function renderStudents() {
+    const q = document.getElementById("searchBox").value.trim().toLowerCase();
+    const list = allStudents.filter(s => (s.name || "").toLowerCase().includes(q) || (s.admNo || "").toLowerCase().includes(q) || (s.class || "").toLowerCase().includes(q));
+    const el = document.getElementById("studentList");
+    if (!list.length) { el.innerHTML = '<p class="item-meta">No students yet.</p>'; return; }
+    el.innerHTML = list.map(s => `
+      <div class="item">
+        <strong>${s.name}</strong> <small style="color:var(--primary);font-weight:700;">(${s.class}-${s.section})</small>
+        <div class="item-meta">Adm No: <b>${s.admNo}</b> • Father: ${s.father} • ${s.phone}</div>
+        <div class="share-row">
+          <a class="wa-btn" href="https://wa.me/91${(s.phone || '').replace(/\D/g, '')}?text=${encodeURIComponent(`SCHOLVENZA Parent Login\nCode: ${s.schoolCode}\nID: ${s.admNo}`)}" target="_blank">WhatsApp</a>
+          <button class="del-btn" onclick="deleteStudent('${s.id}')">Delete</button>
+        </div>
+      </div>`).join("");
+  }
+
+  async function deleteStudent(id) {
+    if (!confirm("Delete student?")) return;
+    await db.collection("students").doc(id).delete();
+    await loadStudents(); updateAnalytics();
+  }
+
+  // STAFF / TEACHERS
+  async function addTeacher() {
+    const msg = document.getElementById("tStatusMsg");
+    const credBox = document.getElementById("tCredBox");
+    credBox.style.display = "none";
+    const empId = (document.getElementById("empId").value.trim() || generateEmpId()).toUpperCase();
+    const name = document.getElementById("tName").value.trim();
+    const subject = document.getElementById("tSubject").value.trim();
+    const qualification = document.getElementById("tQualification").value.trim();
+    const phone = document.getElementById("tPhone").value.trim();
+    const assignedClass = document.getElementById("tClass").value;
+    const assignedSection = document.getElementById("tSection").value.trim().toUpperCase() || "A";
+    const email = document.getElementById("tEmail").value.trim().toLowerCase();
+    const pass = document.getElementById("tPassword").value.trim();
+    if (!name || !subject || !phone || !email || pass.length < 6) {
+      msg.style.color = "#ef4444"; msg.textContent = "Fill all required fields."; return;
+    }
+    msg.style.color = "#4f46e5"; msg.textContent = "Adding staff...";
+    try {
+      await secondaryAuth.createUserWithEmailAndPassword(email, pass);
+      await secondaryAuth.signOut();
+      await db.collection("teachers").add({ schoolCode: currentSchoolCode, empId, name, subject, qualification, phone, assignedClass, assignedSection, email, active: true, createdAt: firebase.firestore.FieldValue.serverTimestamp() });
+      msg.style.color = "#10b981"; msg.textContent = "Staff added!";
+      const shareText = `Welcome to SCHOLVENZA!\nEmp ID: ${empId}\nEmail: ${email}\nPassword: ${pass}`;
+      credBox.innerHTML = `<strong>Staff Login Ready!</strong><br/>${email} | ${pass}
+        <div class="share-row">
+          <a class="wa-btn" href="https://wa.me/91${phone.replace(/\D/g, "")}?text=${encodeURIComponent(shareText)}" target="_blank">WhatsApp</a>
+          <a class="sms-btn" href="sms:${phone}?body=${encodeURIComponent(shareText)}">SMS</a>
+        </div>`;
+      credBox.style.display = "block";
+      document.getElementById("empId").value = ""; document.getElementById("tName").value = "";
+      document.getElementById("tSubject").value = ""; document.getElementById("tPhone").value = ""; document.getElementById("tEmail").value = "";
+      await loadTeachers(); updateAnalytics();
+    } catch (err) { msg.style.color = "#ef4444"; msg.textContent = err.message; }
+  }
+
+  async function loadTeachers() {
+    const snap = await db.collection("teachers").orderBy("createdAt", "desc").get();
+    allTeachers = snap.docs.map(d => ({ id: d.id, ...d.data() })).filter(t => !currentSchoolCode || t.schoolCode === currentSchoolCode);
+    renderTeachers();
+  }
+
+  function renderTeachers() {
+    const q = document.getElementById("tSearchBox").value.trim().toLowerCase();
+    const list = allTeachers.filter(t => (t.name || "").toLowerCase().includes(q) || (t.subject || "").toLowerCase().includes(q) || (t.empId || "").toLowerCase().includes(q));
+    const el = document.getElementById("teacherList");
+    if (!list.length) { el.innerHTML = '<p class="item-meta">No staff added yet.</p>'; return; }
+    el.innerHTML = list.map((t, i) => `
+      <div class="item">
+        <strong>${t.name}</strong> <small style="color:var(--primary);font-weight:700;">(${t.subject})</small>
+        <div class="item-meta">ID: <b>${t.empId}</b> • Class: ${t.assignedClass}-${t.assignedSection} • ${t.phone}</div>
+        <div class="share-row">
+          <button class="view-btn" onclick="openStaffModal(${i})">View Profile</button>
+          <a class="wa-btn" href="tel:${t.phone}">Call</a>
+          <button class="del-btn" onclick="deleteTeacher('${t.id}')">Delete</button>
+        </div>
+      </div>`).join("");
+  }
+
+  function openStaffModal(index) {
+    const t = allTeachers[index];
+    if (!t) return;
+    document.getElementById("mdName").textContent = t.name;
+    document.getElementById("mdSub").textContent = `Emp ID: ${t.empId} • ${t.phone}`;
+    document.getElementById("mdBody").innerHTML = `
+      <div class="detail-row"><span>Designation</span><b>Teacher</b></div>
+      <div class="detail-row"><span>Subject / Dept</span><b>${t.subject || '-'}</b></div>
+      <div class="detail-row"><span>Assigned Class</span><b>${t.assignedClass}-${t.assignedSection}</b></div>
+      <div class="detail-row"><span>Qualification</span><b>${t.qualification || '-'}</b></div>
+      <div class="detail-row"><span>Email ID</span><b>${t.email || '-'}</b></div>
+      <div class="share-row" style="margin-top:14px;">
+        <a class="wa-btn" href="tel:${t.phone}">📞 Call Staff</a>
+        <button class="view-btn" onclick="closeStaffModal()">Close</button>
+      </div>`;
+    document.getElementById("staffModal").classList.add("open");
+  }
+  function closeStaffModal() { document.getElementById("staffModal").classList.remove("open"); }
+
+  async function deleteTeacher(id) {
+    if (!confirm("Delete staff record?")) return;
+    await db.collection("teachers").doc(id).delete();
+    await loadTeachers(); updateAnalytics();
+  }
+
+  // EVENTS
+  function readEventPhoto(e) {
+    const file = e.target.files[0]; if (!file) { evPhotoData = ""; return; }
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const c = document.createElement("canvas");
+        const sc = Math.min(1, 700 / img.width);
+        c.width = img.width * sc; c.height = img.height * sc;
+        c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+        evPhotoData = c.toDataURL("image/jpeg", 0.72);
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  async function postEvent() {
+    const msg = document.getElementById("evMsg");
+    const title = document.getElementById("evTitle").value.trim();
+    const type = document.getElementById("evType").value;
+    const date = document.getElementById("evDate").value;
+    const desc = document.getElementById("evDesc").value.trim();
+    if (!title || !desc) { msg.style.color = "#ef4444"; msg.textContent = "Title & details required."; return; }
+    await db.collection("events").add({ schoolCode: currentSchoolCode, title, type, date, desc, photo: evPhotoData || "", createdAt: firebase.firestore.FieldValue.serverTimestamp() });
+    msg.style.color = "#10b981"; msg.textContent = "Published!";
+    document.getElementById("evTitle").value = ""; document.getElementById("evDesc").value = ""; evPhotoData = "";
+    await loadEvents(); updateAnalytics();
+  }
+
+  async function loadEvents() {
+    const snap = await db.collection("events").orderBy("createdAt", "desc").get();
+    allEvents = snap.docs.map(d => ({ id: d.id, ...d.data() })).filter(ev => !currentSchoolCode || ev.schoolCode === currentSchoolCode);
+    const box = document.getElementById("eventList");
+    if (!allEvents.length) { box.innerHTML = '<p class="item-meta">No notices or events yet.</p>'; return; }
+    box.innerHTML = allEvents.map(ev => `
+      <div class="item">
+        <strong>${ev.title}</strong> <small style="color:var(--primary);font-weight:700;">(${ev.type})</small><br/>
+        <small style="color:var(--muted);">${ev.date}</small>
+        <p style="margin-top:5px;font-size:12.5px;">${ev.desc}</p>
+        ${ev.photo ? `<img src="${ev.photo}" style="width:100%;max-height:190px;object-fit:cover;border-radius:10px;margin-top:8px;" />` : ""}
+        <div class="share-row"><button class="del-btn" onclick="deleteEvent('${ev.id}')">Delete</button></div>
+      </div>`).join("");
+  }
+
+  async function deleteEvent(id) {
+    if (!confirm("Delete this notice/event?")) return;
+    await db.collection("events").doc(id).delete();
+    await loadEvents(); updateAnalytics();
+  }
+// Change Password Function (All Roles)
+async function changeMyPassword() {
+  const newPass = prompt("Enter new password (min 6 characters):");
+  if (!newPass) return;
+  if (newPass.length < 6) {
+    alert("Password must be at least 6 characters long.");
+    return;
+  }
+  try {
+    const user = auth.currentUser;
+    if (!user) {
+      alert("Please login again.");
+      return;
+    }
+    await user.updatePassword(newPass);
+    alert("Password changed successfully!");
+  } catch (err) {
+    if (err.code === "auth/requires-recent-login") {
+      alert("Security check: Please Logout, Login again, and then change your password.");
+    } else {
+      alert("Error: " + err.message);
+    }
+  }
+}
+
+  function logout() { auth.signOut().then(() => window.location.href = "index.html"); }
+</script>
+</body>
+</html>

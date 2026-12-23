@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Scholvenza – ID Card Studio</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #cbd5e1;
+      --input-bg: #f8fafc;
+      --primary: #1d4ed8;
+      --navy: #0f172a;
+      --success: #10b981;
+      --danger: #ef4444;
+    }
+    [data-theme="dark"] {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: #334155;
+      --input-bg: #0f172a;
+      --primary: #2563eb;
+      --navy: #60a5fa;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding: 14px; }
+    header {
+      display: flex; justify-content: space-between; align-items: center;
+      background: var(--card); padding: 14px 16px; border-radius: 14px;
+      border: 1px solid var(--border); margin-bottom: 14px;
+    }
+    header h2 { font-size: 18px; color: var(--navy); }
+    header p { font-size: 11px; color: var(--muted); }
+    .hdr-actions { display: flex; gap: 8px; }
+    .chip-btn {
+      background: var(--input-bg); color: var(--text); border: 1px solid var(--border);
+      padding: 7px 10px; border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer; text-decoration: none;
+    }
+    .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+    .tab-btn {
+      padding: 10px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--card); color: var(--text); font-size: 13px; font-weight: 700; cursor: pointer;
+    }
+    .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .card {
+      background: var(--card); padding: 16px; border-radius: 14px;
+      border: 1px solid var(--border); margin-bottom: 14px;
+    }
+    .card h3 { font-size: 15px; margin-bottom: 10px; color: var(--navy); }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+    label { display: block; font-size: 11px; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
+    input, select {
+      width: 100%; padding: 9px; margin-bottom: 10px; border-radius: 8px;
+      border: 1px solid var(--border); background: var(--input-bg); color: var(--text); font-size: 13px;
+    }
+    input[type="color"] { height: 36px; padding: 3px; cursor: pointer; }
+    input[type="range"] { padding: 0; margin-bottom: 6px; }
+    .btn {
+      background: var(--primary); color: #fff; border: none; padding: 11px;
+      border-radius: 10px; font-weight: 600; font-size: 13px; cursor: pointer; width: 100%;
+    }
+    .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+    .btn-green { background: var(--success); color: #fff; border: none; padding: 11px; border-radius: 10px; font-weight: 600; font-size: 13px; cursor: pointer; width: 100%; }
+    .btn-danger { background: var(--danger); color: #fff; border: none; padding: 8px 10px; border-radius: 8px; font-weight: 600; font-size: 12px; cursor: pointer; }
+    .hidden { display: none; }
+    .hint { font-size: 11.5px; color: var(--primary); background: rgba(29,78,216,0.08); padding: 8px 10px; border-radius: 8px; margin-bottom: 10px; font-weight: 600; }
+    #saveStatus { font-size: 12px; text-align: center; margin-top: 6px; font-weight: 600; min-height: 16px; }
+
+    .preview-wrap {
+      display: flex; justify-content: center; padding: 16px;
+      background: var(--input-bg); border: 1px dashed var(--border); border-radius: 12px;
+    }
+
+    /* Exact 5cm x 8.5cm Vertical ID Card */
+    .id-card {
+      width: 5cm; height: 8.5cm; background: #ffffff; color: #0f172a;
+      border: 1px solid #cbd5e1; border-radius: 6px; overflow: hidden;
+      display: flex; flex-direction: column; justify-content: space-between;
+      position: relative; box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+    }
+    .id-card-custom {
+      width: 5cm; height: 8.5cm; position: relative; overflow: hidden;
+      background: #e2e8f0; border: 1px solid #cbd5e1; border-radius: 4px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+      touch-action: none; user-select: none;
+    }
+    .id-card-custom img.tpl-bg {
+      position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 1; pointer-events: none;
+    }
+    .draggable {
+      position: absolute; z-index: 3; cursor: grab; touch-action: none;
+      border: 1px dashed rgba(29, 78, 216, 0.55); border-radius: 4px;
+    }
+    .draggable:active { cursor: grabbing; border-color: #ef4444; }
+    .no-guides .draggable { border: none !important; }
+    .ov-photo {
+      object-fit: cover; background: rgba(255,255,255,0.65);
+      transform: translate(-50%, 0);
+    }
+    .ov-name {
+      font-weight: 800; text-transform: uppercase; text-align: center;
+      white-space: nowrap; transform: translate(-50%, 0);
+      padding: 1px 4px; background: rgba(255,255,255,0.0);
+    }
+    .ov-details {
+      line-height: 1.38; font-weight: 600; transform: translate(-50%, 0);
+      padding: 2px 4px; width: 88%;
+    }
+
+    /* Built-in Styles */
+    .id-header { background: var(--id-primary, #1e3a8a); color: #fff; text-align: center; padding: 6px 5px 7px; border-bottom: 3px solid var(--id-accent, #f59e0b); }
+    .id-header-top { display: flex; align-items: center; justify-content: center; gap: 5px; }
+    .id-logo { width: 24px; height: 24px; border-radius: 50%; object-fit: cover; background: #fff; padding: 1px; }
+    .id-school { font-size: 9.5px; font-weight: 800; line-height: 1.15; text-transform: uppercase; }
+    .id-addr { font-size: 6px; opacity: 0.92; margin-top: 2px; }
+    .id-badge { display: inline-block; margin-top: 3px; background: var(--id-accent, #f59e0b); color: #0f172a; font-size: 6.5px; font-weight: 800; padding: 1.5px 6px; border-radius: 10px; }
+    .id-body { padding: 6px 8px 4px; text-align: center; flex: 1; display: flex; flex-direction: column; align-items: center; }
+    .id-photo { width: 1.85cm; height: 2.15cm; border: 2px solid var(--id-primary, #1e3a8a); border-radius: 5px; object-fit: cover; background: #e2e8f0; margin-bottom: 4px; }
+    .id-name { font-size: 10.5px; font-weight: 800; color: var(--id-primary, #1e3a8a); text-transform: uppercase; }
+    .id-role { font-size: 7.5px; font-weight: 700; color: #334155; margin-bottom: 4px; }
+    .id-details { width: 100%; text-align: left; font-size: 6.8px; line-height: 1.38; border-top: 1px solid #e2e8f0; padding-top: 4px; }
+    .id-details div { display: flex; justify-content: space-between; gap: 4px; }
+    .id-footer { background: var(--id-primary, #1e3a8a); color: #fff; padding: 4px 6px; display: flex; justify-content: space-between; align-items: flex-end; font-size: 6px; }
+    .id-sign-img { height: 14px; max-width: 50px; object-fit: contain; display: block; margin-left: auto; background: rgba(255,255,255,0.85); border-radius: 2px; padding: 1px; }
+
+    .queue-grid { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 10px; }
+    .queue-item { position: relative; }
+    .queue-del { position: absolute; top: -6px; right: -6px; width: 20px; height: 20px; border-radius: 50%; border: none; background: #ef4444; color: #fff; font-size: 11px; font-weight: 700; cursor: pointer; z-index: 10; }
+
+    @media print {
+      header, .tabs, #modeCard, #settingsCard, #customCard, #personCard, #livePreviewCard, .no-print, .queue-del { display: none !important; }
+      body { background: #fff; padding: 0; margin: 0; }
+      #printQueueCard { display: block !important; border: none !important; padding: 0 !important; margin: 0 !important; background: #fff !important; }
+      .queue-grid { display: flex !important; flex-wrap: wrap !important; gap: 0.4cm !important; justify-content: flex-start !important; padding: 0.5cm !important; }
+      .id-card, .id-card-custom { box-shadow: none !important; page-break-inside: avoid; break-inside: avoid; }
+      .draggable { border: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h2>ID Card Studio</h2>
+      <p id="schoolCodeBadge">5cm × 8.5cm • Drag & Save Layout</p>
+    </div>
+    <div class="hdr-actions">
+      <a href="school.html" class="chip-btn">← Back</a>
+      <button class="chip-btn" id="themeToggle">🌙</button>
+    </div>
+  </header>
+
+  <div class="tabs">
+    <button class="tab-btn active" id="tabStudent" onclick="switchMode('student')">Student ID</button>
+    <button class="tab-btn" id="tabTeacher" onclick="switchMode('teacher')">Teacher / Staff ID</button>
+  </div>
+
+  <!-- Design Mode Switcher -->
+  <div class="card" id="modeCard">
+    <h3>Choose Design Type</h3>
+    <div class="tabs" style="margin:0;">
+      <button class="tab-btn active" id="btnBuiltIn" onclick="switchDesign('builtin')">Built-in Design</button>
+      <button class="tab-btn" id="btnCustom" onclick="switchDesign('custom')">Upload My Design</button>
+    </div>
+  </div>
+
+  <!-- Custom Template Upload & Drag Controls -->
+  <div class="card hidden" id="customCard">
+    <h3>Custom Template (Drag & Save Once)</h3>
+    <div class="hint">
+      Preview card par <b>Photo</b>, <b>Name</b>, aur <b>Details</b> ko ungli se drag karke sahi jagah par rakhein, phir <b>Save Layout</b> daba dein!
+    </div>
+    <label>Upload Blank ID Card Image (PNG / JPG)</label>
+    <input type="file" accept="image/*" onchange="readTemplateImg(event)" />
+
+    <div class="grid-3">
+      <div><label>Photo Size</label><input type="range" id="cPhotoSize" min="36" max="115" value="72" oninput="updateSize()" /></div>
+      <div><label>Name Size</label><input type="range" id="cNameSize" min="8" max="18" value="11" oninput="updateSize()" /></div>
+      <div><label>Details Size</label><input type="range" id="cDetSize" min="6" max="12" value="8" oninput="updateSize()" /></div>
+    </div>
+
+    <div class="grid-2">
+      <div><label>Text Color</label><input type="color" id="cTextColor" value="#0f172a" oninput="updateSize()" /></div>
+      <div style="display:flex;align-items:flex-end;margin-bottom:10px;">
+        <button class="btn-green" onclick="saveTemplateToFirestore()">💾 Save Layout to Firestore</button>
+      </div>
+    </div>
+    <p id="saveStatus"></p>
+  </div>
+
+  <!-- Built-in Branding Settings -->
+  <div class="card" id="settingsCard">
+    <h3>School Branding & Colors</h3>
+    <label>School Name</label>
+    <input type="text" id="bSchoolName" placeholder="e.g. Divine Public School" oninput="renderPreview()" />
+    <label>Address / Branch Line</label>
+    <input type="text" id="bAddress" placeholder="e.g. Patna, Bihar" oninput="renderPreview()" />
+    <div class="grid-2">
+      <div><label>School Contact</label><input type="text" id="bPhone" oninput="renderPreview()" /></div>
+      <div><label>Session / Year</label><input type="text" id="bSession" value="2026-27" oninput="renderPreview()" /></div>
+    </div>
+    <div class="grid-2">
+      <div><label>Header Color</label><input type="color" id="bPrimary" value="#1e3a8a" oninput="renderPreview()" /></div>
+      <div><label>Accent Color</label><input type="color" id="bAccent" value="#f59e0b" oninput="renderPreview()" /></div>
+    </div>
+    <div class="grid-2">
+      <div><label>Upload School Logo</label><input type="file" accept="image/*" onchange="readImg(event, 'logo')" /></div>
+      <div><label>Upload Principal Sign</label><input type="file" accept="image/*" onchange="readImg(event, 'sign')" /></div>
+    </div>
+  </div>
+
+  <!-- Select Person & Edit Fields -->
+  <div class="card" id="personCard">
+    <h3 id="personTitle">Student Details</h3>
+    <label>Load from Firestore (Auto-Fill)</label>
+    <select id="personSelect" onchange="fillPerson()"><option value="">-- Select Student --</option></select>
+    <label>Full Name *</label>
+    <input type="text" id="pName" placeholder="Full name" oninput="renderPreview()" />
+    <div class="grid-2">
+      <div><label id="lblId">Admission No.</label><input type="text" id="pId" oninput="renderPreview()" /></div>
+      <div><label id="lblRole">Class & Section</label><input type="text" id="pRole" oninput="renderPreview()" /></div>
+    </div>
+    <div class="grid-2">
+      <div><label id="lblExtra">Father Name</label><input type="text" id="pExtra" oninput="renderPreview()" /></div>
+      <div><label>Mobile Number</label><input type="text" id="pPhone" oninput="renderPreview()" /></div>
+    </div>
+    <label>Upload Photo (Student / Teacher)</label>
+    <input type="file" accept="image/*" onchange="readImg(event, 'photo')" />
+  </div>
+
+  <!-- Live Card Preview -->
+  <div class="card" id="livePreviewCard">
+    <h3>Live Preview (5cm × 8.5cm)</h3>
+    <div class="preview-wrap" id="livePreviewWrap"></div>
+    <div class="btn-row">
+      <button class="btn-green" onclick="addToQueue()">+ Add to Print Sheet</button>
+      <button class="btn" onclick="printSingle()">Print This Card</button>
+    </div>
+  </div>
+
+  <!-- Bulk Print Queue -->
+  <div class="card" id="printQueueCard">
+    <div style="display:flex;justify-content:space-between;align-items:center;" class="no-print">
+      <h3 style="margin:0;">A4 Print Sheet (<span id="queueCount">0</span> cards)</h3>
+      <button class="btn-danger" onclick="clearQueue()">Clear</button>
+    </div>
+    <div class="queue-grid" id="queueGrid">
+      <p style="font-size:12px;color:var(--muted);" class="no-print">Add cards above to print multiple 5cm × 8.5cm ID cards on one A4 sheet.</p>
+    </div>
+    <button class="btn no-print" style="margin-top:12px;background:#0f172a;" onclick="window.print()">🖨️ Print A4 Sheet / Save PDF</button>
+  </div>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="firebase-config.js"></script>
+  <script>
+    let mode = "student";
+    let designMode = "builtin";
+    let allStudents = [], allTeachers = [], printQueue = [];
+    let currentSchoolCode = localStorage.getItem("scholvenza_school_code") || "CP1001";
+    let imgs = { logo: "", sign: "", photo: "", template: "" };
+
+    // Saved drag coordinates (in % of card width/height)
+    let layout = {
+      photoX: 50, photoY: 26, photoSize: 72,
+      nameX: 50, nameY: 54, nameSize: 11,
+      detX: 50, detY: 63, detSize: 8,
+      textColor: "#0f172a"
+    };
+
+    document.getElementById("themeToggle").addEventListener("click", (e) => {
+      const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+      document.documentElement.setAttribute("data-theme", isDark ? "light" : "dark");
+      e.target.textContent = isDark ? "🌙" : "☀️";
+    });
+
+    function switchDesign(next) {
+      designMode = next;
+      document.getElementById("btnBuiltIn").classList.toggle("active", next === "builtin");
+      document.getElementById("btnCustom").classList.toggle("active", next === "custom");
+      document.getElementById("settingsCard").classList.toggle("hidden", next !== "builtin");
+      document.getElementById("customCard").classList.toggle("hidden", next !== "custom");
+      renderPreview();
+    }
+
+    auth.onAuthStateChanged(async (user) => {
+      if (!user) { window.location.href = "index.html"; return; }
+      const snap = await db.collection("schools").where("email", "==", user.email).limit(1).get();
+      if (!snap.empty) {
+        const s = snap.docs[0].data();
+        currentSchoolCode = s.code;
+        document.getElementById("bSchoolName").value = s.name || "";
+        document.getElementById("bPhone").value = s.phone || "";
+      }
+      document.getElementById("schoolCodeBadge").textContent = "School Code: " + currentSchoolCode + " • 5cm × 8.5cm";
+      await loadSavedTemplate();
+      await loadData();
+      renderPreview();
+    });
+
+    async function loadSavedTemplate() {
+      try {
+        const doc = await db.collection("id_templates").doc(currentSchoolCode).get();
+        if (doc.exists) {
+          const data = doc.data();
+          if (data.template) imgs.template = data.template;
+          if (data.layout) {
+            layout = { ...layout, ...data.layout };
+            document.getElementById("cPhotoSize").value = layout.photoSize;
+            document.getElementById("cNameSize").value = layout.nameSize;
+            document.getElementById("cDetSize").value = layout.detSize;
+            document.getElementById("cTextColor").value = layout.textColor;
+          }
+          document.getElementById("saveStatus").style.color = "#10b981";
+          document.getElementById("saveStatus").textContent = "Saved template loaded!";
+        }
+      } catch (e) { console.log(e); }
+    }
+
+    async function saveTemplateToFirestore() {
+      const msg = document.getElementById("saveStatus");
+      msg.style.color = "#2563eb";
+      msg.textContent = "Saving layout...";
+      try {
+        await db.collection("id_templates").doc(currentSchoolCode).set({
+          schoolCode: currentSchoolCode,
+          template: imgs.template || "",
+          layout,
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+        msg.style.color = "#10b981";
+        msg.textContent = "Saved! Ab agli baar auto-fill hoga.";
+      } catch (err) {
+        msg.style.color = "#ef4444";
+        msg.textContent = "Error: " + err.message;
+      }
+    }
+
+    // Compress template image so it fits cleanly inside Firestore document
+    function readTemplateImg(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement("canvas");
+          const maxW = 600;
+          const scale = Math.min(1, maxW / img.width);
+          canvas.width = img.width * scale;
+          canvas.height = img.height * scale;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          imgs.template = canvas.toDataURL("image/jpeg", 0.78);
+          renderPreview();
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function updateSize() {
+      layout.photoSize = Number(document.getElementById("cPhotoSize").value);
+      layout.nameSize = Number(document.getElementById("cNameSize").value);
+      layout.detSize = Number(document.getElementById("cDetSize").value);
+      layout.textColor = document.getElementById("cTextColor").value;
+      renderPreview();
+    }
+
+    async function loadData() {
+      const stSnap = await db.collection("students").get();
+      allStudents = stSnap.docs.map(d => ({ id: d.id, ...d.data() })).filter(s => !currentSchoolCode || s.schoolCode === currentSchoolCode);
+      const tSnap = await db.collection("teachers").get();
+      allTeachers = tSnap.docs.map(d => ({ id: d.id, ...d.data() })).filter(t => !currentSchoolCode || t.schoolCode === currentSchoolCode);
+      populateDropdown();
+    }
+
+    function switchMode(next) {
+      mode = next;
+      document.getElementById("tabStudent").classList.toggle("active", mode === "student");
+      document.getElementById("tabTeacher").classList.toggle("active", mode === "teacher");
+      document.getElementById("personTitle").textContent = mode === "student" ? "Student Details" : "Teacher / Staff Details";
+      document.getElementById("lblId").textContent = mode === "student" ? "Admission No." : "Employee ID";
+      document.getElementById("lblRole").textContent = mode === "student" ? "Class & Section" : "Designation / Subject";
+      document.getElementById("lblExtra").textContent = mode === "student" ? "Father Name" : "Qualification";
+      populateDropdown();
+      renderPreview();
+    }
+
+    function populateDropdown() {
+      const sel = document.getElementById("personSelect");
+      const arr = mode === "student" ? allStudents : allTeachers;
+      sel.innerHTML = `<option value="">-- Select ${mode === "student" ? "Student" : "Teacher"} --</option>` +
+        arr.map(x => `<option value="${x.id}">${x.name} (${mode === "student" ? x.admNo : x.empId})</option>`).join("");
+    }
+
+    function fillPerson() {
+      const id = document.getElementById("personSelect").value;
+      if (!id) return;
+      if (mode === "student") {
+        const s = allStudents.find(x => x.id === id);
+        if (!s) return;
+        document.getElementById("pName").value = s.name || "";
+        document.getElementById("pId").value = s.admNo || "";
+        document.getElementById("pRole").value = `${s.class} - ${s.section}`;
+        document.getElementById("pExtra").value = s.father || "";
+        document.getElementById("pPhone").value = s.phone || "";
+      } else {
+        const t = allTeachers.find(x => x.id === id);
+        if (!t) return;
+        document.getElementById("pName").value = t.name || "";
+        document.getElementById("pId").value = t.empId || "";
+        document.getElementById("pRole").value = t.subject || "Teacher";
+        document.getElementById("pExtra").value = t.qualification || "";
+        document.getElementById("pPhone").value = t.phone || "";
+      }
+      renderPreview();
+    }
+
+    function readImg(e, type) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => { imgs[type] = reader.result; renderPreview(); };
+      reader.readAsDataURL(file);
+    }
+
+    function getCardData() {
+      return {
+        designMode, mode,
+        schoolName: document.getElementById("bSchoolName").value.trim() || "Scholvenza School",
+        address: document.getElementById("bAddress").value.trim() || "Bihar, India",
+        schoolPhone: document.getElementById("bPhone").value.trim() || "-",
+        session: document.getElementById("bSession").value.trim() || "2026-27",
+        primary: document.getElementById("bPrimary").value,
+        accent: document.getElementById("bAccent").value,
+        logo: imgs.logo, sign: imgs.sign, photo: imgs.photo, template: imgs.template,
+        name: document.getElementById("pName").value.trim() || (mode === "student" ? "Student Name" : "Teacher Name"),
+        idNo: document.getElementById("pId").value.trim() || (mode === "student" ? "2026001" : "TCH101"),
+        role: document.getElementById("pRole").value.trim() || (mode === "student" ? "Class 1 - A" : "Teacher"),
+        extra: document.getElementById("pExtra").value.trim() || "-",
+        phone: document.getElementById("pPhone").value.trim() || "-",
+        layout: { ...layout }
+      };
+    }
+
+    function cardHTML(d, interactive = false) {
+      const idLbl = d.mode === "student" ? "Adm No" : "Staff ID";
+      const extraLbl = d.mode === "student" ? "Father" : "Qual";
+
+      if (d.designMode === "custom") {
+        const L = d.layout;
+        const bgHtml = d.template ? `<img src="${d.template}" class="tpl-bg" />` : "";
+        const phHtml = d.photo
+          ? `<img src="${d.photo}" ${interactive ? 'id="dragPhoto"' : ''} class="draggable ov-photo" style="left:${L.photoX}%;top:${L.photoY}%;width:${L.photoSize}px;height:${Math.round(L.photoSize*1.18)}px;" />`
+          : `<div ${interactive ? 'id="dragPhoto"' : ''} class="draggable ov-photo" style="left:${L.photoX}%;top:${L.photoY}%;width:${L.photoSize}px;height:${Math.round(L.photoSize*1.18)}px;display:flex;align-items:center;justify-content:center;font-size:8px;color:#334155;">PHOTO</div>`;
+        return `
+          <div class="id-card-custom ${interactive ? '' : 'no-guides'}" ${interactive ? 'id="dragCanvas"' : ''}>
+            ${bgHtml}
+            ${phHtml}
+            <div ${interactive ? 'id="dragName"' : ''} class="draggable ov-name" style="left:${L.nameX}%;top:${L.nameY}%;font-size:${L.nameSize}px;color:${L.textColor};">${d.name}</div>
+            <div ${interactive ? 'id="dragDet"' : ''} class="draggable ov-details" style="left:${L.detX}%;top:${L.detY}%;font-size:${L.detSize}px;color:${L.textColor};">
+              <div><b>Class/Role:</b> ${d.role}</div>
+              <div><b>${idLbl}:</b> ${d.idNo}</div>
+              <div><b>${extraLbl}:</b> ${d.extra}</div>
+              <div><b>Mobile:</b> ${d.phone}</div>
+            </div>
+          </div>
+        `;
+      }
+
+      const badge = d.mode === "student" ? `STUDENT ID • ${d.session}` : `STAFF ID • ${d.session}`;
+      const logoHtml = d.logo ? `<img src="${d.logo}" class="id-logo" />` : "";
+      const photoHtml = d.photo ? `<img src="${d.photo}" class="id-photo" />` : `<div class="id-photo" style="display:flex;align-items:center;justify-content:center;font-size:8px;color:#64748b;font-weight:700;">PHOTO</div>`;
+      const signHtml = d.sign ? `<img src="${d.sign}" class="id-sign-img" />` : "";
+
+      return `
+        <div class="id-card" style="--id-primary:${d.primary};--id-accent:${d.accent};">
+          <div class="id-header">
+            <div class="id-header-top">${logoHtml}<div class="id-school">${d.schoolName}</div></div>
+            <div class="id-addr">${d.address}</div>
+            <div class="id-badge">${badge}</div>
+          </div>
+          <div class="id-body">
+            ${photoHtml}
+            <div class="id-name">${d.name}</div>
+            <div class="id-role">${d.role}</div>
+            <div class="id-details">
+              <div><span style="font-weight:700;color:#475569;">${idLbl}:</span><span>${d.idNo}</span></div>
+              <div><span style="font-weight:700;color:#475569;">${extraLbl}:</span><span>${d.extra}</span></div>
+              <div><span style="font-weight:700;color:#475569;">Mobile:</span><span>${d.phone}</span></div>
+            </div>
+          </div>
+          <div class="id-footer">
+            <div>Ph: ${d.schoolPhone}</div>
+            <div style="text-align:right;">${signHtml}<div>Principal</div></div>
+          </div>
+        </div>
+      `;
+    }
+
+    function makeDraggable(elId, keyX, keyY) {
+      const el = document.getElementById(elId);
+      const canvas = document.getElementById("dragCanvas");
+      if (!el || !canvas) return;
+
+      let dragging = false;
+      const start = (e) => { dragging = true; e.preventDefault(); };
+      const move = (e) => {
+        if (!dragging) return;
+        const rect = canvas.getBoundingClientRect();
+        const pt = e.touches ? e.touches[0] : e;
+        let x = ((pt.clientX - rect.left) / rect.width) * 100;
+        let y = ((pt.clientY - rect.top) / rect.height) * 100;
+        x = Math.max(5, Math.min(95, x));
+        y = Math.max(2, Math.min(92, y));
+        layout[keyX] = Math.round(x * 10) / 10;
+        layout[keyY] = Math.round(y * 10) / 10;
+        el.style.left = layout[keyX] + "%";
+        el.style.top = layout[keyY] + "%";
+      };
+      const end = () => { dragging = false; };
+
+      el.addEventListener("mousedown", start);
+      el.addEventListener("touchstart", start, { passive: false });
+      window.addEventListener("mousemove", move);
+      window.addEventListener("touchmove", move, { passive: false });
+      window.addEventListener("mouseup", end);
+      window.addEventListener("touchend", end);
+    }
+
+    function renderPreview() {
+      document.getElementById("livePreviewWrap").innerHTML = cardHTML(getCardData(), true);
+      if (designMode === "custom") {
+        makeDraggable("dragPhoto", "photoX", "photoY");
+        makeDraggable("dragName", "nameX", "nameY");
+        makeDraggable("dragDet", "detX", "detY");
+      }
+    }
+
+    function addToQueue() { printQueue.push(getCardData()); renderQueue(); }
+    function printSingle() { printQueue = [getCardData()]; renderQueue(); setTimeout(() => window.print(), 200); }
+    function removeFromQueue(i) { printQueue.splice(i, 1); renderQueue(); }
+    function clearQueue() { printQueue = []; renderQueue(); }
+    function renderQueue() {
+      document.getElementById("queueCount").textContent = printQueue.length;
+      const grid = document.getElementById("queueGrid");
+      if (printQueue.length === 0) {
+        grid.innerHTML = '<p style="font-size:12px;color:var(--muted);" class="no-print">Add cards above to print multiple 5cm × 8.5cm ID cards on one A4 sheet.</p>';
+        return;
+      }
+      grid.innerHTML = printQueue.map((d, i) => `<div class="queue-item"><button class="queue-del no-print" onclick="removeFromQueue(${i})">×</button>${cardHTML(d, false)}</div>`).join("");
+    }
+  </script>
+</body>
+</html>

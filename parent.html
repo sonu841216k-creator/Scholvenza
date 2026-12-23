@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SCHOLVENZA – Parent Portal</title>
+  <style>
+    :root {
+      --bg: #f6f7fb;
+      --surface: #ffffff;
+      --lavender: #ede9fe;
+      --lavender-soft: #f5f3ff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #4f46e5;
+      --green: #16a34a;
+      --danger: #dc2626;
+      --dark-btn: #111827;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding-bottom: 28px; overflow-x: hidden; }
+
+    /* Top Header */
+    .topbar {
+      position: sticky; top: 0; z-index: 30;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      background: var(--bg); padding: 12px 14px;
+    }
+    .icon-circle {
+      width: 38px; height: 38px; border-radius: 50%;
+      background: var(--surface); border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 17px; cursor: pointer; flex-shrink: 0;
+      box-shadow: 0 1px 4px rgba(15,23,42,0.06);
+    }
+    .school-hdr { flex: 1; min-width: 0; }
+    .school-hdr h1 {
+      font-size: 14px; font-weight: 800; color: var(--text);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      text-transform: uppercase;
+    }
+    .school-hdr p { font-size: 11px; color: var(--muted); font-weight: 500; margin-top: 1px; }
+    .topbar-right { display: flex; gap: 8px; }
+
+    .container { padding: 0 14px; max-width: 520px; margin: 0 auto; }
+
+    /* Student Hero Card */
+    .hero-card {
+      background: var(--lavender); border-radius: 22px; padding: 12px;
+      margin-bottom: 20px;
+    }
+    .hero-profile {
+      background: var(--surface); border-radius: 16px; padding: 12px 14px;
+      display: flex; align-items: center; gap: 12px;
+      box-shadow: 0 2px 8px rgba(79,70,229,0.06);
+      cursor: pointer;
+    }
+    .avatar {
+      width: 52px; height: 52px; border-radius: 50%;
+      background: #e2e8f0; object-fit: cover; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 18px; color: var(--primary);
+    }
+    .hero-info { flex: 1; min-width: 0; }
+    .hero-info h2 { font-size: 15px; font-weight: 800; text-transform: uppercase; color: var(--text); }
+    .hero-info p { font-size: 12px; color: var(--muted); margin-top: 2px; font-weight: 500; }
+    .hero-stats {
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      text-align: center; padding: 16px 4px 8px;
+    }
+    .h-stat h3 { font-size: 19px; font-weight: 800; color: var(--text); }
+    .h-stat span { font-size: 11.5px; color: var(--muted); font-weight: 500; }
+
+    /* Section Header */
+    .sec-hdr {
+      display: flex; align-items: center; justify-content: space-between;
+      margin: 18px 2px 10px;
+    }
+    .sec-hdr h3 { font-size: 16px; font-weight: 800; color: var(--text); }
+    .sec-hdr button {
+      background: none; border: none; color: var(--muted);
+      font-size: 12.5px; font-weight: 600; cursor: pointer;
+    }
+
+    /* 12-Module Grid Card */
+    .modules-card {
+      background: var(--surface); border-radius: 20px; padding: 18px 10px 14px;
+      box-shadow: 0 2px 12px rgba(15,23,42,0.05);
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px 6px;
+    }
+    .mod-item {
+      display: flex; flex-direction: column; align-items: center; gap: 7px;
+      cursor: pointer; background: none; border: none;
+    }
+    .mod-icon {
+      width: 50px; height: 50px; border-radius: 14px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 21px;
+    }
+    .mod-item span { font-size: 11px; font-weight: 600; color: #334155; text-align: center; line-height: 1.2; }
+    .bg-green { background: #e6f4ea; }
+    .bg-pink { background: #fce8ee; }
+    .bg-blue { background: #e8f0fe; }
+    .bg-yellow { background: #fef7e0; }
+    .bg-purple { background: #f3e8fd; }
+    .bg-gray { background: #f1f5f9; }
+
+    /* White Card */
+    .card {
+      background: var(--surface); border-radius: 20px; padding: 16px;
+      box-shadow: 0 2px 12px rgba(15,23,42,0.05);
+      margin-bottom: 12px;
+    }
+
+    /* Fees Card */
+    .fee-label { font-size: 12.5px; color: var(--muted); font-weight: 600; }
+    .fee-amt { font-size: 24px; font-weight: 800; margin: 6px 0 14px; color: var(--text); }
+    .pay-btn {
+      width: 100%; background: var(--dark-btn); color: #fff;
+      border: none; border-radius: 999px; padding: 14px;
+      font-size: 14px; font-weight: 700; cursor: pointer; margin-bottom: 16px;
+    }
+    .fee-row { display: flex; justify-content: space-between; font-size: 12.5px; font-weight: 600; color: var(--muted); margin-bottom: 8px; }
+    .fee-row b { color: var(--text); }
+    .progress-track { width: 100%; height: 6px; background: #e2e8f0; border-radius: 99px; overflow: hidden; margin-bottom: 8px; }
+    .progress-fill { height: 100%; background: #22c55e; border-radius: 99px; transition: width 0.4s; }
+    .fee-sub { font-size: 11.5px; color: var(--muted); font-weight: 500; }
+
+    /* Download / Print Fee Receipt (Table Layout) */
+    .dl-btn {
+      margin-top: 10px; width: 100%; background: #0f172a; color: #fff;
+      border: none; border-radius: 10px; padding: 10px;
+      font-size: 12.5px; font-weight: 700; cursor: pointer;
+    }
+    .receipt-box {
+      background: #fff; color: #0f172a; border: 2px solid #1e3a8a;
+      border-radius: 10px; padding: 16px; margin-top: 6px; font-size: 13px; line-height: 1.5;
+    }
+    .rc-meta-table, .rc-fee-table {
+      width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 12.5px;
+    }
+    .rc-meta-table td {
+      padding: 5px 7px; border: 1px solid #cbd5e1;
+    }
+    .rc-fee-table th, .rc-fee-table td {
+      border: 1px solid #334155; padding: 7px 8px; text-align: left;
+    }
+    .rc-fee-table th {
+      background: #1e3a8a; color: #fff; font-size: 12px;
+    }
+    .rc-fee-table th:last-child, .rc-fee-table td:last-child {
+      text-align: right;
+    }
+    .rc-total-row td {
+      font-weight: 800; background: #f1f5f9;
+    }
+
+    /* Week Attendance Card */
+    .week-strip { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; text-align: center; margin-bottom: 16px; }
+    .w-day span { display: block; font-size: 11px; color: var(--muted); font-weight: 600; margin-bottom: 6px; }
+    .w-pill {
+      height: 40px; border-radius: 10px; background: #f1f5f9;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 13px; font-weight: 700; color: var(--text);
+    }
+    .w-pill.P { background: #dcfce7; color: #166534; }
+    .w-pill.A { background: #fee2e2; color: #991b1b; }
+    .w-pill.L { background: #fef3c7; color: #92400e; }
+    .w-pill.today { background: #111827; color: #fff; }
+
+    .att-summary { display: flex; align-items: center; gap: 18px; }
+    .ring-wrap {
+      width: 88px; height: 88px; border-radius: 50%; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      background: conic-gradient(#15803d var(--pct, 0%), #e2e8f0 0%);
+    }
+    .ring-inner {
+      width: 72px; height: 72px; border-radius: 50%; background: var(--surface);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center;
+    }
+    .ring-inner b { font-size: 14px; font-weight: 800; color: var(--text); }
+    .ring-inner span { font-size: 9px; color: var(--muted); font-weight: 600; }
+    .att-legend { flex: 1; display: flex; flex-direction: column; gap: 7px; font-size: 12px; }
+    .leg-row { display: flex; align-items: center; justify-content: space-between; }
+    .leg-left { display: flex; align-items: center; gap: 8px; color: #475569; font-weight: 600; }
+    .dot { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+
+    /* Sub-page Modal / View */
+    .subview { display: none; padding: 0 14px; max-width: 520px; margin: 0 auto; }
+    .subview.active { display: block; }
+    .back-bar {
+      display: flex; align-items: center; gap: 10px;
+      margin: 4px 0 12px;
+    }
+    .back-bar button {
+      background: var(--surface); border: 1px solid var(--border);
+      padding: 7px 12px; border-radius: 10px; font-size: 12.5px; font-weight: 700; cursor: pointer;
+    }
+    .back-bar h3 { font-size: 16px; font-weight: 800; }
+    .list-item {
+      background: var(--bg); border: 1px solid var(--border);
+      border-radius: 14px; padding: 12px; margin-top: 10px; font-size: 13px; line-height: 1.5;
+    }
+    .diary-img { width: 100%; max-height: 220px; object-fit: cover; border-radius: 10px; margin-top: 8px; }
+    .badge { display: inline-block; padding: 3px 9px; border-radius: 6px; font-size: 11px; font-weight: 700; color: #fff; }
+    .badge.P { background: var(--green); }
+    .badge.A { background: var(--danger); }
+    .badge.L { background: #d97706; }
+    .empty { font-size: 12.5px; color: var(--muted); text-align: center; padding: 14px 4px; }
+
+    /* Gallery Grid */
+    .gallery-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .gallery-card { border-radius: 14px; overflow: hidden; border: 1px solid var(--border); background: var(--surface); cursor: pointer; }
+    .gallery-card img { width: 100%; height: 110px; object-fit: cover; display: block; }
+    .gallery-card div { padding: 8px; font-size: 11.5px; font-weight: 700; }
+
+    /* Side Drawer */
+    .drawer-overlay {
+      position: fixed; inset: 0; background: rgba(15,23,42,0.45);
+      z-index: 50; display: none;
+    }
+    .drawer-overlay.open { display: block; }
+    .drawer {
+      position: fixed; top: 0; left: 0; bottom: 0; width: 78%; max-width: 310px;
+      background: var(--surface); z-index: 60; transform: translateX(-100%);
+      transition: transform 0.25s ease; display: flex; flex-direction: column;
+      box-shadow: 4px 0 24px rgba(0,0,0,0.15);
+    }
+    .drawer.open { transform: translateX(0); }
+    .drawer-top {
+      background: var(--lavender); padding: 18px 16px 14px; position: relative;
+      border-bottom-left-radius: 18px; border-bottom-right-radius: 18px;
+    }
+    .drawer-close {
+      position: absolute; top: 14px; right: 14px;
+      width: 30px; height: 30px; border-radius: 50%; border: none;
+      background: var(--surface); font-size: 15px; font-weight: 700; cursor: pointer;
+    }
+    .drawer-top h3 { font-size: 15px; font-weight: 800; margin-top: 8px; text-transform: uppercase; }
+    .drawer-top p { font-size: 12px; color: var(--muted); }
+    .switch-btn {
+      margin-top: 12px; padding-top: 10px; border-top: 1px solid rgba(15,23,42,0.08);
+      font-size: 12.5px; font-weight: 600; color: #334155; display: flex; align-items: center; gap: 8px;
+      background: none; border-left: none; border-right: none; border-bottom: none; cursor: pointer; width: 100%;
+    }
+    .drawer-menu { flex: 1; overflow-y: auto; padding: 12px; }
+    .d-item {
+      display: flex; align-items: center; justify-content: space-between;
+      width: 100%; padding: 11px 12px; border-radius: 12px;
+      background: none; border: none; font-size: 13.5px; font-weight: 600;
+      color: var(--text); cursor: pointer; text-align: left;
+    }
+    .d-item.active, .d-item:hover { background: var(--lavender-soft); color: var(--primary); }
+    .d-label { font-size: 10.5px; color: var(--muted); font-weight: 700; margin: 12px 6px 5px; letter-spacing: 0.4px; }
+    .d-select {
+      width: 100%; padding: 10px 12px; border-radius: 12px;
+      border: none; background: var(--lavender-soft); font-size: 13px; font-weight: 600; color: var(--text);
+    }
+    .drawer-footer {
+      padding: 12px 16px; border-top: 1px solid var(--border);
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .logout-link {
+      background: none; border: none; color: var(--danger);
+      font-size: 14px; font-weight: 700; cursor: pointer; text-align: left; padding: 4px 0;
+    }
+    .ver-row { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); }
+    .hidden { display: none !important; }
+
+    /* Print Styling for Fee Receipt PDF */
+    @media print {
+      .topbar, .hero-card, .sec-hdr, .modules-card, .drawer, .drawer-overlay, .back-bar, .no-print, #homeView { display: none !important; }
+      body { background: #fff; padding: 0; }
+      .subview { display: block !important; max-width: 100%; padding: 0; }
+      #subContent { box-shadow: none; border: none; padding: 0; }
+      .receipt-box { border: 2px solid #1e3a8a; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Side Drawer -->
+  <div class="drawer-overlay" id="drawerOverlay" onclick="toggleDrawer(false)"></div>
+  <aside class="drawer" id="drawer">
+    <div class="drawer-top">
+      <button class="drawer-close" onclick="toggleDrawer(false)">✕</button>
+      <div class="avatar" id="dAvatar">S</div>
+      <h3 id="dName">Student Name</h3>
+      <p id="dClass">Class -</p>
+      <button class="switch-btn" onclick="alert('Multi-sibling switching works when multiple children share the same parent phone number.')">👤 Switch student</button>
+    </div>
+    <div class="drawer-menu">
+      <button class="d-item active" onclick="openModule('home'); toggleDrawer(false)"><span>🏠 Home</span></button>
+      <button class="d-item" onclick="openModule('personal'); toggleDrawer(false)"><span>👤 My profile</span></button>
+      <button class="d-item" onclick="resetPass()"><span>🔒 Change Password</span></button>
+      <button class="d-item" onclick="openModule('teacher'); toggleDrawer(false)"><span>📞 Contact School</span></button>
+      <button class="d-item" onclick="alert('Thank you for rating SCHOLVENZA!')"><span>⭐ Rate us</span></button>
+      <div class="d-item">
+        <span>🔔 Notifications</span>
+        <input type="checkbox" id="notifToggle" checked style="width:18px;height:18px;accent-color:#4f46e5;" />
+      </div>
+
+      <div class="d-label">LANGUAGE</div>
+      <select class="d-select" id="langSelect">
+        <option value="en">English</option>
+        <option value="hi">Hindi</option>
+      </select>
+
+      <div class="d-label">SESSION</div>
+      <select class="d-select" id="sessionSelect" onchange="document.getElementById('hdrSession').textContent=this.value">
+        <option value="2025-2026">2025-2026</option>
+        <option value="2026-2027" selected>2026-2027</option>
+      </select>
+    </div>
+    <div class="drawer-footer">
+      <button class="logout-link" onclick="logout()">↪ Logout</button>
+      <div class="ver-row"><span>SCHOLVENZA</span><span>ver 2.25</span></div>
+    </div>
+  </aside>
+
+  <!-- Topbar -->
+  <header class="topbar">
+    <button class="icon-circle" onclick="toggleDrawer(true)">☰</button>
+    <div class="school-hdr">
+      <h1 id="hdrSchoolName">SCHOLVENZA School</h1>
+      <p id="hdrSession">2026-2027</p>
+    </div>
+    <div class="topbar-right">
+      <button class="icon-circle" onclick="openModule('notice')">🔔</button>
+    </div>
+  </header>
+
+  <!-- HOME DASHBOARD -->
+  <main class="container" id="homeView">
+    <!-- Hero Student Card -->
+    <div class="hero-card">
+      <div class="hero-profile" onclick="openModule('personal')">
+        <div class="avatar" id="heroAvatar">S</div>
+        <div class="hero-info">
+          <h2 id="heroName">Loading...</h2>
+          <p id="heroClass">Class -</p>
+        </div>
+        <span style="color:#94a3b8;font-size:18px;">👤</span>
+      </div>
+      <div class="hero-stats">
+        <div class="h-stat"><h3 id="heroAttPct">0%</h3><span>Attendance</span></div>
+        <div class="h-stat"><h3 id="heroAssignCnt">0</h3><span>Assignment</span></div>
+        <div class="h-stat"><h3 id="heroNoticeCnt">0</h3><span>New Notices</span></div>
+      </div>
+    </div>
+
+    <!-- All Modules (12 Icons) -->
+    <div class="sec-hdr">
+      <h3>All Modules</h3>
+      <button onclick="openModule('diary')">See all</button>
+    </div>
+    <div class="modules-card">
+      <button class="mod-item" onclick="openModule('attendance')"><div class="mod-icon bg-green">📅</div><span>Attendance</span></button>
+      <button class="mod-item" onclick="openModule('diary')"><div class="mod-icon bg-pink">📝</div><span>Assignment</span></button>
+      <button class="mod-item" onclick="openModule('notice')"><div class="mod-icon bg-blue">🔔</div><span>E Notice</span></button>
+      <button class="mod-item" onclick="openModule('calendar')"><div class="mod-icon bg-yellow">🗓️</div><span>Calendar</span></button>
+
+      <button class="mod-item" onclick="openModule('timetable')"><div class="mod-icon bg-purple">⏰</div><span>Timetable</span></button>
+      <button class="mod-item" onclick="openModule('syllabus')"><div class="mod-icon bg-pink">📖</div><span>Syllabus</span></button>
+      <button class="mod-item" onclick="openModule('fees')"><div class="mod-icon bg-blue">💳</div><span>Fees</span></button>
+      <button class="mod-item" onclick="openModule('online')"><div class="mod-icon bg-green">💻</div><span>Online Classes</span></button>
+
+      <button class="mod-item" onclick="openModule('exam')"><div class="mod-icon bg-pink">✅</div><span>Online Exam</span></button>
+      <button class="mod-item" onclick="openModule('report')"><div class="mod-icon bg-blue">📊</div><span>Exam Report</span></button>
+      <button class="mod-item" onclick="openModule('personal')"><div class="mod-icon bg-gray">👤</div><span>Personal Details</span></button>
+      <button class="mod-item" onclick="openModule('teacher')"><div class="mod-icon bg-gray">🎓</div><span>My Teacher</span></button>
+    </div>
+
+    <!-- Fees Section -->
+    <div class="sec-hdr">
+      <h3>Fees</h3>
+      <button onclick="openModule('fees')">View all</button>
+    </div>
+    <div class="card">
+      <div class="fee-label" id="feeMonthLabel">Current installment</div>
+      <div class="fee-amt" id="feeDueBig">₹0</div>
+      <button class="pay-btn" id="payNowBtn" onclick="openModule('fees')">Pay ₹0</button>
+      <div class="fee-row"><span>Outstanding balance</span><b id="feeOutBal">₹0</b></div>
+      <div class="progress-track"><div class="progress-fill" id="feeProg" style="width:100%;"></div></div>
+      <div class="fee-sub" id="feePaidText">₹0 of ₹0 paid</div>
+    </div>
+
+    <!-- This Week's Attendance -->
+    <div class="sec-hdr">
+      <h3>This week's attendance</h3>
+      <button onclick="openModule('attendance')">View all</button>
+    </div>
+    <div class="card">
+      <div class="week-strip" id="weekStrip"></div>
+      <div class="att-summary">
+        <div class="ring-wrap" id="attRing">
+          <div class="ring-inner">
+            <b id="ringPct">0%</b>
+            <span id="ringDays">of 0 days</span>
+          </div>
+        </div>
+        <div class="att-legend">
+          <div class="leg-row"><div class="leg-left"><span class="dot" style="background:#86efac;"></span>Present</div><b id="legP">0d</b></div>
+          <div class="leg-row"><div class="leg-left"><span class="dot" style="background:#fca5a5;"></span>Absent</div><b id="legA">0d</b></div>
+          <div class="leg-row"><div class="leg-left"><span class="dot" style="background:#fde047;"></span>Leave</div><b id="legL">0d</b></div>
+          <div class="leg-row"><div class="leg-left"><span class="dot" style="background:#fdba74;"></span>Halfday</div><b>0d</b></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Upcoming Event -->
+    <div class="sec-hdr">
+      <h3>Upcoming Event</h3>
+      <button onclick="openModule('calendar')">Calendar</button>
+    </div>
+    <div class="card" id="upcomingEventCard">
+      <p class="empty">No upcoming events this week</p>
+    </div>
+
+    <!-- School Life / Gallery -->
+    <div class="sec-hdr">
+      <h3>School life</h3>
+      <button onclick="openModule('gallery')">Gallery</button>
+    </div>
+    <div id="schoolLifeWrap">
+      <div class="card"><p class="empty">School function photos will appear here</p></div>
+    </div>
+  </main>
+
+  <!-- SUB-VIEW FOR ALL MODULES -->
+  <section class="subview" id="subView">
+    <div class="back-bar">
+      <button onclick="openModule('home')">← Back</button>
+      <h3 id="subTitle">Module</h3>
+    </div>
+    <div class="card" id="subContent"></div>
+  </section>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="firebase-config.js"></script>
+  <script>
+    let student = null;
+    let diaryCache = [], attRows = [], ttCache = [], feeCache = [], eventCache = [], teacherCache = [];
+
+    function toggleDrawer(open) {
+      document.getElementById("drawer").classList.toggle("open", open);
+      document.getElementById("drawerOverlay").classList.toggle("open", open);
+    }
+
+    function openModule(mod) {
+      const home = document.getElementById("homeView");
+      const sub = document.getElementById("subView");
+      if (mod === "home") {
+        home.classList.remove("hidden");
+        sub.classList.remove("active");
+        return;
+      }
+      home.classList.add("hidden");
+      sub.classList.add("active");
+      const title = document.getElementById("subTitle");
+      const box = document.getElementById("subContent");
+
+      if (mod === "attendance") {
+        title.textContent = "Attendance History";
+        const lbl = { P: "Present", A: "Absent", L: "Leave" };
+        box.innerHTML = attRows.length
+          ? attRows.map(r => `<div class="list-item" style="display:flex;justify-content:space-between;align-items:center;"><b>${r.date}</b><span class="badge ${r.status}">${lbl[r.status] || r.status}</span></div>`).join("")
+          : '<p class="empty">No attendance records yet.</p>';
+      } else if (mod === "diary") {
+        title.textContent = "Assignments & Daily Diary";
+        box.innerHTML = diaryCache.length
+          ? diaryCache.map(d => `<div class="list-item"><b>${d.subject}</b> (${d.date})<br/><small style="color:#64748b;">By ${d.teacherName || "Teacher"}</small><p style="margin-top:5px;">${d.content}</p>${d.photo ? `<img src="${d.photo}" class="diary-img" />` : ""}</div>`).join("")
+          : '<p class="empty">No assignments posted yet.</p>';
+      } else if (mod === "notice" || mod === "calendar") {
+        title.textContent = mod === "calendar" ? "School Calendar & Events" : "E-Notices & Circulars";
+        box.innerHTML = eventCache.length
+          ? eventCache.map(e => `<div class="list-item"><b>${e.title}</b> <small style="color:#4f46e5;">(${e.type} • ${e.date})</small><p style="margin-top:5px;">${e.desc}</p>${e.photo ? `<img src="${e.photo}" class="diary-img" />` : ""}</div>`).join("")
+          : '<p class="empty">No notices or events posted yet.</p>';
+      } else if (mod === "gallery") {
+        title.textContent = "School Life Gallery";
+        const photos = eventCache.filter(e => e.photo);
+        box.innerHTML = photos.length
+          ? `<div class="gallery-grid">${photos.map(e => `<div class="gallery-card"><img src="${e.photo}" /><div>${e.title}</div></div>`).join("")}</div>`
+          : '<p class="empty">No function photos uploaded yet.</p>';
+      } else if (mod === "timetable") {
+        title.textContent = "Class Timetable";
+        box.innerHTML = ttCache.length
+          ? ttCache.map(t => `<div class="list-item"><b>${t.day} • ${t.time}</b><br/>${t.subject} <small style="color:#64748b;">(${t.teacherName || "Teacher"})</small></div>`).join("")
+          : '<p class="empty">No timetable uploaded yet.</p>';
+      } else if (mod === "fees") {
+        title.textContent = "Fees & Receipts";
+        box.innerHTML = feeCache.length
+          ? feeCache.map((r, i) => `
+              <div class="list-item">
+                <b>${r.receiptNo}</b> (${r.payDate})<br/>
+                ${r.category} • ${r.month}<br/>
+                Paid: <b style="color:#16a34a;">₹${r.paidAmount}</b> | Balance: <b style="color:#dc2626;">₹${r.balance || 0}</b>
+                <button class="dl-btn" onclick="downloadReceipt(${i})">⬇ Download / Print Receipt</button>
+              </div>
+            `).join("")
+          : '<p class="empty">No fee receipts found.</p>';
+      } else if (mod === "personal") {
+        title.textContent = "Personal Details";
+        box.innerHTML = student ? `
+          <div class="list-item">
+            <b>Name:</b> ${student.name}<br/>
+            <b>Admission No:</b> ${student.admNo}<br/>
+            <b>Class:</b> ${student.class} - ${student.section}<br/>
+            <b>Father Name:</b> ${student.father || "-"}<br/>
+            <b>Mobile:</b> ${student.phone || "-"}<br/>
+            <b>School Code:</b> ${student.schoolCode}
+          </div>` : "";
+      } else if (mod === "teacher") {
+        title.textContent = "My Teachers";
+        box.innerHTML = teacherCache.length
+          ? teacherCache.map(t => `<div class="list-item"><b>${t.name}</b> (${t.subject})<br/><small style="color:#64748b;">Class: ${t.assignedClass}-${t.assignedSection} | Ph: ${t.phone || "-"}</small></div>`).join("")
+          : '<p class="empty">No teacher directory available yet.</p>';
+      } else {
+        const names = { syllabus: "Syllabus", online: "Online Classes", exam: "Online Exam", report: "Exam Report" };
+        title.textContent = names[mod] || "Module";
+        box.innerHTML = `<p class="empty">${names[mod] || "This module"} will be updated by your school soon.</p>`;
+      }
+      window.scrollTo(0, 0);
+    }
+
+    function downloadReceipt(index) {
+      const r = feeCache[index];
+      if (!r || !student) return;
+      const schoolName = document.getElementById("hdrSchoolName").textContent || "SCHOLVENZA School";
+      const box = document.getElementById("subContent");
+      document.getElementById("subTitle").textContent = "Fee Receipt";
+
+      let feeRows = "";
+      if (Array.isArray(r.items) && r.items.length > 0) {
+        feeRows = r.items.map((item, idx) => `
+          <tr>
+            <td>${idx + 1}</td>
+            <td>${item.name || item.category}</td>
+            <td>₹${item.amount || 0}</td>
+          </tr>
+        `).join("");
+      } else {
+        const cats = (r.category || "School Fee").split(",").map(c => c.trim()).filter(Boolean);
+        feeRows = cats.map((cat, idx) => `
+          <tr>
+            <td>${idx + 1}</td>
+            <td>${cat}</td>
+            <td>${cats.length === 1 ? "₹" + (r.paidAmount || 0) : "Included"}</td>
+          </tr>
+        `).join("");
+      }
+
+      const paid = Number(r.paidAmount) || 0;
+      const bal = Number(r.balance) || 0;
+      const total = paid + bal;
+
+      box.innerHTML = `
+        <div class="receipt-box">
+          <h3 style="text-align:center;color:#1e3a8a;margin-bottom:2px;text-transform:uppercase;">${schoolName}</h3>
+          <p style="text-align:center;font-size:11px;color:#64748b;margin-bottom:10px;">Official Fee Receipt • School Code: ${student.schoolCode}</p>
+
+          <table class="rc-meta-table">
+            <tr>
+              <td><b>Receipt No:</b> ${r.receiptNo}</td>
+              <td><b>Date:</b> ${r.payDate}</td>
+            </tr>
+            <tr>
+              <td><b>Student:</b> ${student.name}</td>
+              <td><b>Class:</b> ${student.class}-${student.section}</td>
+            </tr>
+            <tr>
+              <td><b>Adm No:</b> ${student.admNo}</td>
+              <td><b>Month:</b> ${r.month || "-"}</td>
+            </tr>
+            <tr>
+              <td colspan="2"><b>Father Name:</b> ${student.father || "-"}</td>
+            </tr>
+          </table>
+
+          <table class="rc-fee-table">
+            <thead>
+              <tr>
+                <th style="width:42px;">Sr.</th>
+                <th>Fee Category / Particulars</th>
+                <th style="width:95px;">Amount</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${feeRows}
+              <tr class="rc-total-row">
+                <td colspan="2">Total Payable</td>
+                <td>₹${total}</td>
+              </tr>
+              <tr class="rc-total-row">
+                <td colspan="2" style="color:#16a34a;">Paid Amount</td>
+                <td style="color:#16a34a;">₹${paid}</td>
+              </tr>
+              <tr class="rc-total-row">
+                <td colspan="2" style="color:#dc2626;">Remaining Balance</td>
+                <td style="color:#dc2626;">₹${bal}</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div style="margin-top:26px;text-align:right;font-size:11px;color:#475569;font-weight:600;">Authorized Signature</div>
+        </div>
+        <div class="no-print" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px;">
+          <button class="dl-btn" style="margin:0;background:#4f46e5;" onclick="window.print()">🖨️ Save PDF / Print</button>
+          <button class="dl-btn" style="margin:0;background:#64748b;" onclick="openModule('fees')">← Back to Fees</button>
+        </div>
+      `;
+    }
+
+    auth.onAuthStateChanged(async (user) => {
+      if (!user) { window.location.href = "index.html"; return; }
+      const snap = await db.collection("students").where("parentAuthEmail", "==", user.email).limit(1).get();
+      if (snap.empty) {
+        document.getElementById("heroName").textContent = "Record Not Linked";
+        return;
+      }
+      student = { id: snap.docs[0].id, ...snap.docs[0].data() };
+
+      const init = (student.name || "S").charAt(0).toUpperCase();
+      document.getElementById("heroAvatar").textContent = init;
+      document.getElementById("dAvatar").textContent = init;
+      document.getElementById("heroName").textContent = student.name;
+      document.getElementById("dName").textContent = student.name;
+      document.getElementById("heroClass").textContent = `${student.class} - ${student.section} / ${student.admNo}`;
+      document.getElementById("dClass").textContent = `${student.class} - ${student.section}`;
+
+      // Load School Name
+      const sSnap = await db.collection("schools").where("code", "==", student.schoolCode).limit(1).get();
+      if (!sSnap.empty) document.getElementById("hdrSchoolName").textContent = sSnap.docs[0].data().name || "SCHOLVENZA School";
+
+      loadAllData();
+    });
+
+    async function loadAllData() {
+      // Attendance
+      const attSnap = await db.collection("attendance").where("schoolCode", "==", student.schoolCode).get();
+      let p = 0, a = 0, l = 0;
+      attRows = [];
+      const dateMap = {};
+      attSnap.docs.forEach(d => {
+        const data = d.data();
+        if (data.records && data.records[student.id]) {
+          const st = data.records[student.id];
+          if (st === "P") p++; else if (st === "A") a++; else if (st === "L") l++;
+          attRows.push({ date: data.date, status: st });
+          dateMap[data.date] = st;
+        }
+      });
+      attRows.sort((x, y) => (y.date || "").localeCompare(x.date || ""));
+      const total = p + a + l;
+      const pct = total > 0 ? Math.round((p / total) * 100) : 0;
+      document.getElementById("heroAttPct").textContent = pct + "%";
+      document.getElementById("ringPct").textContent = pct + "%";
+      document.getElementById("ringDays").textContent = `of ${total} days`;
+      document.getElementById("attRing").style.setProperty("--pct", pct + "%");
+      document.getElementById("legP").textContent = p + "d";
+      document.getElementById("legA").textContent = a + "d";
+      document.getElementById("legL").textContent = l + "d";
+      renderWeekStrip(dateMap);
+
+      // Diary / Assignment
+      const dSnap = await db.collection("diary").orderBy("createdAt", "desc").get();
+      diaryCache = dSnap.docs.map(d => ({ id: d.id, ...d.data() }))
+        .filter(d => d.schoolCode === student.schoolCode && (!d.class || d.class.toLowerCase() === (student.class || "").toLowerCase()));
+      document.getElementById("heroAssignCnt").textContent = diaryCache.length;
+
+      // Events & Notices
+      const eSnap = await db.collection("events").orderBy("createdAt", "desc").get();
+      eventCache = eSnap.docs.map(d => d.data()).filter(e => e.schoolCode === student.schoolCode);
+      document.getElementById("heroNoticeCnt").textContent = eventCache.length;
+      if (eventCache.length) {
+        const ev = eventCache[0];
+        document.getElementById("upcomingEventCard").innerHTML = `<b style="font-size:13.5px;">${ev.title}</b> <small style="color:#4f46e5;">(${ev.date})</small><p style="font-size:12px;color:#64748b;margin-top:4px;">${ev.desc}</p>`;
+      }
+      const photos = eventCache.filter(e => e.photo).slice(0, 2);
+      if (photos.length) {
+        document.getElementById("schoolLifeWrap").innerHTML = `<div class="gallery-grid">${photos.map(e => `<div class="gallery-card" onclick="openModule('gallery')"><img src="${e.photo}" /><div>${e.title}</div></div>`).join("")}</div>`;
+      }
+
+      // Fees
+      const fSnap = await db.collection("fee_receipts").where("schoolCode", "==", student.schoolCode).where("admNo", "==", student.admNo).get();
+      feeCache = fSnap.docs.map(d => d.data()).sort((x, y) => (y.payDate || "").localeCompare(x.payDate || ""));
+      const paid = feeCache.reduce((s, r) => s + (Number(r.paidAmount) || 0), 0);
+      const due = feeCache.reduce((s, r) => s + (Number(r.balance) || 0), 0);
+      const grand = paid + due;
+      document.getElementById("feeDueBig").textContent = "₹" + due.toLocaleString("en-IN");
+      document.getElementById("payNowBtn").textContent = "Pay ₹" + due.toLocaleString("en-IN");
+      document.getElementById("feeOutBal").textContent = "₹" + due.toLocaleString("en-IN");
+      document.getElementById("feePaidText").textContent = `₹${paid.toLocaleString("en-IN")} of ₹${grand.toLocaleString("en-IN")} paid`;
+      document.getElementById("feeProg").style.width = (grand > 0 ? Math.round((paid / grand) * 100) : 100) + "%";
+
+      // Timetable
+      const tSnap = await db.collection("timetable").where("schoolCode", "==", student.schoolCode).get();
+      ttCache = tSnap.docs.map(d => d.data()).filter(t => !t.class || t.class.toLowerCase().includes((student.class || "").toLowerCase()));
+
+      // Teachers
+      const tcSnap = await db.collection("teachers").where("schoolCode", "==", student.schoolCode).get();
+      teacherCache = tcSnap.docs.map(d => d.data());
+    }
+
+    function renderWeekStrip(dateMap) {
+      const strip = document.getElementById("weekStrip");
+      const days = ["S", "M", "T", "W", "T", "F", "S"];
+      const now = new Date();
+      let html = "";
+      for (let i = 5; i >= 0; i--) {
+        const d = new Date(now);
+        d.setDate(now.getDate() - i);
+        const iso = d.toISOString().split("T")[0];
+        const st = dateMap[iso] || "";
+        const isToday = i === 0;
+        html += `<div class="w-day"><span>${days[d.getDay()]}</span><div class="w-pill ${isToday ? 'today' : st}">${d.getDate()}</div></div>`;
+      }
+      strip.innerHTML = html;
+    }
+
+    function resetPass() {
+      const user = auth.currentUser;
+      if (user && user.email) {
+        auth.sendPasswordResetEmail(user.email)
+          .then(() => alert("Password reset link sent!"))
+          .catch(e => alert(e.message));
+      }
+    }
+// Change Password Function (All Roles)
+async function changeMyPassword() {
+  const newPass = prompt("Enter new password (min 6 characters):");
+  if (!newPass) return;
+  if (newPass.length < 6) {
+    alert("Password must be at least 6 characters long.");
+    return;
+  }
+  try {
+    const user = auth.currentUser;
+    if (!user) {
+      alert("Please login again.");
+      return;
+    }
+    await user.updatePassword(newPass);
+    alert("Password changed successfully!");
+  } catch (err) {
+    if (err.code === "auth/requires-recent-login") {
+      alert("Security check: Please Logout, Login again, and then change your password.");
+    } else {
+      alert("Error: " + err.message);
+    }
+  }
+}
+
+    
+    function logout() {
+      auth.signOut().then(() => window.location.href = "index.html");
+    }
+  </script>
+</body>
+</html>

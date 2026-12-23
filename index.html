@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Scholvenza – Smart School Management</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#1e3a8a" />
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #cbd5e1;
+      --input-bg: #f8fafc;
+      --primary: #1d4ed8;
+      --primary-hover: #1e40af;
+      --navy: #0f172a;
+    }
+    [data-theme="dark"] {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: #334155;
+      --input-bg: #0f172a;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --navy: #60a5fa;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      transition: background 0.2s, color 0.2s;
+    }
+    .topbar {
+      width: 100%;
+      max-width: 420px;
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .chip-btn {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .card {
+      background: var(--card);
+      width: 100%;
+      max-width: 420px;
+      padding: 28px 22px;
+      border-radius: 18px;
+      border: 1px solid var(--border);
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.12);
+    }
+    .brand { text-align: center; margin-bottom: 22px; }
+    .logo-badge {
+      width: 54px; height: 54px;
+      background: linear-gradient(135deg, #1d4ed8, #0f172a);
+      color: #fff;
+      font-weight: 800; font-size: 20px;
+      border-radius: 14px;
+      display: inline-flex; align-items: center; justify-content: center;
+      margin-bottom: 10px;
+    }
+    .brand h1 { font-size: 24px; color: var(--navy); letter-spacing: 0.3px; }
+    .brand p { font-size: 13px; color: var(--muted); margin-top: 2px; }
+    .roles {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+    .role-btn {
+      padding: 10px 8px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--input-bg);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .role-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+    .form-group { margin-bottom: 14px; }
+    label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 5px; }
+    input {
+      width: 100%;
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--input-bg);
+      color: var(--text);
+      font-size: 14px;
+      outline: none;
+    }
+    input:focus { border-color: var(--primary); }
+    .btn {
+      width: 100%;
+      padding: 13px;
+      border: none;
+      border-radius: 10px;
+      background: var(--primary);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 6px;
+    }
+    .btn:active { background: var(--primary-hover); }
+    #msg { text-align: center; font-size: 13px; margin-top: 12px; min-height: 18px; font-weight: 500; }
+    .hidden { display: none; }
+    .note { font-size: 11px; color: var(--muted); text-align: center; margin-top: 16px; }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <button class="chip-btn" id="langToggle">हिन्दी</button>
+    <button class="chip-btn" id="themeToggle">🌙 Dark</button>
+  </div>
+
+  <div class="card">
+    <div class="brand">
+      <img src="logo.png" alt="SCHOLVENZA" style="width:76px;height:76px;border-radius:50%;object-fit:contain;display:block;margin:0 auto 10px;background:#fff;padding:4px;box-shadow:0 4px 12px rgba(0,0,0,0.08);" />
+      <h1>Scholvenza</h1>
+      <p id="tagline">Smart School Management</p>
+    </div>
+
+    <div class="roles">
+      <button type="button" class="role-btn active" data-role="admin" id="rAdmin">Super Admin</button>
+      <button type="button" class="role-btn" data-role="school" id="rSchool">School Admin</button>
+      <button type="button" class="role-btn" data-role="teacher" id="rTeacher">Teacher</button>
+      <button type="button" class="role-btn" data-role="parent" id="rParent">Parent</button>
+    </div>
+
+    <form id="loginForm">
+      <div class="form-group hidden" id="schoolCodeGroup">
+        <label for="schoolCode" id="lblSchoolCode">School Code</label>
+        <input type="text" id="schoolCode" placeholder="e.g. CP1001" />
+      </div>
+
+      <div class="form-group">
+        <label for="identifier" id="lblUser">Email Address</label>
+        <input type="text" id="identifier" placeholder="Enter email" required />
+      </div>
+
+      <div class="form-group">
+        <label for="password" id="lblPass">Password</label>
+        <input type="password" id="password" placeholder="Enter password" required />
+      </div>
+
+      <button type="submit" class="btn" id="btnLogin">Login</button>
+      <p id="msg"></p>
+    </form>
+<p style="text-align:center; margin-top:10px;">
+  <a href="#" id="forgotPassLink" style="color:#2563eb; font-size:14px; text-decoration:none;">Forgot Password?</a>
+</p>
+    <p class="note" id="noStudentNote">Note: No Student Login. Parents access child records via Parent Portal.</p>
+  </div>
+
+  <!-- Firebase Compat SDKs -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="firebase-config.js"></script>
+
+  <script>
+    let selectedRole = "admin";
+    let lang = "en";
+
+    const t = {
+      en: {
+        tagline: "Smart School Management",
+        admin: "Super Admin", school: "School Admin", teacher: "Teacher", parent: "Parent",
+        schoolCode: "School Code", email: "Email Address", admNo: "Admission Number",
+        pass: "Password", login: "Login",
+        note: "Note: No Student Login. Parents access child records via Parent Portal."
+      },
+      hi: {
+        tagline: "स्मार्ट स्कूल मैनेजमेंट",
+        admin: "सुपर एडमिन", school: "स्कूल एडमिन", teacher: "टीचर", parent: "पैरेंट",
+        schoolCode: "स्कूल कोड", email: "ईमेल पता", admNo: "एडमिशन नंबर",
+        pass: "पासवर्ड", login: "लॉगिन करें",
+        note: "नोट: कोई स्टूडेंट लॉगिन नहीं है। पेरेंट्स अपने बच्चे की जानकारी पैरेंट पोर्टल से देखें।"
+      }
+    };
+
+    const roleBtns = document.querySelectorAll(".role-btn");
+    const schoolCodeGroup = document.getElementById("schoolCodeGroup");
+    const schoolCodeInput = document.getElementById("schoolCode");
+    const identifierInput = document.getElementById("identifier");
+    const msg = document.getElementById("msg");
+
+    function updateTexts() {
+      const s = t[lang];
+      document.getElementById("tagline").textContent = s.tagline;
+      document.getElementById("rAdmin").textContent = s.admin;
+      document.getElementById("rSchool").textContent = s.school;
+      document.getElementById("rTeacher").textContent = s.teacher;
+      document.getElementById("rParent").textContent = s.parent;
+      document.getElementById("lblSchoolCode").textContent = s.schoolCode;
+      document.getElementById("lblUser").textContent = selectedRole === "parent" ? s.admNo : s.email;
+      identifierInput.placeholder = selectedRole === "parent" ? "e.g. 202600125" : "Enter email";
+      document.getElementById("lblPass").textContent = s.pass;
+      document.getElementById("btnLogin").textContent = s.login;
+      document.getElementById("noStudentNote").textContent = s.note;
+      document.getElementById("langToggle").textContent = lang === "en" ? "हिन्दी" : "English";
+    }
+
+    roleBtns.forEach(btn => {
+      btn.addEventListener("click", () => {
+        roleBtns.forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        selectedRole = btn.dataset.role;
+
+        if (selectedRole === "parent") {
+          schoolCodeGroup.classList.remove("hidden");
+          schoolCodeInput.required = true;
+        } else {
+          schoolCodeGroup.classList.add("hidden");
+          schoolCodeInput.required = false;
+        }
+        msg.textContent = "";
+        updateTexts();
+      });
+    });
+
+    document.getElementById("langToggle").addEventListener("click", () => {
+      lang = lang === "en" ? "hi" : "en";
+      updateTexts();
+    });
+
+    document.getElementById("themeToggle").addEventListener("click", (e) => {
+      const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+      document.documentElement.setAttribute("data-theme", isDark ? "light" : "dark");
+      e.target.textContent = isDark ? "🌙 Dark" : "☀️ Light";
+    });
+
+    document.getElementById("loginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      msg.style.color = "#2563eb";
+      msg.textContent = "Verifying credentials...";
+
+      let email = identifierInput.value.trim();
+      const password = document.getElementById("password").value;
+
+      if (selectedRole === "parent") {
+        const code = schoolCodeInput.value.trim().toLowerCase();
+        const adm = email.toLowerCase();
+        if (!code || !adm) {
+          msg.style.color = "#ef4444";
+          msg.textContent = "Please enter School Code and Admission Number.";
+          return;
+        }
+        // Unique multi-school email format for Parent Firebase Auth
+        email = `${adm}.${code}@parent.schoolvenza.app`;
+      }
+
+      try {
+        const cred = await auth.signInWithEmailAndPassword(email, password);
+        localStorage.setItem("schoolvenza_role", selectedRole);
+        window.location.href = `${selectedRole}.html`;
+      } catch (err) {
+        msg.style.color = "#ef4444";
+        msg.textContent = err.message || "Login failed. Check credentials.";
+      }
+    });// Auto-login: agar user pehle se logged in hai to seedha dashboard bhejo
+auth.onAuthStateChanged((user) => {
+  if (!user) return;
+  const savedRole = localStorage.getItem("schoolvenza_role");
+  if (savedRole) {
+    window.location.href = `${savedRole}.html`;
+  }
+});// Forgot Password Logic
+document.getElementById("forgotPassLink")?.addEventListener("click", async (e) => {
+  e.preventDefault();
+  if (selectedRole === "parent") {
+    msg.style.color = "#ef4444";
+    msg.textContent = "Parents: Please contact your School Admin to reset your password.";
+    return;
+  }
+  const email = identifierInput.value.trim();
+  if (!email) {
+    msg.style.color = "#ef4444";
+    msg.textContent = "Please enter your email address first.";
+    return;
+  }
+  try {
+    await auth.sendPasswordResetEmail(email);
+    msg.style.color = "#16a34a";
+    msg.textContent = "Password reset link sent to your email!";
+  } catch (err) {
+    msg.style.color = "#ef4444";
+    msg.textContent = err.message || "Failed to send reset link.";
+  }
+});
+  </script>
+</body>
+</html>

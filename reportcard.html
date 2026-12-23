@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Scholvenza – Report Card Generator</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #cbd5e1;
+      --input-bg: #f8fafc;
+      --primary: #1d4ed8;
+      --navy: #0f172a;
+      --success: #10b981;
+      --danger: #ef4444;
+      --wa: #16a34a;
+    }
+    [data-theme="dark"] {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: #334155;
+      --input-bg: #0f172a;
+      --primary: #2563eb;
+      --navy: #60a5fa;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding: 14px; }
+    header {
+      display: flex; justify-content: space-between; align-items: center;
+      background: var(--card); padding: 14px 16px; border-radius: 14px;
+      border: 1px solid var(--border); margin-bottom: 14px;
+    }
+    header h2 { font-size: 18px; color: var(--navy); }
+    header p { font-size: 11px; color: var(--muted); }
+    .hdr-actions { display: flex; gap: 8px; }
+    .chip-btn {
+      background: var(--input-bg); color: var(--text); border: 1px solid var(--border);
+      padding: 7px 10px; border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer; text-decoration: none;
+    }
+    .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .tab-btn {
+      padding: 10px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--card); color: var(--text); font-size: 13px; font-weight: 700; cursor: pointer;
+    }
+    .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .card {
+      background: var(--card); padding: 16px; border-radius: 14px;
+      border: 1px solid var(--border); margin-bottom: 14px;
+    }
+    .card h3 { font-size: 15px; margin-bottom: 10px; color: var(--navy); }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .grid-3 { display: grid; grid-template-columns: 2fr 1fr 1fr auto; gap: 6px; align-items: center; margin-bottom: 8px; }
+    .grid-3-s { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+    label { display: block; font-size: 11px; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
+    input, select {
+      width: 100%; padding: 9px; margin-bottom: 10px; border-radius: 8px;
+      border: 1px solid var(--border); background: var(--input-bg); color: var(--text); font-size: 13px;
+    }
+    .grid-3 input { margin-bottom: 0; padding: 8px; font-size: 12px; }
+    input[type="color"] { height: 36px; padding: 3px; cursor: pointer; }
+    input[type="range"] { padding: 0; margin-bottom: 6px; }
+    .btn { background: var(--primary); color: #fff; border: none; padding: 11px; border-radius: 10px; font-weight: 600; font-size: 13px; cursor: pointer; width: 100%; }
+    .btn-green { background: var(--success); color: #fff; border: none; padding: 11px; border-radius: 10px; font-weight: 600; font-size: 13px; cursor: pointer; width: 100%; }
+    .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+    .btn-outline { background: var(--input-bg); color: var(--text); border: 1px solid var(--border); padding: 9px; border-radius: 8px; font-weight: 600; font-size: 12px; cursor: pointer; width: 100%; }
+    .btn-del { background: var(--danger); color: #fff; border: none; width: 30px; height: 32px; border-radius: 7px; font-weight: 700; cursor: pointer; }
+    .wa-btn { display: block; text-align: center; text-decoration: none; background: var(--wa); color: #fff; padding: 11px; border-radius: 10px; font-weight: 600; font-size: 13px; }
+    .hidden { display: none; }
+    .hint { font-size: 11.5px; color: var(--primary); background: rgba(29,78,216,0.08); padding: 8px 10px; border-radius: 8px; margin-bottom: 10px; font-weight: 600; }
+    #saveStatus { font-size: 12px; text-align: center; margin-top: 6px; font-weight: 600; min-height: 16px; }
+
+    /* Built-in Report Card */
+    .report-sheet { background: #fff; color: #0f172a; border: 3px double var(--rc-primary, #1e3a8a); border-radius: 8px; padding: 18px; margin-top: 8px; }
+    .rc-hdr { display: flex; align-items: center; justify-content: center; gap: 12px; border-bottom: 2px solid var(--rc-primary, #1e3a8a); padding-bottom: 10px; margin-bottom: 10px; text-align: center; }
+    .rc-logo { width: 48px; height: 48px; object-fit: cover; border-radius: 50%; border: 1px solid #cbd5e1; }
+    .rc-school { font-size: 19px; font-weight: 800; color: var(--rc-primary, #1e3a8a); text-transform: uppercase; }
+    .rc-addr { font-size: 11px; color: #475569; margin-top: 2px; }
+    .rc-title { display: inline-block; margin-top: 5px; background: var(--rc-primary, #1e3a8a); color: #fff; font-size: 10px; font-weight: 700; padding: 3px 12px; border-radius: 12px; text-transform: uppercase; }
+    .rc-info { display: grid; grid-template-columns: 1fr 1fr; gap: 5px 14px; font-size: 12px; margin-bottom: 12px; background: #f8fafc; padding: 10px; border-radius: 6px; border: 1px solid #e2e8f0; }
+    .rc-table { width: 100%; border-collapse: collapse; font-size: 12px; margin-bottom: 12px; }
+    .rc-table th, .rc-table td { border: 1px solid #cbd5e1; padding: 7px 8px; text-align: center; }
+    .rc-table th { background: var(--rc-primary, #1e3a8a); color: #fff; font-size: 11px; }
+    .rc-table td:first-child, .rc-table th:first-child { text-align: left; }
+    .rc-summary { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 10px; text-align: center; }
+    .sum-box { border: 1px solid #cbd5e1; border-radius: 6px; padding: 7px 4px; background: #f8fafc; }
+    .sum-box span { display: block; font-size: 10px; color: #64748b; font-weight: 600; }
+    .sum-box b { font-size: 13px; color: #0f172a; }
+    .rc-remarks { font-size: 11.5px; border: 1px solid #e2e8f0; padding: 8px 10px; border-radius: 6px; margin-bottom: 18px; }
+    .rc-signs { display: flex; justify-content: space-between; align-items: flex-end; font-size: 11px; text-align: center; padding-top: 8px; }
+    .rc-sign-col { width: 30%; }
+    .rc-sign-img { height: 28px; max-width: 90px; object-fit: contain; display: block; margin: 0 auto 2px; }
+    .rc-sign-line { border-top: 1px solid #334155; padding-top: 3px; font-weight: 600; color: #334155; }
+
+    /* Custom Template Report Card (Draggable) */
+    .rc-custom {
+      position: relative; width: 100%; aspect-ratio: 210 / 297;
+      background: #e2e8f0; border: 1px solid #cbd5e1; overflow: hidden; border-radius: 6px;
+      touch-action: none; user-select: none;
+    }
+    .rc-custom img.rc-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 1; pointer-events: none; }
+    .draggable {
+      position: absolute; z-index: 3; cursor: grab; touch-action: none;
+      border: 1.5px dashed rgba(29, 78, 216, 0.65); border-radius: 4px;
+    }
+    .draggable:active { cursor: grabbing; border-color: #ef4444; }
+    .rc-ov-info {
+      transform: translateX(-50%);
+      display: grid; grid-template-columns: 1fr 1fr; gap: 3px 10px;
+      font-weight: 700; line-height: 1.3; padding: 4px 6px;
+      background: rgba(255,255,255,0.65);
+    }
+    .rc-ov-table {
+      transform: translateX(-50%);
+      border-collapse: collapse; background: rgba(255,255,255,0.88);
+    }
+    .rc-ov-table th, .rc-ov-table td {
+      border: 1px solid #334155; padding: 3px 5px; text-align: center;
+    }
+    .rc-ov-table td:first-child, .rc-ov-table th:first-child { text-align: left; }
+
+    @media print {
+      header, #modeCard, #customCard, #settingsCard, #studentCard, #marksCard, .no-print { display: none !important; }
+      body { background: #fff; padding: 0; margin: 0; }
+      #previewCard { border: none !important; padding: 0 !important; margin: 0 !important; background: #fff !important; }
+      .report-sheet { border-width: 3px; margin: 0; }
+      .rc-custom { border: none; border-radius: 0; width: 21cm; height: 29.7cm; }
+      .draggable { border: none !important; }
+      .rc-ov-info { background: transparent !important; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h2>Report Card Studio</h2>
+      <p id="schoolCodeBadge">Drag & Save Layout • Editable Marksheet</p>
+    </div>
+    <div class="hdr-actions">
+      <a href="school.html" class="chip-btn">← Back</a>
+      <button class="chip-btn" id="themeToggle">🌙</button>
+    </div>
+  </header>
+
+  <div class="card" id="modeCard">
+    <h3>Choose Design Type</h3>
+    <div class="tabs">
+      <button class="tab-btn active" id="btnBuiltIn" onclick="switchDesign('builtin')">Built-in Design</button>
+      <button class="tab-btn" id="btnCustom" onclick="switchDesign('custom')">Upload My Design</button>
+    </div>
+  </div>
+
+  <!-- Custom Template Upload & Drag Controls -->
+  <div class="card hidden" id="customCard">
+    <h3>Custom Report Template (Drag & Save Once)</h3>
+    <div class="hint">
+      Preview par <b>Student Info Box</b> aur <b>Marks Table</b> ko ungli se drag karke sahi jagah par rakhein, phir <b>Save Layout</b> daba dein!
+    </div>
+    <label>Upload Blank Report Card Design (A4 PNG / JPG)</label>
+    <input type="file" accept="image/*" onchange="readTemplateImg(event)" />
+
+    <div class="grid-3-s">
+      <div><label>Width %</label><input type="range" id="cWidth" min="55" max="96" value="88" oninput="updateSize()" /></div>
+      <div><label>Font Size (px)</label><input type="range" id="cFontSize" min="8" max="15" value="11" oninput="updateSize()" /></div>
+      <div><label>Text Color</label><input type="color" id="cTextColor" value="#0f172a" oninput="updateSize()" /></div>
+    </div>
+
+    <button class="btn-green" onclick="saveTemplateToFirestore()">💾 Save Layout to Firestore</button>
+    <p id="saveStatus"></p>
+  </div>
+
+  <!-- Built-in Branding & Exam Info -->
+  <div class="card" id="settingsCard">
+    <h3>School & Exam Details</h3>
+    <label>School Name</label>
+    <input type="text" id="rSchoolName" placeholder="e.g. Divine Public School" oninput="renderReport()" />
+    <label>Address / Branch</label>
+    <input type="text" id="rAddress" placeholder="e.g. Patna, Bihar" oninput="renderReport()" />
+    <div class="grid-2">
+      <div><label>Exam Title</label><input type="text" id="rExamTitle" value="Annual Examination 2026-27" oninput="renderReport()" /></div>
+      <div><label>Theme Color</label><input type="color" id="rPrimary" value="#1e3a8a" oninput="renderReport()" /></div>
+    </div>
+    <div class="grid-2">
+      <div><label>School Logo</label><input type="file" accept="image/*" onchange="readImg(event, 'logo')" /></div>
+      <div><label>Principal Signature</label><input type="file" accept="image/*" onchange="readImg(event, 'sign')" /></div>
+    </div>
+  </div>
+
+  <!-- Student Details -->
+  <div class="card" id="studentCard">
+    <h3>Student Details</h3>
+    <label>Load Student from Firestore (Auto-Fill)</label>
+    <select id="studentSelect" onchange="fillStudent()"><option value="">-- Select Student --</option></select>
+    <div class="grid-2">
+      <div><label>Student Name *</label><input type="text" id="sName" placeholder="Full name" oninput="renderReport()" /></div>
+      <div><label>Admission / Roll No.</label><input type="text" id="sAdmNo" placeholder="e.g. 111" oninput="renderReport()" /></div>
+    </div>
+    <div class="grid-2">
+      <div><label>Class & Section</label><input type="text" id="sClass" placeholder="e.g. Class 7 - A" oninput="renderReport()" /></div>
+      <div><label>Father Name</label><input type="text" id="sFather" placeholder="Father name" oninput="renderReport()" /></div>
+    </div>
+    <div class="grid-2">
+      <div><label>Attendance</label><input type="text" id="sAtt" placeholder="e.g. 92%" oninput="renderReport()" /></div>
+      <div><label>Parent Phone (WhatsApp)</label><input type="text" id="sPhone" placeholder="10-digit number" oninput="renderReport()" /></div>
+    </div>
+  </div>
+
+  <!-- Subjects & Marks -->
+  <div class="card" id="marksCard">
+    <h3>Subjects & Marks</h3>
+    <div id="subjectsBox"></div>
+    <button class="btn-outline" onclick="addSubject()">+ Add Subject</button>
+    <label style="margin-top:10px;">Teacher Remarks</label>
+    <input type="text" id="sRemarks" value="Good performance. Keep it up!" oninput="renderReport()" />
+  </div>
+
+  <!-- Live Report Card Preview -->
+  <div class="card" id="previewCard">
+    <h3 class="no-print">Live Report Card Preview</h3>
+    <div id="reportContainer"></div>
+    <div class="btn-row no-print">
+      <button class="btn" onclick="window.print()">🖨️ Print / Save PDF</button>
+      <a class="wa-btn" id="waShareBtn" href="#" target="_blank">Share WhatsApp</a>
+    </div>
+  </div>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="firebase-config.js"></script>
+  <script>
+    let designMode = "builtin";
+    let allStudents = [];
+    let currentSchoolCode = localStorage.getItem("scholvenza_school_code") || "CP1001";
+    let imgs = { logo: "", sign: "", template: "" };
+
+    // Saved drag coordinates (% of A4 page)
+    let layout = {
+      infoX: 50, infoY: 22,
+      tableX: 50, tableY: 36,
+      width: 88, fontSize: 11,
+      textColor: "#0f172a"
+    };
+
+    let subjects = [
+      { name: "Hindi", max: 100, obt: 82 },
+      { name: "English", max: 100, obt: 78 },
+      { name: "Mathematics", max: 100, obt: 88 },
+      { name: "Science", max: 100, obt: 80 },
+      { name: "Social Science", max: 100, obt: 75 }
+    ];
+
+    document.getElementById("themeToggle").addEventListener("click", (e) => {
+      const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+      document.documentElement.setAttribute("data-theme", isDark ? "light" : "dark");
+      e.target.textContent = isDark ? "🌙" : "☀️";
+    });
+
+    function switchDesign(next) {
+      designMode = next;
+      document.getElementById("btnBuiltIn").classList.toggle("active", next === "builtin");
+      document.getElementById("btnCustom").classList.toggle("active", next === "custom");
+      document.getElementById("settingsCard").classList.toggle("hidden", next !== "builtin");
+      document.getElementById("customCard").classList.toggle("hidden", next !== "custom");
+      renderReport();
+    }
+
+    auth.onAuthStateChanged(async (user) => {
+      if (!user) { window.location.href = "index.html"; return; }
+      const snap = await db.collection("schools").where("email", "==", user.email).limit(1).get();
+      if (!snap.empty) {
+        const s = snap.docs[0].data();
+        currentSchoolCode = s.code;
+        document.getElementById("rSchoolName").value = s.name || "";
+      }
+      document.getElementById("schoolCodeBadge").textContent = "School Code: " + currentSchoolCode;
+      await loadSavedTemplate();
+      await loadStudents();
+    });
+
+    async function loadSavedTemplate() {
+      try {
+        const doc = await db.collection("report_templates").doc(currentSchoolCode).get();
+        if (doc.exists) {
+          const data = doc.data();
+          if (data.template) imgs.template = data.template;
+          if (data.layout) {
+            layout = { ...layout, ...data.layout };
+            document.getElementById("cWidth").value = layout.width;
+            document.getElementById("cFontSize").value = layout.fontSize;
+            document.getElementById("cTextColor").value = layout.textColor;
+          }
+          document.getElementById("saveStatus").style.color = "#10b981";
+          document.getElementById("saveStatus").textContent = "Saved template loaded!";
+        }
+      } catch (e) { console.log(e); }
+    }
+
+    async function saveTemplateToFirestore() {
+      const msg = document.getElementById("saveStatus");
+      msg.style.color = "#2563eb";
+      msg.textContent = "Saving layout...";
+      try {
+        await db.collection("report_templates").doc(currentSchoolCode).set({
+          schoolCode: currentSchoolCode,
+          template: imgs.template || "",
+          layout,
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+        msg.style.color = "#10b981";
+        msg.textContent = "Saved! Ab agli baar auto-fill hoga.";
+      } catch (err) {
+        msg.style.color = "#ef4444";
+        msg.textContent = "Error: " + err.message;
+      }
+    }
+
+    // Compress template image for Firestore storage
+    function readTemplateImg(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement("canvas");
+          const maxW = 800;
+          const scale = Math.min(1, maxW / img.width);
+          canvas.width = img.width * scale;
+          canvas.height = img.height * scale;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          imgs.template = canvas.toDataURL("image/jpeg", 0.78);
+          renderReport();
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function updateSize() {
+      layout.width = Number(document.getElementById("cWidth").value);
+      layout.fontSize = Number(document.getElementById("cFontSize").value);
+      layout.textColor = document.getElementById("cTextColor").value;
+      renderReport();
+    }
+
+    async function loadStudents() {
+      const snap = await db.collection("students").get();
+      allStudents = snap.docs.map(d => ({ id: d.id, ...d.data() })).filter(s => !currentSchoolCode || s.schoolCode === currentSchoolCode);
+      const sel = document.getElementById("studentSelect");
+      sel.innerHTML = '<option value="">-- Select Student --</option>' +
+        allStudents.map(s => `<option value="${s.id}">${s.name} (${s.class}-${s.section}) - ${s.admNo}</option>`).join("");
+      renderSubjects();
+      renderReport();
+    }
+
+    function fillStudent() {
+      const id = document.getElementById("studentSelect").value;
+      const s = allStudents.find(x => x.id === id);
+      if (!s) return;
+      document.getElementById("sName").value = s.name || "";
+      document.getElementById("sAdmNo").value = s.admNo || "";
+      document.getElementById("sClass").value = `${s.class} - ${s.section}`;
+      document.getElementById("sFather").value = s.father || "";
+      document.getElementById("sPhone").value = s.phone || "";
+      renderReport();
+    }
+
+    function readImg(e, type) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => { imgs[type] = reader.result; renderReport(); };
+      reader.readAsDataURL(file);
+    }
+
+    function renderSubjects() {
+      document.getElementById("subjectsBox").innerHTML = subjects.map((sub, i) => `
+        <div class="grid-3">
+          <input type="text" value="${sub.name}" placeholder="Subject" oninput="updateSub(${i}, 'name', this.value)" />
+          <input type="number" value="${sub.max}" placeholder="Max" oninput="updateSub(${i}, 'max', this.value)" />
+          <input type="number" value="${sub.obt}" placeholder="Obt" oninput="updateSub(${i}, 'obt', this.value)" />
+          <button class="btn-del" onclick="removeSub(${i})">×</button>
+        </div>
+      `).join("");
+    }
+    function updateSub(i, key, val) { subjects[i][key] = key === "name" ? val : (Number(val) || 0); renderReport(); }
+    function addSubject() { subjects.push({ name: "New Subject", max: 100, obt: 0 }); renderSubjects(); renderReport(); }
+    function removeSub(i) { if (subjects.length <= 1) return; subjects.splice(i, 1); renderSubjects(); renderReport(); }
+
+    function getGrade(pct) {
+      if (pct >= 90) return "A+";
+      if (pct >= 80) return "A";
+      if (pct >= 70) return "B+";
+      if (pct >= 60) return "B";
+      if (pct >= 50) return "C";
+      if (pct >= 33) return "D";
+      return "F";
+    }
+
+    function makeDraggable(elId, keyX, keyY) {
+      const el = document.getElementById(elId);
+      const canvas = document.getElementById("rcDragCanvas");
+      if (!el || !canvas) return;
+
+      let dragging = false;
+      const start = (e) => { dragging = true; e.preventDefault(); };
+      const move = (e) => {
+        if (!dragging) return;
+        const rect = canvas.getBoundingClientRect();
+        const pt = e.touches ? e.touches[0] : e;
+        let x = ((pt.clientX - rect.left) / rect.width) * 100;
+        let y = ((pt.clientY - rect.top) / rect.height) * 100;
+        x = Math.max(10, Math.min(90, x));
+        y = Math.max(5, Math.min(88, y));
+        layout[keyX] = Math.round(x * 10) / 10;
+        layout[keyY] = Math.round(y * 10) / 10;
+        el.style.left = layout[keyX] + "%";
+        el.style.top = layout[keyY] + "%";
+      };
+      const end = () => { dragging = false; };
+
+      el.addEventListener("mousedown", start);
+      el.addEventListener("touchstart", start, { passive: false });
+      window.addEventListener("mousemove", move);
+      window.addEventListener("touchmove", move, { passive: false });
+      window.addEventListener("mouseup", end);
+      window.addEventListener("touchend", end);
+    }
+
+    function renderReport() {
+      const schoolName = document.getElementById("rSchoolName").value.trim() || "Scholvenza School";
+      const addr = document.getElementById("rAddress").value.trim() || "Bihar, India";
+      const exam = document.getElementById("rExamTitle").value.trim() || "Annual Examination";
+      const primary = document.getElementById("rPrimary").value;
+
+      const sName = document.getElementById("sName").value.trim() || "Student Name";
+      const sAdm = document.getElementById("sAdmNo").value.trim() || "-";
+      const sClass = document.getElementById("sClass").value.trim() || "-";
+      const sFather = document.getElementById("sFather").value.trim() || "-";
+      const sAtt = document.getElementById("sAtt").value.trim() || "-";
+      const sPhone = document.getElementById("sPhone").value.trim() || "";
+      const remarks = document.getElementById("sRemarks").value.trim() || "-";
+
+      let totalMax = 0, totalObt = 0;
+      const rows = subjects.map(sub => {
+        const m = Number(sub.max) || 0, o = Number(sub.obt) || 0;
+        totalMax += m; totalObt += o;
+        const pct = m > 0 ? (o / m) * 100 : 0;
+        return `<tr><td>${sub.name}</td><td>${m}</td><td><b>${o}</b></td><td>${getGrade(pct)}</td></tr>`;
+      }).join("");
+
+      const overallPct = totalMax > 0 ? ((totalObt / totalMax) * 100).toFixed(2) : "0.00";
+      const grade = getGrade(Number(overallPct));
+      const status = Number(overallPct) >= 33 ? "PASS" : "FAIL";
+      const statusColor = status === "PASS" ? "#059669" : "#dc2626";
+
+      const cont = document.getElementById("reportContainer");
+      if (designMode === "custom") {
+        const bgHtml = imgs.template ? `<img src="${imgs.template}" class="rc-bg" />` : "";
+        cont.innerHTML = `
+          <div class="rc-custom" id="rcDragCanvas">
+            ${bgHtml}
+            <div id="dragInfo" class="draggable rc-ov-info" style="left:${layout.infoX}%;top:${layout.infoY}%;width:${layout.width}%;font-size:${layout.fontSize}px;color:${layout.textColor};">
+              <div>Name: ${sName}</div><div>Adm No: ${sAdm}</div>
+              <div>Class: ${sClass}</div><div>Father: ${sFather}</div>
+              <div>Attendance: ${sAtt}</div><div>Result: ${status} (${overallPct}%)</div>
+            </div>
+            <table id="dragTable" class="draggable rc-ov-table" style="left:${layout.tableX}%;top:${layout.tableY}%;width:${layout.width}%;font-size:${Math.max(8, layout.fontSize - 1)}px;color:${layout.textColor};">
+              <thead><tr><th>Subject</th><th>Max</th><th>Obt</th><th>Grade</th></tr></thead>
+              <tbody>
+                ${rows}
+                <tr style="font-weight:800;"><td>TOTAL</td><td>${totalMax}</td><td>${totalObt}</td><td>${grade}</td></tr>
+              </tbody>
+            </table>
+          </div>
+        `;
+        makeDraggable("dragInfo", "infoX", "infoY");
+        makeDraggable("dragTable", "tableX", "tableY");
+      } else {
+        const logoHtml = imgs.logo ? `<img src="${imgs.logo}" class="rc-logo" />` : "";
+        const signHtml = imgs.sign ? `<img src="${imgs.sign}" class="rc-sign-img" />` : "";
+        cont.innerHTML = `
+          <div class="report-sheet" style="--rc-primary:${primary};">
+            <div class="rc-hdr">${logoHtml}<div><div class="rc-school">${schoolName}</div><div class="rc-addr">${addr}</div><div class="rc-title">${exam}</div></div></div>
+            <div class="rc-info">
+              <div>Student: <b>${sName}</b></div><div>Adm / Roll No: <b>${sAdm}</b></div>
+              <div>Class: <b>${sClass}</b></div><div>Father: <b>${sFather}</b></div>
+              <div>School Code: <b>${currentSchoolCode}</b></div><div>Attendance: <b>${sAtt}</b></div>
+            </div>
+            <table class="rc-table">
+              <thead><tr><th>Subject</th><th>Max Marks</th><th>Marks Obtained</th><th>Grade</th></tr></thead>
+              <tbody>${rows}<tr style="background:#f1f5f9;font-weight:700;"><td>TOTAL</td><td>${totalMax}</td><td>${totalObt}</td><td>${grade}</td></tr></tbody>
+            </table>
+            <div class="rc-summary">
+              <div class="sum-box"><span>Total Marks</span><b>${totalObt} / ${totalMax}</b></div>
+              <div class="sum-box"><span>Percentage</span><b>${overallPct}%</b></div>
+              <div class="sum-box"><span>Grade</span><b>${grade}</b></div>
+              <div class="sum-box"><span>Result</span><b style="color:${statusColor};">${status}</b></div>
+            </div>
+            <div class="rc-remarks"><b>Remarks:</b> ${remarks}</div>
+            <div class="rc-signs">
+              <div class="rc-sign-col"><div class="rc-sign-line">Class Teacher</div></div>
+              <div class="rc-sign-col"><div class="rc-sign-line">Parent Signature</div></div>
+              <div class="rc-sign-col">${signHtml}<div class="rc-sign-line">Principal</div></div>
+            </div>
+          </div>
+        `;
+      }
+
+      const waText = `Report Card – ${schoolName}\nExam: ${exam}\nStudent: ${sName} (${sClass})\nTotal: ${totalObt}/${totalMax}\nPercentage: ${overallPct}%\nGrade: ${grade} | Result: ${status}`;
+      document.getElementById("waShareBtn").href = `https://wa.me/91${sPhone.replace(/\D/g, "")}?text=${encodeURIComponent(waText)}`;
+    }
+  </script>
+</body>
+</html>

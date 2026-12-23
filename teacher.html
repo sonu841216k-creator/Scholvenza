@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SCHOLVENZA – Teacher Portal</title>
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --input-bg: #f8fafc;
+      --primary: #4f46e5;
+      --primary-soft: #eef2ff;
+      --navy: #0f172a;
+      --success: #10b981;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
+    }
+    [data-theme="dark"] {
+      --bg: #0b1120;
+      --card: #111827;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: #1f2937;
+      --input-bg: #0b1120;
+      --primary: #6366f1;
+      --primary-soft: #1e1b4b;
+      --navy: #e2e8f0;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding: 12px 12px 80px; transition: 0.2s; }
+    .wrap { max-width: 560px; margin: 0 auto; }
+
+    header {
+      display: flex; justify-content: space-between; align-items: center;
+      background: var(--card); padding: 12px 14px; border-radius: 16px;
+      border: 1px solid var(--border); box-shadow: var(--shadow); margin-bottom: 14px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .brand-logo {
+      width: 38px; height: 38px; border-radius: 10px; object-fit: contain;
+      background: #fff; border: 1px solid var(--border); padding: 2px; flex-shrink: 0;
+    }
+    header h2 { font-size: 15px; font-weight: 800; color: var(--navy); }
+    header p { font-size: 11px; color: var(--muted); font-weight: 600; }
+    .hdr-actions { display: flex; gap: 6px; }
+    .chip-btn {
+      background: var(--input-bg); color: var(--text); border: 1px solid var(--border);
+      padding: 7px 10px; border-radius: 10px; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .logout-btn {
+      background: var(--danger); color: #fff; border: none;
+      padding: 7px 11px; border-radius: 10px; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+
+    .tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 14px; }
+    .tab-btn {
+      padding: 10px 4px; border-radius: 11px; border: 1px solid var(--border);
+      background: var(--card); color: var(--text); font-size: 11.5px; font-weight: 700; cursor: pointer;
+    }
+    .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    .card {
+      background: var(--card); padding: 15px; border-radius: 16px;
+      border: 1px solid var(--border); box-shadow: var(--shadow); margin-bottom: 14px;
+    }
+    .card h3 { font-size: 14.5px; font-weight: 800; color: var(--navy); margin-bottom: 10px; }
+
+    /* Filter Bar */
+    .filter-box {
+      background: linear-gradient(135deg, #eef2ff, #e0e7ff);
+      border: 1px solid #c7d2fe; border-radius: 16px; padding: 12px; margin-bottom: 14px;
+    }
+    [data-theme="dark"] .filter-box {
+      background: #1e1b4b; border-color: #312e81;
+    }
+    .grid-3 { display: grid; grid-template-columns: 1fr 0.7fr 1.1fr; gap: 8px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    label { display: block; font-size: 10.5px; color: var(--muted); font-weight: 700; margin-bottom: 3px; }
+    input, select, textarea {
+      width: 100%; padding: 9px 10px; margin-bottom: 8px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--card); color: var(--text); font-size: 12.5px;
+    }
+    textarea { resize: vertical; min-height: 68px; }
+    .btn {
+      background: var(--primary); color: #fff; border: none; padding: 11px;
+      border-radius: 11px; font-weight: 700; font-size: 13px; cursor: pointer; width: 100%;
+    }
+
+    /* Attendance Card */
+    .att-card {
+      background: var(--card); border: 1px solid var(--border); border-left: 5px solid var(--primary);
+      border-radius: 14px; padding: 12px; margin-bottom: 10px; box-shadow: var(--shadow);
+    }
+    .att-head { font-size: 13.5px; font-weight: 800; margin-bottom: 10px; color: var(--navy); }
+    .radio-row {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin-bottom: 10px;
+    }
+    .radio-lbl {
+      display: flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 700;
+      color: var(--text); cursor: pointer; background: var(--input-bg);
+      padding: 6px 4px; border-radius: 8px; border: 1px solid var(--border); justify-content: center;
+    }
+    .radio-lbl input { width: auto; margin: 0; accent-color: var(--primary); }
+    .remark-inp { margin-bottom: 0 !important; font-size: 12px; padding: 8px 10px; }
+
+    /* Assignment Card */
+    .assign-card {
+      background: var(--card); border: 1px solid var(--border); border-left: 5px solid #ec4899;
+      border-radius: 16px; padding: 14px; margin-bottom: 12px; box-shadow: var(--shadow);
+    }
+    .assign-title { font-size: 14px; font-weight: 800; color: var(--navy); text-transform: uppercase; }
+    .assign-sub { font-size: 11.5px; color: var(--primary); font-weight: 700; margin: 3px 0 6px; }
+    .assign-desc { font-size: 12.5px; color: var(--muted); line-height: 1.5; margin-bottom: 8px; }
+    .assign-img { width: 100%; max-height: 200px; object-fit: cover; border-radius: 10px; margin-bottom: 8px; border: 1px solid var(--border); }
+    .assign-actions { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 6px; }
+    .verify-btn {
+      background: #1e3a8a; color: #fff; border: none; padding: 8px 16px;
+      border-radius: 99px; font-size: 11.5px; font-weight: 800; cursor: pointer; letter-spacing: 0.4px;
+    }
+    .del-icon-btn {
+      background: #fee2e2; color: #dc2626; border: none; padding: 7px 11px;
+      border-radius: 9px; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+
+    /* Floating Action Button */
+    .fab {
+      position: fixed; right: 18px; bottom: 20px; width: 54px; height: 54px;
+      border-radius: 50%; background: var(--success); color: #fff; border: none;
+      font-size: 28px; font-weight: 400; box-shadow: 0 8px 20px rgba(16,185,129,0.4);
+      cursor: pointer; display: none; align-items: center; justify-content: center; z-index: 40;
+    }
+    .fab.show { display: flex; }
+
+    /* Modal */
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(15,23,42,0.55); z-index: 80;
+      display: none; align-items: center; justify-content: center; padding: 14px;
+    }
+    .modal-bg.open { display: flex; }
+    .modal {
+      background: var(--card); width: 100%; max-width: 440px; border-radius: 18px;
+      padding: 16px; max-height: 88vh; overflow-y: auto;
+    }
+    .modal-hdr { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .modal-hdr h3 { font-size: 15px; font-weight: 800; color: var(--navy); }
+    .close-x { background: var(--input-bg); border: 1px solid var(--border); border-radius: 8px; padding: 4px 10px; font-weight: 800; cursor: pointer; }
+
+    .item {
+      background: var(--input-bg); padding: 11px; border-radius: 11px;
+      border: 1px solid var(--border); margin-top: 8px; font-size: 12.5px;
+    }
+    .msg { font-size: 12px; text-align: center; margin-top: 8px; font-weight: 700; min-height: 16px; }
+    .hidden { display: none !important; }
+    .empty { font-size: 12.5px; color: var(--muted); text-align: center; padding: 16px 4px; }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <img src="logo.png" alt="SCHOLVENZA" class="brand-logo" />
+      <div>
+        <h2 id="tNameHdr">Teacher Portal</h2>
+        <p id="tMetaHdr">SCHOLVENZA</p>
+      </div>
+    </div>
+    <div class="hdr-actions">
+      <button class="chip-btn" id="themeToggle">🌙</button>
+      <button class="logout-btn" onclick="logout()">Logout</button>
+    </div>
+  </header>
+
+  <div class="tabs">
+    <button class="tab-btn active" id="tabAtt" onclick="switchTab('att')">Attendance</button>
+    <button class="tab-btn" id="tabAssign" onclick="switchTab('assign')">Assignments</button>
+    <button class="tab-btn" id="tabTime" onclick="switchTab('time')">Timetable</button>
+    <button class="tab-btn" id="tabStudents" onclick="switchTab('students')">Students</button>
+  </div>
+
+  <!-- TAB 1: ATTENDANCE -->
+  <div id="secAtt">
+    <div class="filter-box">
+      <div class="grid-3">
+        <div>
+          <label>Class</label>
+          <select id="attClass">
+            <option value="All">All</option>
+            <option value="Nursery">Nursery</option><option value="LKG">LKG</option><option value="UKG">UKG</option>
+            <option value="Class 1">Class 1</option><option value="Class 2">Class 2</option>
+            <option value="Class 3">Class 3</option><option value="Class 4">Class 4</option>
+            <option value="Class 5">Class 5</option><option value="Class 6">Class 6</option>
+            <option value="Class 7">Class 7</option><option value="Class 8">Class 8</option>
+            <option value="Class 9">Class 9</option><option value="Class 10">Class 10</option>
+            <option value="Class 11">Class 11</option><option value="Class 12">Class 12</option>
+          </select>
+        </div>
+        <div>
+          <label>Sec</label>
+          <select id="attSec">
+            <option value="All">All</option>
+            <option value="A">A</option><option value="B">B</option><option value="C">C</option><option value="D">D</option>
+          </select>
+        </div>
+        <div>
+          <label>Date</label>
+          <input type="date" id="attDate" />
+        </div>
+      </div>
+      <button class="btn" onclick="loadAttendanceList()">SEARCH</button>
+    </div>
+
+    <div id="attList"><p class="empty">Select class & date and tap SEARCH.</p></div>
+    <button class="btn hidden" id="saveAttBtn" style="background:#10b981;margin-top:6px;" onclick="saveAttendance()">💾 Save Attendance</button>
+    <p id="attMsg" class="msg"></p>
+  </div>
+
+  <!-- TAB 2: STUDENT ASSIGNMENT -->
+  <div id="secAssign" class="hidden">
+    <div class="filter-box">
+      <div class="grid-3">
+        <div>
+          <label>Class</label>
+          <select id="asFltClass">
+            <option value="All">All</option>
+            <option value="Nursery">Nursery</option><option value="LKG">LKG</option><option value="UKG">UKG</option>
+            <option value="Class 1">Class 1</option><option value="Class 2">Class 2</option>
+            <option value="Class 3">Class 3</option><option value="Class 4">Class 4</option>
+            <option value="Class 5">Class 5</option><option value="Class 6">Class 6</option>
+            <option value="Class 7">Class 7</option><option value="Class 8">Class 8</option>
+            <option value="Class 9">Class 9</option><option value="Class 10">Class 10</option>
+            <option value="Class 11">Class 11</option><option value="Class 12">Class 12</option>
+          </select>
+        </div>
+        <div>
+          <label>Sec</label>
+          <select id="asFltSec">
+            <option value="All">All</option>
+            <option value="A">A</option><option value="B">B</option><option value="C">C</option>
+          </select>
+        </div>
+        <div>
+          <label>Subject</label>
+          <input type="text" id="asFltSub" placeholder="e.g. English" />
+        </div>
+      </div>
+      <button class="btn" onclick="renderAssignments()">SEARCH</button>
+    </div>
+
+    <div id="assignList"><p class="empty">Loading assignments...</p></div>
+  </div>
+
+  <!-- TAB 3: TIMETABLE -->
+  <div id="secTime" class="hidden">
+    <div class="card">
+      <h3>Add Timetable Period</h3>
+      <div class="grid-2">
+        <div>
+          <label>Day</label>
+          <select id="ttDay">
+            <option>Monday</option><option>Tuesday</option><option>Wednesday</option>
+            <option>Thursday</option><option>Friday</option><option>Saturday</option>
+          </select>
+        </div>
+        <div><label>Time</label><input type="text" id="ttTime" placeholder="e.g. 9:00 - 9:45 AM" /></div>
+      </div>
+      <div class="grid-2">
+        <div><label>Class</label><input type="text" id="ttClass" placeholder="e.g. Class 10" /></div>
+        <div><label>Subject</label><input type="text" id="ttSub" placeholder="e.g. Maths" /></div>
+      </div>
+      <button class="btn" onclick="addTimetable()">Save Period</button>
+    </div>
+    <div class="card">
+      <h3>My Timetable</h3>
+      <div id="ttList"><p class="empty">No timetable added yet.</p></div>
+    </div>
+  </div>
+
+  <!-- TAB 4: STUDENTS DIRECTORY -->
+  <div id="secStudents" class="hidden">
+    <div class="card">
+      <h3>Class Students</h3>
+      <input type="text" id="stSearch" placeholder="Search student name or adm no..." oninput="renderStudentsDir()" />
+      <div id="stDirList"><p class="empty">Loading students...</p></div>
+    </div>
+  </div>
+</div>
+
+<!-- Floating + Button (For Adding Assignment) -->
+<button class="fab" id="addAssignFab" onclick="openAssignModal()">+</button>
+
+<!-- ADD ASSIGNMENT MODAL -->
+<div class="modal-bg" id="assignModal">
+  <div class="modal">
+    <div class="modal-hdr">
+      <h3>Create Student Assignment</h3>
+      <button class="close-x" onclick="closeAssignModal()">✕</button>
+    </div>
+    <div class="grid-2">
+      <div>
+        <label>Class *</label>
+        <select id="newAsClass">
+          <option value="Class 1">Class 1</option><option value="Class 2">Class 2</option>
+          <option value="Class 3">Class 3</option><option value="Class 4">Class 4</option>
+          <option value="Class 5">Class 5</option><option value="Class 6">Class 6</option>
+          <option value="Class 7">Class 7</option><option value="Class 8">Class 8</option>
+          <option value="Class 9">Class 9</option><option value="Class 10">Class 10</option>
+          <option value="Class 11">Class 11</option><option value="Class 12">Class 12</option>
+        </select>
+      </div>
+      <div><label>Section</label><input type="text" id="newAsSec" value="A" /></div>
+    </div>
+    <div class="grid-2">
+      <div><label>Subject *</label><input type="text" id="newAsSub" placeholder="e.g. English" /></div>
+      <div><label>Submission Date *</label><input type="date" id="newAsDate" /></div>
+    </div>
+    <label>Assignment Title *</label>
+    <input type="text" id="newAsTitle" placeholder="e.g. ENG TEST CH-6" />
+    <label>Instructions / Details *</label>
+    <textarea id="newAsDesc" placeholder="Write homework or assignment details..."></textarea>
+    <label>Attachment Photo (Optional)</label>
+    <input type="file" accept="image/*" onchange="readAssignPhoto(event)" />
+    <button class="btn" onclick="publishAssignment()">Publish Assignment</button>
+    <p id="asMsg" class="msg"></p>
+  </div>
+</div>
+
+<!-- VERIFICATION MODAL -->
+<div class="modal-bg" id="verifyModal">
+  <div class="modal">
+    <div class="modal-hdr">
+      <h3 id="verTitle">Verify Submissions</h3>
+      <button class="close-x" onclick="document.getElementById('verifyModal').classList.remove('open')">✕</button>
+    </div>
+    <div id="verList"></div>
+    <button class="btn" style="margin-top:10px;background:#10b981;" onclick="saveVerifications()">Save Verification Status</button>
+  </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="firebase-config.js"></script>
+<script>
+  let teacher = null, allStudents = [], filteredAttStudents = [], allAssignments = [], asPhotoData = "";
+  let currentVerifyId = null;
+
+  const todayISO = new Date().toISOString().split("T")[0];
+  document.getElementById("attDate").value = todayISO;
+  document.getElementById("newAsDate").value = todayISO;
+
+  document.getElementById("themeToggle").addEventListener("click", (e) => {
+    const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+    document.documentElement.setAttribute("data-theme", isDark ? "light" : "dark");
+    e.target.textContent = isDark ? "🌙" : "☀️";
+  });
+
+  function switchTab(tab) {
+    const map = { att: "secAtt", assign: "secAssign", time: "secTime", students: "secStudents" };
+    const btnMap = { att: "tabAtt", assign: "tabAssign", time: "tabTime", students: "tabStudents" };
+    Object.keys(map).forEach(k => {
+      document.getElementById(map[k]).classList.toggle("hidden", k !== tab);
+      document.getElementById(btnMap[k]).classList.toggle("active", k === tab);
+    });
+    document.getElementById("addAssignFab").classList.toggle("show", tab === "assign");
+  }
+
+  auth.onAuthStateChanged(async (user) => {
+    if (!user) { window.location.href = "index.html"; return; }
+    const snap = await db.collection("teachers").where("email", "==", user.email).limit(1).get();
+    if (!snap.empty) {
+      teacher = { id: snap.docs[0].id, ...snap.docs[0].data() };
+      document.getElementById("tNameHdr").textContent = teacher.name;
+      document.getElementById("tMetaHdr").textContent = `${teacher.subject || "Teacher"} • Code: ${teacher.schoolCode}`;
+      if (teacher.assignedClass && teacher.assignedClass !== "All") {
+        document.getElementById("attClass").value = teacher.assignedClass;
+        document.getElementById("asFltClass").value = teacher.assignedClass;
+        document.getElementById("newAsClass").value = teacher.assignedClass;
+      }
+    } else {
+      teacher = { name: "Teacher", schoolCode: localStorage.getItem("scholvenza_school_code") || "CP1001" };
+    }
+    await loadAllStudents();
+    loadAttendanceList();
+    loadAssignments();
+    loadTimetable();
+  });
+
+  async function loadAllStudents() {
+    const snap = await db.collection("students").where("schoolCode", "==", teacher.schoolCode).get();
+    allStudents = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    allStudents.sort((a, b) => (a.admNo || "").localeCompare(b.admNo || ""));
+    renderStudentsDir();
+  }
+
+  // 1. ATTENDANCE MODULE
+  async function loadAttendanceList() {
+    const cls = document.getElementById("attClass").value;
+    const sec = document.getElementById("attSec").value;
+    const date = document.getElementById("attDate").value;
+
+    filteredAttStudents = allStudents.filter(s =>
+      (cls === "All" || s.class === cls) && (sec === "All" || (s.section || "A").toUpperCase() === sec)
+    );
+
+    const box = document.getElementById("attList");
+    const saveBtn = document.getElementById("saveAttBtn");
+    if (!filteredAttStudents.length) {
+      box.innerHTML = '<p class="empty">No students found for this class/section.</p>';
+      saveBtn.classList.add("hidden");
+      return;
+    }
+
+    const docId = `${teacher.schoolCode}_${date}_${cls}_${sec}`.replace(/\s+/g, "_");
+    const existing = await db.collection("attendance").doc(docId).get();
+    const savedRec = existing.exists ? (existing.data().records || {}) : {};
+    const savedRem = existing.exists ? (existing.data().remarks || {}) : {};
+
+    box.innerHTML = filteredAttStudents.map((s, idx) => {
+      const st = savedRec[s.id] || "P";
+      const rem = savedRem[s.id] || "";
+      return `
+        <div class="att-card">
+          <div class="att-head">Roll ${s.rollNo || idx + 1}: ${s.name.toUpperCase()}</div>
+          <div class="radio-row">
+            <label class="radio-lbl"><input type="radio" name="att_${s.id}" value="P" ${st === "P" ? "checked" : ""}/> Present</label>
+            <label class="radio-lbl"><input type="radio" name="att_${s.id}" value="LT" ${st === "LT" ? "checked" : ""}/> Late</label>
+            <label class="radio-lbl"><input type="radio" name="att_${s.id}" value="HD" ${st === "HD" ? "checked" : ""}/> Halfday</label>
+            <label class="radio-lbl"><input type="radio" name="att_${s.id}" value="A" ${st === "A" ? "checked" : ""}/> Absent</label>
+          </div>
+          <input type="text" class="remark-inp" id="rem_${s.id}" value="${rem}" placeholder="Remark (optional)" />
+        </div>`;
+    }).join("");
+    saveBtn.classList.remove("hidden");
+  }
+
+  async function saveAttendance() {
+    const cls = document.getElementById("attClass").value;
+    const sec = document.getElementById("attSec").value;
+    const date = document.getElementById("attDate").value;
+    const msg = document.getElementById("attMsg");
+    const records = {}, remarks = {};
+
+    filteredAttStudents.forEach(s => {
+      const sel = document.querySelector(`input[name="att_${s.id}"]:checked`);
+      records[s.id] = sel ? sel.value : "P";
+      const rVal = document.getElementById(`rem_${s.id}`).value.trim();
+      if (rVal) remarks[s.id] = rVal;
+    });
+
+    const docId = `${teacher.schoolCode}_${date}_${cls}_${sec}`.replace(/\s+/g, "_");
+    await db.collection("attendance").doc(docId).set({
+      schoolCode: teacher.schoolCode, class: cls, section: sec, date,
+      records, remarks, updatedBy: teacher.name,
+      updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+    });
+    msg.style.color = "#10b981";
+    msg.textContent = "Attendance saved successfully!";
+    setTimeout(() => msg.textContent = "", 3000);
+  }
+
+  // 2. STUDENT ASSIGNMENT MODULE
+  function openAssignModal() { document.getElementById("assignModal").classList.add("open"); }
+  function closeAssignModal() { document.getElementById("assignModal").classList.remove("open"); }
+
+  function readAssignPhoto(e) {
+    const file = e.target.files[0]; if (!file) { asPhotoData = ""; return; }
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const c = document.createElement("canvas");
+        const sc = Math.min(1, 700 / img.width);
+        c.width = img.width * sc; c.height = img.height * sc;
+        c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+        asPhotoData = c.toDataURL("image/jpeg", 0.72);
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  async function publishAssignment() {
+    const msg = document.getElementById("asMsg");
+    const cls = document.getElementById("newAsClass").value;
+    const section = document.getElementById("newAsSec").value.trim().toUpperCase() || "A";
+    const subject = document.getElementById("newAsSub").value.trim();
+    const date = document.getElementById("newAsDate").value;
+    const title = document.getElementById("newAsTitle").value.trim();
+    const content = document.getElementById("newAsDesc").value.trim();
+    if (!subject || !title || !content) {
+      msg.style.color = "#ef4444"; msg.textContent = "Fill subject, title & details."; return;
+    }
+    await db.collection("diary").add({
+      schoolCode: teacher.schoolCode, class: cls, section, subject, date,
+      title, content, photo: asPhotoData || "", teacherName: teacher.name,
+      verified: {}, createdAt: firebase.firestore.FieldValue.serverTimestamp()
+    });
+    document.getElementById("newAsTitle").value = "";
+    document.getElementById("newAsDesc").value = "";
+    asPhotoData = "";
+    closeAssignModal();
+    loadAssignments();
+  }
+
+  async function loadAssignments() {
+    const snap = await db.collection("diary").orderBy("createdAt", "desc").get();
+    allAssignments = snap.docs.map(d => ({ id: d.id, ...d.data() })).filter(d => d.schoolCode === teacher.schoolCode);
+    renderAssignments();
+  }
+
+  function renderAssignments() {
+    const cls = document.getElementById("asFltClass").value;
+    const sec = document.getElementById("asFltSec").value;
+    const sub = document.getElementById("asFltSub").value.trim().toLowerCase();
+
+    const list = allAssignments.filter(a =>
+      (cls === "All" || a.class === cls) &&
+      (sec === "All" || (a.section || "A").toUpperCase() === sec) &&
+      (!sub || (a.subject || "").toLowerCase().includes(sub))
+    );
+
+    const box = document.getElementById("assignList");
+    if (!list.length) { box.innerHTML = '<p class="empty">No assignments found. Tap + to create one.</p>'; return; }
+
+    box.innerHTML = list.map(a => `
+      <div class="assign-card">
+        <div class="assign-title">${a.title || a.subject}</div>
+        <div class="assign-sub">Submissable date: ${a.date} • ${a.class}-${a.section || "A"} (${a.subject})</div>
+        <div class="assign-desc">${a.content}</div>
+        ${a.photo ? `<img src="${a.photo}" class="assign-img" />` : ""}
+        <div class="assign-actions">
+          <button class="del-icon-btn" onclick="deleteAssignment('${a.id}')">🗑 Delete</button>
+          <button class="verify-btn" onclick="openVerifyModal('${a.id}')">VERIFICATION</button>
+        </div>
+      </div>`).join("");
+  }
+
+  async function deleteAssignment(id) {
+    if (!confirm("Delete this assignment?")) return;
+    await db.collection("diary").doc(id).delete();
+    loadAssignments();
+  }
+
+  function openVerifyModal(id) {
+    const asg = allAssignments.find(a => a.id === id);
+    if (!asg) return;
+    currentVerifyId = id;
+    document.getElementById("verTitle").textContent = `Verify: ${asg.title || asg.subject}`;
+    const verMap = asg.verified || {};
+    const clsStudents = allStudents.filter(s => s.class === asg.class);
+    document.getElementById("verList").innerHTML = clsStudents.length
+      ? clsStudents.map(s => `
+          <label class="item" style="display:flex;justify-content:space-between;align-items:center;cursor:pointer;">
+            <span><b>${s.name}</b> (${s.admNo})</span>
+            <input type="checkbox" class="ver-chk" data-id="${s.id}" ${verMap[s.id] ? "checked" : ""} style="width:18px;height:18px;margin:0;accent-color:#10b981;" />
+          </label>`).join("")
+      : '<p class="empty">No students in this class.</p>';
+    document.getElementById("verifyModal").classList.add("open");
+  }
+
+  async function saveVerifications() {
+    if (!currentVerifyId) return;
+    const verified = {};
+    document.querySelectorAll(".ver-chk").forEach(chk => {
+      if (chk.checked) verified[chk.dataset.id] = true;
+    });
+    await db.collection("diary").doc(currentVerifyId).update({ verified });
+    document.getElementById("verifyModal").classList.remove("open");
+    loadAssignments();
+  }
+
+  // 3. TIMETABLE
+  async function addTimetable() {
+    const day = document.getElementById("ttDay").value;
+    const time = document.getElementById("ttTime").value.trim();
+    const cls = document.getElementById("ttClass").value.trim();
+    const subject = document.getElementById("ttSub").value.trim();
+    if (!time || !subject) return;
+    await db.collection("timetable").add({ schoolCode: teacher.schoolCode, teacherName: teacher.name, day, time, class: cls, subject });
+    document.getElementById("ttTime").value = ""; document.getElementById("ttSub").value = "";
+    loadTimetable();
+  }
+
+  async function loadTimetable() {
+    const snap = await db.collection("timetable").where("schoolCode", "==", teacher.schoolCode).get();
+    const list = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    const box = document.getElementById("ttList");
+    if (!list.length) { box.innerHTML = '<p class="empty">No timetable added yet.</p>'; return; }
+    box.innerHTML = list.map(t => `<div class="item"><b>${t.day} • ${t.time}</b><br/>${t.subject} (${t.class || "All"})</div>`).join("");
+  }
+
+  // 4. STUDENTS DIRECTORY
+  function renderStudentsDir() {
+    const q = document.getElementById("stSearch").value.trim().toLowerCase();
+    const list = allStudents.filter(s => (s.name || "").toLowerCase().includes(q) || (s.admNo || "").toLowerCase().includes(q));
+    const box = document.getElementById("stDirList");
+    if (!list.length) { box.innerHTML = '<p class="empty">No students found.</p>'; return; }
+    box.innerHTML = list.map(s => `<div class="item"><b>${s.name}</b> (${s.class}-${s.section})<br/><small style="color:var(--muted);">Adm: ${s.admNo} • Father: ${s.father || "-"} • Ph: ${s.phone || "-"}</small></div>`).join("");
+  }// Change Password Function (All Roles)
+async function changeMyPassword() {
+  const newPass = prompt("Enter new password (min 6 characters):");
+  if (!newPass) return;
+  if (newPass.length < 6) {
+    alert("Password must be at least 6 characters long.");
+    return;
+  }
+  try {
+    const user = auth.currentUser;
+    if (!user) {
+      alert("Please login again.");
+      return;
+    }
+    await user.updatePassword(newPass);
+    alert("Password changed successfully!");
+  } catch (err) {
+    if (err.code === "auth/requires-recent-login") {
+      alert("Security check: Please Logout, Login again, and then change your password.");
+    } else {
+      alert("Error: " + err.message);
+    }
+  }
+}
+  function logout() { auth.signOut().then(() => window.location.href = "index.html"); }
+</script>
+</body>
+</html>
