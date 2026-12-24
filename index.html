@@ -273,12 +273,12 @@
           return;
         }
         // Unique multi-school email format for Parent Firebase Auth
-        email = `${adm}.${code}@parent.schoolvenza.app`;
+        email = `${adm}.${code}@parent.scholvenza.app`;
       }
 
       try {
         const cred = await auth.signInWithEmailAndPassword(email, password);
-        localStorage.setItem("schoolvenza_role", selectedRole);
+        localStorage.setItem("scholvenza_role", selectedRole);
         window.location.href = `${selectedRole}.html`;
       } catch (err) {
         msg.style.color = "#ef4444";
@@ -287,17 +287,18 @@
     });// Auto-login: agar user pehle se logged in hai to seedha dashboard bhejo
 auth.onAuthStateChanged((user) => {
   if (!user) return;
-  const savedRole = localStorage.getItem("schoolvenza_role");
+  const savedRole = localStorage.getItem("scholvenza_role");
   if (savedRole) {
     window.location.href = `${savedRole}.html`;
   }
 });// Forgot Password Logic
 document.getElementById("forgotPassLink")?.addEventListener("click", async (e) => {
   e.preventDefault();
-  if (selectedRole === "parent") {
+    if (selectedRole === "parent") {
     msg.style.color = "#ef4444";
-    msg.textContent = "Parents: Please contact your School Admin to reset your password.";
+    msg.textContent = "Parents cannot reset password here. Please contact your class teacher.";
     return;
+  }
   }
   const email = identifierInput.value.trim();
   if (!email) {

@@ -595,13 +595,44 @@
   }
 
   // 4. STUDENTS DIRECTORY
+  // 4. STUDENTS DIRECTORY
   function renderStudentsDir() {
     const q = document.getElementById("stSearch").value.trim().toLowerCase();
     const list = allStudents.filter(s => (s.name || "").toLowerCase().includes(q) || (s.admNo || "").toLowerCase().includes(q));
     const box = document.getElementById("stDirList");
     if (!list.length) { box.innerHTML = '<p class="empty">No students found.</p>'; return; }
-    box.innerHTML = list.map(s => `<div class="item"><b>${s.name}</b> (${s.class}-${s.section})<br/><small style="color:var(--muted);">Adm: ${s.admNo} • Father: ${s.father || "-"} • Ph: ${s.phone || "-"}</small></div>`).join("");
-  }// Change Password Function (All Roles)
+    box.innerHTML = list.map(s => {
+      const pEmail = (s.parentEmail || s.email || "").trim();
+      return `
+        <div class="item" style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+          <div>
+            <b>${s.name}</b> (${s.class}-${s.section})<br/>
+            <small style="color:var(--muted);">Adm: ${s.admNo} • Father: ${s.father || "-"} • Ph: ${s.phone || "-"}</small>
+            ${pEmail ? `<br/><small style="color:var(--primary);">Email: ${pEmail}</small>` : ""}
+          </div>
+          <button onclick="resetParentPassword('${pEmail}', '${(s.name || "").replace(/'/g, "\\'")}')"
+                  style="background:#f59e0b;color:#fff;border:none;padding:7px 10px;border-radius:8px;font-size:11px;font-weight:700;cursor:pointer;flex-shrink:0;">
+            Reset Pass
+          </button>
+        </div>`;
+    }).join("");
+  }
+  // Teacher triggers Parent Password Reset Email
+  async function resetParentPassword(parentEmail, studentName) {
+    if (!parentEmail || !parentEmail.includes("@")) {
+      alert(`${studentName} ke record mein Parent Email ID saved nahi hai. Pehle Admin panel se Email add karein.`);
+      return;
+    }
+    if (!confirm(`${studentName} ke parent (${parentEmail}) ko password reset link bhejna hai?`)) return;
+    try {
+      await auth.sendPasswordResetEmail(parentEmail);
+      alert(`Success! Reset link ${parentEmail} par bhej diya gaya hai. Parent apna Inbox/Spam check karein.`);
+    } catch (err) {
+      alert("Error: " + err.message);
+    }
+  }
+
+  // Change Password Function (All Roles)
 async function changeMyPassword() {
   const newPass = prompt("Enter new password (min 6 characters):");
   if (!newPass) return;
@@ -629,3 +660,4 @@ async function changeMyPassword() {
 </script>
 </body>
 </html>
+ 

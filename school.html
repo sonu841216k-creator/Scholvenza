@@ -359,6 +359,8 @@
         <div><label>Father / Guardian Name *</label><input type="text" id="fatherName" placeholder="Father name" /></div>
         <div><label>Parent Mobile / WhatsApp *</label><input type="tel" id="parentPhone" placeholder="10-digit number" /></div>
       </div>
+      <label>Parent Real Email (For Password Reset)</label>
+      <input type="email" id="parentEmail" placeholder="e.g. parent@gmail.com" />
       <label>Temporary Parent Password * (min 6 chars)</label>
       <input type="text" id="parentPassword" value="Parent@123" />
       <button class="btn" onclick="admitStudent()">Save Admission & Create Parent Login</button>
@@ -668,6 +670,7 @@
     const section = document.getElementById("studentSection").value.trim().toUpperCase() || "A";
     const father = document.getElementById("fatherName").value.trim();
     const phone = document.getElementById("parentPhone").value.trim();
+    const parentEmail = document.getElementById("parentEmail").value.trim().toLowerCase();
     const pass = document.getElementById("parentPassword").value.trim();
     if (!schoolCode || !name || !father || !phone || pass.length < 6) {
       msg.style.color = "#ef4444"; msg.textContent = "Fill all required fields (Password min 6 chars)."; return;
@@ -677,7 +680,11 @@
     try {
       await secondaryAuth.createUserWithEmailAndPassword(parentAuthEmail, pass);
       await secondaryAuth.signOut();
-      await db.collection("students").add({ schoolCode, admNo, name, class: cls, section, father, phone, parentAuthEmail, parentActive: true, createdAt: firebase.firestore.FieldValue.serverTimestamp() });
+      await db.collection("students").add({
+        schoolCode, admNo, name, class: cls, section, father, phone,
+        parentEmail, parentAuthEmail, parentActive: true,
+        createdAt: firebase.firestore.FieldValue.serverTimestamp()
+      });
       msg.style.color = "#10b981"; msg.textContent = "Admission saved!";
       const shareText = `Welcome to SCHOLVENZA!\nStudent: ${name} (${cls}-${section})\nSchool Code: ${schoolCode}\nParent Login ID: ${admNo}\nTemp Password: ${pass}`;
       credBox.innerHTML = `<strong>Parent Login Ready!</strong><br/>ID: <b>${admNo}</b> | Pass: <b>${pass}</b>
@@ -688,6 +695,7 @@
       credBox.style.display = "block";
       document.getElementById("admNo").value = ""; document.getElementById("studentName").value = "";
       document.getElementById("fatherName").value = ""; document.getElementById("parentPhone").value = "";
+      document.getElementById("parentEmail").value = "";
       await loadStudents(); updateAnalytics();
     } catch (err) { msg.style.color = "#ef4444"; msg.textContent = err.message; }
   }
@@ -767,20 +775,20 @@
     const list = allTeachers.filter(t => (t.name || "").toLowerCase().includes(q) || (t.subject || "").toLowerCase().includes(q) || (t.empId || "").toLowerCase().includes(q));
     const el = document.getElementById("teacherList");
     if (!list.length) { el.innerHTML = '<p class="item-meta">No staff added yet.</p>'; return; }
-    el.innerHTML = list.map((t, i) => `
+    el.innerHTML = list.map(t => `
       <div class="item">
         <strong>${t.name}</strong> <small style="color:var(--primary);font-weight:700;">(${t.subject})</small>
         <div class="item-meta">ID: <b>${t.empId}</b> • Class: ${t.assignedClass}-${t.assignedSection} • ${t.phone}</div>
         <div class="share-row">
-          <button class="view-btn" onclick="openStaffModal(${i})">View Profile</button>
+          <button class="view-btn" onclick="openStaffModal('${t.id}')">View Profile</button>
           <a class="wa-btn" href="tel:${t.phone}">Call</a>
           <button class="del-btn" onclick="deleteTeacher('${t.id}')">Delete</button>
         </div>
       </div>`).join("");
   }
 
-  function openStaffModal(index) {
-    const t = allTeachers[index];
+  function openStaffModal(id) {
+    const t = allTeachers.find(item => item.id === id);
     if (!t) return;
     document.getElementById("mdName").textContent = t.name;
     document.getElementById("mdSub").textContent = `Emp ID: ${t.empId} • ${t.phone}`;
@@ -855,30 +863,31 @@
     await db.collection("events").doc(id).delete();
     await loadEvents(); updateAnalytics();
   }
-// Change Password Function (All Roles)
-async function changeMyPassword() {
-  const newPass = prompt("Enter new password (min 6 characters):");
-  if (!newPass) return;
-  if (newPass.length < 6) {
-    alert("Password must be at least 6 characters long.");
-    return;
-  }
-  try {
-    const user = auth.currentUser;
-    if (!user) {
-      alert("Please login again.");
+
+  // Change Password Function (All Roles)
+  async function changeMyPassword() {
+    const newPass = prompt("Enter new password (min 6 characters):");
+    if (!newPass) return;
+    if (newPass.length < 6) {
+      alert("Password must be at least 6 characters long.");
       return;
     }
-    await user.updatePassword(newPass);
-    alert("Password changed successfully!");
-  } catch (err) {
-    if (err.code === "auth/requires-recent-login") {
-      alert("Security check: Please Logout, Login again, and then change your password.");
-    } else {
-      alert("Error: " + err.message);
+    try {
+      const user = auth.currentUser;
+      if (!user) {
+        alert("Please login again.");
+        return;
+      }
+      await user.updatePassword(newPass);
+      alert("Password changed successfully!");
+    } catch (err) {
+      if (err.code === "auth/requires-recent-login") {
+        alert("Security check: Please Logout, Login again, and then change your password.");
+      } else {
+        alert("Error: " + err.message);
+      }
     }
   }
-}
 
   function logout() { auth.signOut().then(() => window.location.href = "index.html"); }
 </script>

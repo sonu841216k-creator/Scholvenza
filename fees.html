@@ -413,7 +413,10 @@
         msg.textContent = err.message;
       }
     }
-
+    function showReceiptById(id) {
+      const r = allReceipts.find(item => item.id === id);
+      if (r) showReceipt(r);
+    }
     function showReceipt(r) {
       document.getElementById("rSchoolName").textContent = r.schoolName || currentSchoolName;
       document.getElementById("rSchoolCode").textContent = `School Code: ${r.schoolCode} | Official Fee Receipt`;
@@ -480,7 +483,7 @@
           ${r.category} • ${r.month}<br/>
           Total: <b>₹${r.totalFee || r.paidAmount}</b> | Paid: <b style="color:#10b981;">₹${r.paidAmount}</b> | Dues: <b style="color:#ef4444;">₹${r.balance || 0}</b>
           <div class="share-row">
-            <button class="print-btn" onclick='showReceipt(${JSON.stringify(r).replace(/'/g, "&#39;")})'>View / Print</button>
+            <button class="print-btn" onclick="showReceiptById('${r.id}')">View / Print</button>
             <button class="del-btn" onclick="deleteReceipt('${r.id}')">Delete</button>
           </div>
         </div>

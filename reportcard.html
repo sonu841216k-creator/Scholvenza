@@ -403,35 +403,44 @@
       return "F";
     }
 
+        let activeDrag = null;
+    window.addEventListener("mousemove", (e) => {
+      if (!activeDrag) return;
+      moveDrag(e);
+    });
+    window.addEventListener("touchmove", (e) => {
+      if (!activeDrag) return;
+      moveDrag(e);
+    }, { passive: false });
+    window.addEventListener("mouseup", () => { activeDrag = null; });
+    window.addEventListener("touchend", () => { activeDrag = null; });
+
+    function moveDrag(e) {
+      const canvas = document.getElementById("rcDragCanvas");
+      if (!canvas || !activeDrag) return;
+      const rect = canvas.getBoundingClientRect();
+      const pt = e.touches ? e.touches[0] : e;
+      let x = ((pt.clientX - rect.left) / rect.width) * 100;
+      let y = ((pt.clientY - rect.top) / rect.height) * 100;
+      x = Math.max(10, Math.min(90, x));
+      y = Math.max(5, Math.min(88, y));
+      layout[activeDrag.keyX] = Math.round(x * 10) / 10;
+      layout[activeDrag.keyY] = Math.round(y * 10) / 10;
+      activeDrag.el.style.left = layout[activeDrag.keyX] + "%";
+      activeDrag.el.style.top = layout[activeDrag.keyY] + "%";
+    }
+
     function makeDraggable(elId, keyX, keyY) {
       const el = document.getElementById(elId);
-      const canvas = document.getElementById("rcDragCanvas");
-      if (!el || !canvas) return;
-
-      let dragging = false;
-      const start = (e) => { dragging = true; e.preventDefault(); };
-      const move = (e) => {
-        if (!dragging) return;
-        const rect = canvas.getBoundingClientRect();
-        const pt = e.touches ? e.touches[0] : e;
-        let x = ((pt.clientX - rect.left) / rect.width) * 100;
-        let y = ((pt.clientY - rect.top) / rect.height) * 100;
-        x = Math.max(10, Math.min(90, x));
-        y = Math.max(5, Math.min(88, y));
-        layout[keyX] = Math.round(x * 10) / 10;
-        layout[keyY] = Math.round(y * 10) / 10;
-        el.style.left = layout[keyX] + "%";
-        el.style.top = layout[keyY] + "%";
+      if (!el) return;
+      const start = (e) => {
+        activeDrag = { el, keyX, keyY };
+        e.preventDefault();
       };
-      const end = () => { dragging = false; };
-
       el.addEventListener("mousedown", start);
       el.addEventListener("touchstart", start, { passive: false });
-      window.addEventListener("mousemove", move);
-      window.addEventListener("touchmove", move, { passive: false });
-      window.addEventListener("mouseup", end);
-      window.addEventListener("touchend", end);
     }
+
 
     function renderReport() {
       const schoolName = document.getElementById("rSchoolName").value.trim() || "Scholvenza School";
