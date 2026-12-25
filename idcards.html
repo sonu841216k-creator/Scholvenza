@@ -55,10 +55,11 @@
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
     label { display: block; font-size: 11px; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
-    input, select {
+    input, select, textarea {
       width: 100%; padding: 9px; margin-bottom: 10px; border-radius: 8px;
       border: 1px solid var(--border); background: var(--input-bg); color: var(--text); font-size: 13px;
     }
+    textarea { resize: vertical; min-height: 54px; }
     input[type="color"] { height: 36px; padding: 3px; cursor: pointer; }
     input[type="range"] { padding: 0; margin-bottom: 6px; }
     .btn {
@@ -73,21 +74,27 @@
     #saveStatus { font-size: 12px; text-align: center; margin-top: 6px; font-weight: 600; min-height: 16px; }
 
     .preview-wrap {
-      display: flex; justify-content: center; padding: 16px;
+      display: flex; justify-content: center; padding: 16px; overflow-x: auto;
       background: var(--input-bg); border: 1px dashed var(--border); border-radius: 12px;
     }
 
-    /* Exact 5cm x 8.5cm Vertical ID Card */
-    .id-card {
-      width: 5cm; height: 8.5cm; background: #ffffff; color: #0f172a;
+    /* Card Base Dimensions (overridden dynamically by customW / customH inline styles) */
+    .id-card, .id-card-custom {
+      background: #ffffff; color: #0f172a;
       border: 1px solid #cbd5e1; border-radius: 6px; overflow: hidden;
-      display: flex; flex-direction: column; justify-content: space-between;
       position: relative; box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+      flex-shrink: 0;
     }
+    .id-card.vertical, .id-card-custom.vertical {
+      width: 5cm; height: 8.5cm;
+    }
+    .id-card.horizontal, .id-card-custom.horizontal {
+      width: 8.5cm; height: 5cm;
+    }
+
+    /* Custom Template */
     .id-card-custom {
-      width: 5cm; height: 8.5cm; position: relative; overflow: hidden;
-      background: #e2e8f0; border: 1px solid #cbd5e1; border-radius: 4px;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+      background: #e2e8f0; border-radius: 4px;
       touch-action: none; user-select: none;
     }
     .id-card-custom img.tpl-bg {
@@ -106,35 +113,69 @@
     .ov-name {
       font-weight: 800; text-transform: uppercase; text-align: center;
       white-space: nowrap; transform: translate(-50%, 0);
-      padding: 1px 4px; background: rgba(255,255,255,0.0);
+      padding: 1px 4px;
     }
     .ov-details {
-      line-height: 1.38; font-weight: 600; transform: translate(-50%, 0);
+      line-height: 1.32; font-weight: 600; transform: translate(-50%, 0);
       padding: 2px 4px; width: 88%;
     }
+    .id-card-custom.horizontal .ov-details {
+      width: 56%;
+    }
 
-    /* Built-in Styles */
-    .id-header { background: var(--id-primary, #1e3a8a); color: #fff; text-align: center; padding: 6px 5px 7px; border-bottom: 3px solid var(--id-accent, #f59e0b); }
+    /* Built-in Vertical Styles */
+    .id-card.vertical {
+      display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .id-header { background: var(--id-primary, #1e3a8a); color: #fff; text-align: center; padding: 6px 5px 6px; border-bottom: 3px solid var(--id-accent, #f59e0b); }
     .id-header-top { display: flex; align-items: center; justify-content: center; gap: 5px; }
-    .id-logo { width: 24px; height: 24px; border-radius: 50%; object-fit: cover; background: #fff; padding: 1px; }
-    .id-school { font-size: 9.5px; font-weight: 800; line-height: 1.15; text-transform: uppercase; }
-    .id-addr { font-size: 6px; opacity: 0.92; margin-top: 2px; }
-    .id-badge { display: inline-block; margin-top: 3px; background: var(--id-accent, #f59e0b); color: #0f172a; font-size: 6.5px; font-weight: 800; padding: 1.5px 6px; border-radius: 10px; }
-    .id-body { padding: 6px 8px 4px; text-align: center; flex: 1; display: flex; flex-direction: column; align-items: center; }
-    .id-photo { width: 1.85cm; height: 2.15cm; border: 2px solid var(--id-primary, #1e3a8a); border-radius: 5px; object-fit: cover; background: #e2e8f0; margin-bottom: 4px; }
-    .id-name { font-size: 10.5px; font-weight: 800; color: var(--id-primary, #1e3a8a); text-transform: uppercase; }
-    .id-role { font-size: 7.5px; font-weight: 700; color: #334155; margin-bottom: 4px; }
-    .id-details { width: 100%; text-align: left; font-size: 6.8px; line-height: 1.38; border-top: 1px solid #e2e8f0; padding-top: 4px; }
-    .id-details div { display: flex; justify-content: space-between; gap: 4px; }
-    .id-footer { background: var(--id-primary, #1e3a8a); color: #fff; padding: 4px 6px; display: flex; justify-content: space-between; align-items: flex-end; font-size: 6px; }
-    .id-sign-img { height: 14px; max-width: 50px; object-fit: contain; display: block; margin-left: auto; background: rgba(255,255,255,0.85); border-radius: 2px; padding: 1px; }
+    .id-logo { width: 22px; height: 22px; border-radius: 50%; object-fit: cover; background: #fff; padding: 1px; flex-shrink: 0; }
+    .id-school { font-size: 9px; font-weight: 800; line-height: 1.15; text-transform: uppercase; }
+    .id-addr { font-size: 5.8px; opacity: 0.92; margin-top: 2px; }
+    .id-badge { display: inline-block; margin-top: 3px; background: var(--id-accent, #f59e0b); color: #0f172a; font-size: 6px; font-weight: 800; padding: 1.5px 6px; border-radius: 10px; }
+    .id-body { padding: 5px 7px 3px; text-align: center; flex: 1; display: flex; flex-direction: column; align-items: center; }
+    .id-photo { width: 1.65cm; height: 1.9cm; border: 2px solid var(--id-primary, #1e3a8a); border-radius: 5px; object-fit: cover; background: #e2e8f0; margin-bottom: 3px; flex-shrink: 0; }
+    .id-name { font-size: 9.5px; font-weight: 800; color: var(--id-primary, #1e3a8a); text-transform: uppercase; line-height: 1.15; }
+    .id-role { font-size: 7px; font-weight: 700; color: #334155; margin-bottom: 3px; }
+    .id-details { width: 100%; text-align: left; font-size: 6.2px; line-height: 1.32; border-top: 1px solid #e2e8f0; padding-top: 3px; }
+    .id-details .d-row { display: flex; justify-content: space-between; gap: 4px; margin-bottom: 1px; }
+    .id-details .d-lbl { font-weight: 700; color: #475569; white-space: nowrap; }
+    .id-details .d-val { text-align: right; word-break: break-word; }
+    .id-footer { background: var(--id-primary, #1e3a8a); color: #fff; padding: 4px 6px; display: flex; justify-content: space-between; align-items: flex-end; font-size: 5.8px; }
+    .id-sign-img { height: 13px; max-width: 48px; object-fit: contain; display: block; margin-left: auto; background: rgba(255,255,255,0.85); border-radius: 2px; padding: 1px; }
+
+    /* Built-in Horizontal Styles */
+    .id-card.horizontal {
+      display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .id-card.horizontal .id-header {
+      padding: 5px 8px; display: flex; justify-content: space-between; align-items: center; text-align: left;
+    }
+    .id-card.horizontal .id-header-top { justify-content: flex-start; gap: 6px; }
+    .id-card.horizontal .id-school { font-size: 9.5px; }
+    .id-card.horizontal .id-badge { margin-top: 0; white-space: nowrap; }
+    .id-card.horizontal .id-body {
+      flex-direction: row; align-items: center; gap: 8px; padding: 5px 9px; text-align: left;
+    }
+    .id-card.horizontal .id-photo-col {
+      display: flex; flex-direction: column; align-items: center; flex-shrink: 0; width: 2cm;
+    }
+    .id-card.horizontal .id-photo {
+      width: 1.75cm; height: 2.05cm; margin-bottom: 2px;
+    }
+    .id-card.horizontal .id-name { font-size: 8.5px; text-align: center; }
+    .id-card.horizontal .id-info-col { flex: 1; min-width: 0; }
+    .id-card.horizontal .id-details {
+      border-top: none; padding-top: 0; font-size: 6.7px; line-height: 1.38;
+    }
+    .id-card.horizontal .id-footer { padding: 3px 9px; font-size: 6px; }
 
     .queue-grid { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 10px; }
     .queue-item { position: relative; }
     .queue-del { position: absolute; top: -6px; right: -6px; width: 20px; height: 20px; border-radius: 50%; border: none; background: #ef4444; color: #fff; font-size: 11px; font-weight: 700; cursor: pointer; z-index: 10; }
 
     @media print {
-      header, .tabs, #modeCard, #settingsCard, #customCard, #personCard, #livePreviewCard, .no-print, .queue-del { display: none !important; }
+      header, .tabs, #modeCard, #orientationCard, #settingsCard, #customCard, #personCard, #livePreviewCard, .no-print, .queue-del { display: none !important; }
       body { background: #fff; padding: 0; margin: 0; }
       #printQueueCard { display: block !important; border: none !important; padding: 0 !important; margin: 0 !important; background: #fff !important; }
       .queue-grid { display: flex !important; flex-wrap: wrap !important; gap: 0.4cm !important; justify-content: flex-start !important; padding: 0.5cm !important; }
@@ -160,6 +201,25 @@
     <button class="tab-btn" id="tabTeacher" onclick="switchMode('teacher')">Teacher / Staff ID</button>
   </div>
 
+  <!-- Card Orientation & Custom Size -->
+  <div class="card" id="orientationCard">
+    <h3>Card Orientation & Size</h3>
+    <div class="tabs" style="margin:0;">
+      <button class="tab-btn active" id="btnVertical" onclick="switchOrientation('vertical')">Vertical (5 × 8.5 cm)</button>
+      <button class="tab-btn" id="btnHorizontal" onclick="switchOrientation('horizontal')">Horizontal (8.5 × 5 cm)</button>
+    </div>
+    <div class="grid-2" style="margin-top:10px;">
+      <div>
+        <label>Custom Width (cm)</label>
+        <input type="number" id="cardWidth" value="5" step="0.1" min="2" max="20" oninput="applyCustomSize()" style="margin-bottom:0;" />
+      </div>
+      <div>
+        <label>Custom Height (cm)</label>
+        <input type="number" id="cardHeight" value="8.5" step="0.1" min="2" max="28" oninput="applyCustomSize()" style="margin-bottom:0;" />
+      </div>
+    </div>
+  </div>
+
   <!-- Design Mode Switcher -->
   <div class="card" id="modeCard">
     <h3>Choose Design Type</h3>
@@ -173,7 +233,7 @@
   <div class="card hidden" id="customCard">
     <h3>Custom Template (Drag & Save Once)</h3>
     <div class="hint">
-      Preview card par <b>Photo</b>, <b>Name</b>, aur <b>Details</b> ko ungli se drag karke sahi jagah par rakhein, phir <b>Save Layout</b> daba dein!
+      Drag the <b>Photo</b>, <b>Name</b>, and <b>Details</b> on the preview card to position them accurately, then tap <b>Save Layout to Firestore</b>.
     </div>
     <label>Upload Blank ID Card Image (PNG / JPG)</label>
     <input type="file" accept="image/*" onchange="readTemplateImg(event)" />
@@ -219,23 +279,43 @@
     <h3 id="personTitle">Student Details</h3>
     <label>Load from Firestore (Auto-Fill)</label>
     <select id="personSelect" onchange="fillPerson()"><option value="">-- Select Student --</option></select>
-    <label>Full Name *</label>
-    <input type="text" id="pName" placeholder="Full name" oninput="renderPreview()" />
-    <div class="grid-2">
-      <div><label id="lblId">Admission No.</label><input type="text" id="pId" oninput="renderPreview()" /></div>
-      <div><label id="lblRole">Class & Section</label><input type="text" id="pRole" oninput="renderPreview()" /></div>
+
+    <label>Name *</label>
+    <input type="text" id="pName" placeholder="Full Name" oninput="renderPreview()" />
+
+    <div id="studentExtraFields">
+      <label>Class</label>
+      <input type="text" id="pClass" placeholder="e.g. Class 10" oninput="renderPreview()" />
+      <div class="grid-2">
+        <div><label>Roll no.</label><input type="text" id="pRoll" placeholder="e.g. 07" oninput="renderPreview()" /></div>
+        <div><label>Sec.-</label><input type="text" id="pSec" placeholder="e.g. A" oninput="renderPreview()" /></div>
+      </div>
+      <label>D.O.B</label>
+      <input type="date" id="pDob" oninput="renderPreview()" />
     </div>
-    <div class="grid-2">
-      <div><label id="lblExtra">Father Name</label><input type="text" id="pExtra" oninput="renderPreview()" /></div>
-      <div><label>Mobile Number</label><input type="text" id="pPhone" oninput="renderPreview()" /></div>
+
+    <div id="teacherExtraFields" class="hidden">
+      <div class="grid-2">
+        <div><label>Employee ID</label><input type="text" id="pEmpId" placeholder="e.g. TCH101" oninput="renderPreview()" /></div>
+        <div><label>Designation / Subject</label><input type="text" id="pDesignation" placeholder="e.g. Teacher" oninput="renderPreview()" /></div>
+      </div>
     </div>
+
+    <div class="grid-2">
+      <div><label id="lblExtra">Father name</label><input type="text" id="pExtra" placeholder="Father's Name" oninput="renderPreview()" /></div>
+      <div><label>Contact no.</label><input type="tel" id="pPhone" placeholder="Mobile Number" oninput="renderPreview()" /></div>
+    </div>
+
+    <label>Address</label>
+    <textarea id="pAddress" placeholder="Full Address" oninput="renderPreview()"></textarea>
+
     <label>Upload Photo (Student / Teacher)</label>
     <input type="file" accept="image/*" onchange="readImg(event, 'photo')" />
   </div>
 
   <!-- Live Card Preview -->
   <div class="card" id="livePreviewCard">
-    <h3>Live Preview (5cm × 8.5cm)</h3>
+    <h3 id="previewHeading">Live Preview (5cm × 8.5cm)</h3>
     <div class="preview-wrap" id="livePreviewWrap"></div>
     <div class="btn-row">
       <button class="btn-green" onclick="addToQueue()">+ Add to Print Sheet</button>
@@ -250,7 +330,7 @@
       <button class="btn-danger" onclick="clearQueue()">Clear</button>
     </div>
     <div class="queue-grid" id="queueGrid">
-      <p style="font-size:12px;color:var(--muted);" class="no-print">Add cards above to print multiple 5cm × 8.5cm ID cards on one A4 sheet.</p>
+      <p style="font-size:12px;color:var(--muted);" class="no-print">Add cards above to print multiple ID cards on one A4 sheet.</p>
     </div>
     <button class="btn no-print" style="margin-top:12px;background:#0f172a;" onclick="window.print()">🖨️ Print A4 Sheet / Save PDF</button>
   </div>
@@ -262,15 +342,18 @@
   <script>
     let mode = "student";
     let designMode = "builtin";
+    let orientation = "vertical";
+    let customW = 5;
+    let customH = 8.5;
     let allStudents = [], allTeachers = [], printQueue = [];
     let currentSchoolCode = localStorage.getItem("scholvenza_school_code") || "CP1001";
     let imgs = { logo: "", sign: "", photo: "", template: "" };
 
     // Saved drag coordinates (in % of card width/height)
     let layout = {
-      photoX: 50, photoY: 26, photoSize: 72,
-      nameX: 50, nameY: 54, nameSize: 11,
-      detX: 50, detY: 63, detSize: 8,
+      photoX: 50, photoY: 22, photoSize: 70,
+      nameX: 50, nameY: 50, nameSize: 11,
+      detX: 50, detY: 58, detSize: 7.5,
       textColor: "#0f172a"
     };
 
@@ -279,6 +362,45 @@
       document.documentElement.setAttribute("data-theme", isDark ? "light" : "dark");
       e.target.textContent = isDark ? "🌙" : "☀️";
     });
+
+    function applyCustomSize() {
+      const w = parseFloat(document.getElementById("cardWidth").value) || 5;
+      const h = parseFloat(document.getElementById("cardHeight").value) || 8.5;
+      customW = Math.max(2, Math.min(20, w));
+      customH = Math.max(2, Math.min(28, h));
+      orientation = customW > customH ? "horizontal" : "vertical";
+
+      document.getElementById("btnVertical").classList.toggle("active", orientation === "vertical");
+      document.getElementById("btnHorizontal").classList.toggle("active", orientation === "horizontal");
+      document.getElementById("previewHeading").textContent = `Live Preview (${customW}cm × ${customH}cm)`;
+      document.getElementById("schoolCodeBadge").textContent = `School Code: ${currentSchoolCode} • ${customW}cm × ${customH}cm`;
+      renderPreview();
+    }
+
+    function switchOrientation(next) {
+      orientation = next;
+      if (next === "horizontal") {
+        customW = 8.5; customH = 5;
+      } else {
+        customW = 5; customH = 8.5;
+      }
+      document.getElementById("cardWidth").value = customW;
+      document.getElementById("cardHeight").value = customH;
+      applyCustomSize();
+
+      if (designMode === "custom") {
+        if (next === "horizontal") {
+          layout.photoX = 18; layout.photoY = 26;
+          layout.nameX = 18; layout.nameY = 72;
+          layout.detX = 64; layout.detY = 28;
+        } else {
+          layout.photoX = 50; layout.photoY = 22;
+          layout.nameX = 50; layout.nameY = 50;
+          layout.detX = 50; layout.detY = 58;
+        }
+        renderPreview();
+      }
+    }
 
     function switchDesign(next) {
       designMode = next;
@@ -298,7 +420,7 @@
         document.getElementById("bSchoolName").value = s.name || "";
         document.getElementById("bPhone").value = s.phone || "";
       }
-      document.getElementById("schoolCodeBadge").textContent = "School Code: " + currentSchoolCode + " • 5cm × 8.5cm";
+      document.getElementById("schoolCodeBadge").textContent = `School Code: ${currentSchoolCode} • ${customW}cm × ${customH}cm`;
       await loadSavedTemplate();
       await loadData();
       renderPreview();
@@ -310,6 +432,15 @@
         if (doc.exists) {
           const data = doc.data();
           if (data.template) imgs.template = data.template;
+          if (data.cardW && data.cardH) {
+            customW = Number(data.cardW);
+            customH = Number(data.cardH);
+            document.getElementById("cardWidth").value = customW;
+            document.getElementById("cardHeight").value = customH;
+            applyCustomSize();
+          } else if (data.orientation) {
+            switchOrientation(data.orientation);
+          }
           if (data.layout) {
             layout = { ...layout, ...data.layout };
             document.getElementById("cPhotoSize").value = layout.photoSize;
@@ -331,18 +462,20 @@
         await db.collection("id_templates").doc(currentSchoolCode).set({
           schoolCode: currentSchoolCode,
           template: imgs.template || "",
+          orientation,
+          cardW: customW,
+          cardH: customH,
           layout,
           updatedAt: firebase.firestore.FieldValue.serverTimestamp()
         });
         msg.style.color = "#10b981";
-        msg.textContent = "Saved! Ab agli baar auto-fill hoga.";
+        msg.textContent = "Saved! Your layout & size will auto-fill next time.";
       } catch (err) {
         msg.style.color = "#ef4444";
         msg.textContent = "Error: " + err.message;
       }
     }
 
-    // Compress template image so it fits cleanly inside Firestore document
     function readTemplateImg(e) {
       const file = e.target.files[0];
       if (!file) return;
@@ -351,13 +484,13 @@
         const img = new Image();
         img.onload = () => {
           const canvas = document.createElement("canvas");
-          const maxW = 600;
+          const maxW = 700;
           const scale = Math.min(1, maxW / img.width);
           canvas.width = img.width * scale;
           canvas.height = img.height * scale;
           const ctx = canvas.getContext("2d");
           ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-          imgs.template = canvas.toDataURL("image/jpeg", 0.78);
+          imgs.template = canvas.toDataURL("image/jpeg", 0.8);
           renderPreview();
         };
         img.src = reader.result;
@@ -385,10 +518,11 @@
       mode = next;
       document.getElementById("tabStudent").classList.toggle("active", mode === "student");
       document.getElementById("tabTeacher").classList.toggle("active", mode === "teacher");
+      document.getElementById("studentExtraFields").classList.toggle("hidden", mode !== "student");
+      document.getElementById("teacherExtraFields").classList.toggle("hidden", mode !== "teacher");
       document.getElementById("personTitle").textContent = mode === "student" ? "Student Details" : "Teacher / Staff Details";
-      document.getElementById("lblId").textContent = mode === "student" ? "Admission No." : "Employee ID";
-      document.getElementById("lblRole").textContent = mode === "student" ? "Class & Section" : "Designation / Subject";
-      document.getElementById("lblExtra").textContent = mode === "student" ? "Father Name" : "Qualification";
+      document.getElementById("lblExtra").textContent = mode === "student" ? "Father name" : "Qualification";
+      document.getElementById("pExtra").placeholder = mode === "student" ? "Father's Name" : "e.g. B.Ed / M.Sc";
       populateDropdown();
       renderPreview();
     }
@@ -397,7 +531,7 @@
       const sel = document.getElementById("personSelect");
       const arr = mode === "student" ? allStudents : allTeachers;
       sel.innerHTML = `<option value="">-- Select ${mode === "student" ? "Student" : "Teacher"} --</option>` +
-        arr.map(x => `<option value="${x.id}">${x.name} (${mode === "student" ? x.admNo : x.empId})</option>`).join("");
+        arr.map(x => `<option value="${x.id}">${x.name} (${mode === "student" ? (x.admNo || x.rollNo || "") : (x.empId || "")})</option>`).join("");
     }
 
     function fillPerson() {
@@ -407,18 +541,22 @@
         const s = allStudents.find(x => x.id === id);
         if (!s) return;
         document.getElementById("pName").value = s.name || "";
-        document.getElementById("pId").value = s.admNo || "";
-        document.getElementById("pRole").value = `${s.class} - ${s.section}`;
+        document.getElementById("pClass").value = s.class || "";
+        document.getElementById("pRoll").value = s.rollNo || s.admNo || "";
+        document.getElementById("pSec").value = s.section || "";
+        document.getElementById("pDob").value = s.dob || "";
         document.getElementById("pExtra").value = s.father || "";
         document.getElementById("pPhone").value = s.phone || "";
+        document.getElementById("pAddress").value = s.address || "";
       } else {
         const t = allTeachers.find(x => x.id === id);
         if (!t) return;
         document.getElementById("pName").value = t.name || "";
-        document.getElementById("pId").value = t.empId || "";
-        document.getElementById("pRole").value = t.subject || "Teacher";
+        document.getElementById("pEmpId").value = t.empId || "";
+        document.getElementById("pDesignation").value = t.subject || "Teacher";
         document.getElementById("pExtra").value = t.qualification || "";
         document.getElementById("pPhone").value = t.phone || "";
+        document.getElementById("pAddress").value = t.address || "";
       }
       renderPreview();
     }
@@ -431,9 +569,17 @@
       reader.readAsDataURL(file);
     }
 
+    function formatDob(dateStr) {
+      if (!dateStr) return "-";
+      const parts = dateStr.split("-");
+      return parts.length === 3 ? `${parts[2]}-${parts[1]}-${parts[0]}` : dateStr;
+    }
+
     function getCardData() {
       return {
-        designMode, mode,
+        designMode, mode, orientation,
+        cardW: customW,
+        cardH: customH,
         schoolName: document.getElementById("bSchoolName").value.trim() || "Scholvenza School",
         address: document.getElementById("bAddress").value.trim() || "Bihar, India",
         schoolPhone: document.getElementById("bPhone").value.trim() || "-",
@@ -442,17 +588,42 @@
         accent: document.getElementById("bAccent").value,
         logo: imgs.logo, sign: imgs.sign, photo: imgs.photo, template: imgs.template,
         name: document.getElementById("pName").value.trim() || (mode === "student" ? "Student Name" : "Teacher Name"),
-        idNo: document.getElementById("pId").value.trim() || (mode === "student" ? "2026001" : "TCH101"),
-        role: document.getElementById("pRole").value.trim() || (mode === "student" ? "Class 1 - A" : "Teacher"),
+        cls: document.getElementById("pClass").value.trim() || "-",
+        roll: document.getElementById("pRoll").value.trim() || "-",
+        sec: document.getElementById("pSec").value.trim() || "-",
+        dob: formatDob(document.getElementById("pDob").value),
+        empId: document.getElementById("pEmpId").value.trim() || "TCH101",
+        designation: document.getElementById("pDesignation").value.trim() || "Teacher",
         extra: document.getElementById("pExtra").value.trim() || "-",
         phone: document.getElementById("pPhone").value.trim() || "-",
+        homeAddress: document.getElementById("pAddress").value.trim() || "-",
         layout: { ...layout }
       };
     }
 
+    function detailsMarkup(d) {
+      if (d.mode === "student") {
+        return `
+          <div class="d-row"><span class="d-lbl">Class:</span><span class="d-val">${d.cls}</span></div>
+          <div class="d-row"><span class="d-lbl">Roll no.: ${d.roll}</span><span class="d-val"><b>Sec.-</b> ${d.sec}</span></div>
+          <div class="d-row"><span class="d-lbl">D.O.B:</span><span class="d-val">${d.dob}</span></div>
+          <div class="d-row"><span class="d-lbl">Father:</span><span class="d-val">${d.extra}</span></div>
+          <div class="d-row"><span class="d-lbl">Contact:</span><span class="d-val">${d.phone}</span></div>
+          <div class="d-row"><span class="d-lbl">Address:</span><span class="d-val">${d.homeAddress}</span></div>
+        `;
+      }
+      return `
+        <div class="d-row"><span class="d-lbl">Staff ID:</span><span class="d-val">${d.empId}</span></div>
+        <div class="d-row"><span class="d-lbl">Role:</span><span class="d-val">${d.designation}</span></div>
+        <div class="d-row"><span class="d-lbl">Qual.:</span><span class="d-val">${d.extra}</span></div>
+        <div class="d-row"><span class="d-lbl">Contact:</span><span class="d-val">${d.phone}</span></div>
+        <div class="d-row"><span class="d-lbl">Address:</span><span class="d-val">${d.homeAddress}</span></div>
+      `;
+    }
+
     function cardHTML(d, interactive = false) {
-      const idLbl = d.mode === "student" ? "Adm No" : "Staff ID";
-      const extraLbl = d.mode === "student" ? "Father" : "Qual";
+      const oriClass = d.orientation === "horizontal" ? "horizontal" : "vertical";
+      const sizeStyle = `width:${d.cardW}cm;height:${d.cardH}cm;`;
 
       if (d.designMode === "custom") {
         const L = d.layout;
@@ -460,17 +631,26 @@
         const phHtml = d.photo
           ? `<img src="${d.photo}" ${interactive ? 'id="dragPhoto"' : ''} class="draggable ov-photo" style="left:${L.photoX}%;top:${L.photoY}%;width:${L.photoSize}px;height:${Math.round(L.photoSize*1.18)}px;" />`
           : `<div ${interactive ? 'id="dragPhoto"' : ''} class="draggable ov-photo" style="left:${L.photoX}%;top:${L.photoY}%;width:${L.photoSize}px;height:${Math.round(L.photoSize*1.18)}px;display:flex;align-items:center;justify-content:center;font-size:8px;color:#334155;">PHOTO</div>`;
+
+        const customDetails = d.mode === "student"
+          ? `<div><b>Class:</b> ${d.cls}</div>
+             <div><b>Roll no.:</b> ${d.roll} &nbsp;&nbsp; <b>Sec.-</b> ${d.sec}</div>
+             <div><b>D.O.B:</b> ${d.dob}</div>
+             <div><b>Father:</b> ${d.extra}</div>
+             <div><b>Contact:</b> ${d.phone}</div>
+             <div><b>Address:</b> ${d.homeAddress}</div>`
+          : `<div><b>Staff ID:</b> ${d.empId}</div>
+             <div><b>Role:</b> ${d.designation}</div>
+             <div><b>Qual.:</b> ${d.extra}</div>
+             <div><b>Contact:</b> ${d.phone}</div>
+             <div><b>Address:</b> ${d.homeAddress}</div>`;
+
         return `
-          <div class="id-card-custom ${interactive ? '' : 'no-guides'}" ${interactive ? 'id="dragCanvas"' : ''}>
+          <div class="id-card-custom ${oriClass} ${interactive ? '' : 'no-guides'}" style="${sizeStyle}" ${interactive ? 'id="dragCanvas"' : ''}>
             ${bgHtml}
             ${phHtml}
             <div ${interactive ? 'id="dragName"' : ''} class="draggable ov-name" style="left:${L.nameX}%;top:${L.nameY}%;font-size:${L.nameSize}px;color:${L.textColor};">${d.name}</div>
-            <div ${interactive ? 'id="dragDet"' : ''} class="draggable ov-details" style="left:${L.detX}%;top:${L.detY}%;font-size:${L.detSize}px;color:${L.textColor};">
-              <div><b>Class/Role:</b> ${d.role}</div>
-              <div><b>${idLbl}:</b> ${d.idNo}</div>
-              <div><b>${extraLbl}:</b> ${d.extra}</div>
-              <div><b>Mobile:</b> ${d.phone}</div>
-            </div>
+            <div ${interactive ? 'id="dragDet"' : ''} class="draggable ov-details" style="left:${L.detX}%;top:${L.detY}%;font-size:${L.detSize}px;color:${L.textColor};">${customDetails}</div>
           </div>
         `;
       }
@@ -480,8 +660,38 @@
       const photoHtml = d.photo ? `<img src="${d.photo}" class="id-photo" />` : `<div class="id-photo" style="display:flex;align-items:center;justify-content:center;font-size:8px;color:#64748b;font-weight:700;">PHOTO</div>`;
       const signHtml = d.sign ? `<img src="${d.sign}" class="id-sign-img" />` : "";
 
+      if (d.orientation === "horizontal") {
+        return `
+          <div class="id-card horizontal" style="${sizeStyle}--id-primary:${d.primary};--id-accent:${d.accent};">
+            <div class="id-header">
+              <div class="id-header-top">
+                ${logoHtml}
+                <div>
+                  <div class="id-school">${d.schoolName}</div>
+                  <div class="id-addr">${d.address}</div>
+                </div>
+              </div>
+              <div class="id-badge">${badge}</div>
+            </div>
+            <div class="id-body">
+              <div class="id-photo-col">
+                ${photoHtml}
+                <div class="id-name">${d.name}</div>
+              </div>
+              <div class="id-info-col">
+                <div class="id-details">${detailsMarkup(d)}</div>
+              </div>
+            </div>
+            <div class="id-footer">
+              <div>Ph: ${d.schoolPhone}</div>
+              <div style="text-align:right;">${signHtml}<div>Principal</div></div>
+            </div>
+          </div>
+        `;
+      }
+
       return `
-        <div class="id-card" style="--id-primary:${d.primary};--id-accent:${d.accent};">
+        <div class="id-card vertical" style="${sizeStyle}--id-primary:${d.primary};--id-accent:${d.accent};">
           <div class="id-header">
             <div class="id-header-top">${logoHtml}<div class="id-school">${d.schoolName}</div></div>
             <div class="id-addr">${d.address}</div>
@@ -490,12 +700,7 @@
           <div class="id-body">
             ${photoHtml}
             <div class="id-name">${d.name}</div>
-            <div class="id-role">${d.role}</div>
-            <div class="id-details">
-              <div><span style="font-weight:700;color:#475569;">${idLbl}:</span><span>${d.idNo}</span></div>
-              <div><span style="font-weight:700;color:#475569;">${extraLbl}:</span><span>${d.extra}</span></div>
-              <div><span style="font-weight:700;color:#475569;">Mobile:</span><span>${d.phone}</span></div>
-            </div>
+            <div class="id-details">${detailsMarkup(d)}</div>
           </div>
           <div class="id-footer">
             <div>Ph: ${d.schoolPhone}</div>
@@ -504,15 +709,10 @@
         </div>
       `;
     }
+
     let activeDrag = null;
-    window.addEventListener("mousemove", (e) => {
-      if (!activeDrag) return;
-      moveDrag(e);
-    });
-    window.addEventListener("touchmove", (e) => {
-      if (!activeDrag) return;
-      moveDrag(e);
-    }, { passive: false });
+    window.addEventListener("mousemove", (e) => { if (activeDrag) moveDrag(e); });
+    window.addEventListener("touchmove", (e) => { if (activeDrag) moveDrag(e); }, { passive: false });
     window.addEventListener("mouseup", () => { activeDrag = null; });
     window.addEventListener("touchend", () => { activeDrag = null; });
 
@@ -534,15 +734,11 @@
     function makeDraggable(elId, keyX, keyY) {
       const el = document.getElementById(elId);
       if (!el) return;
-      const start = (e) => {
-        activeDrag = { el, keyX, keyY };
-        e.preventDefault();
-      };
+      const start = (e) => { activeDrag = { el, keyX, keyY }; e.preventDefault(); };
       el.addEventListener("mousedown", start);
       el.addEventListener("touchstart", start, { passive: false });
     }
 
-    
     function renderPreview() {
       document.getElementById("livePreviewWrap").innerHTML = cardHTML(getCardData(), true);
       if (designMode === "custom") {
@@ -560,7 +756,7 @@
       document.getElementById("queueCount").textContent = printQueue.length;
       const grid = document.getElementById("queueGrid");
       if (printQueue.length === 0) {
-        grid.innerHTML = '<p style="font-size:12px;color:var(--muted);" class="no-print">Add cards above to print multiple 5cm × 8.5cm ID cards on one A4 sheet.</p>';
+        grid.innerHTML = '<p style="font-size:12px;color:var(--muted);" class="no-print">Add cards above to print multiple ID cards on one A4 sheet.</p>';
         return;
       }
       grid.innerHTML = printQueue.map((d, i) => `<div class="queue-item"><button class="queue-del no-print" onclick="removeFromQueue(${i})">×</button>${cardHTML(d, false)}</div>`).join("");
