@@ -167,11 +167,19 @@
 
     /* Forms & Lists */
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .sub-box {
+      background: var(--input-bg); padding: 12px; border-radius: 12px;
+      border: 1px solid var(--border); margin-bottom: 10px;
+    }
+    .sub-box-title {
+      font-size: 12px; font-weight: 800; color: var(--primary); margin-bottom: 8px;
+    }
     label { display: block; font-size: 11px; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
     input, select {
       width: 100%; padding: 10px; margin-bottom: 10px; border-radius: 10px;
       border: 1px solid var(--border); background: var(--input-bg); color: var(--text); font-size: 13px;
     }
+    .sub-box input, .sub-box select { background: var(--card); }
     .btn {
       background: var(--primary); color: #fff; border: none; padding: 12px;
       border-radius: 12px; font-weight: 700; font-size: 13.5px; cursor: pointer; width: 100%;
@@ -365,6 +373,91 @@
       <input type="email" id="parentEmail" placeholder="e.g. parent@gmail.com" />
       <label>Temporary Parent Password * (min 6 chars)</label>
       <input type="text" id="parentPassword" value="Parent@123" />
+
+      <!-- 1. Student Academic & Identity Details -->
+      <div class="sub-box">
+        <div class="sub-box-title">1. Student Academic & Identity (Matches Parent Portal)</div>
+        <div class="grid-2">
+          <div><label>Roll No.</label><input type="text" id="rollNo" placeholder="e.g. 20" /></div>
+          <div><label>Date of Admission</label><input type="date" id="admDate" /></div>
+        </div>
+        <div class="grid-2">
+          <div><label>Date of Birth (DOB)</label><input type="date" id="studentDob" /></div>
+          <div>
+            <label>Gender</label>
+            <select id="studentGender">
+              <option value="Male">Male</option>
+              <option value="Female">Female</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div>
+            <label>Blood Group</label>
+            <select id="bloodGroup">
+              <option value="">-- Select --</option>
+              <option value="A+">A+</option><option value="A-">A-</option>
+              <option value="B+">B+</option><option value="B-">B-</option>
+              <option value="O+">O+</option><option value="O-">O-</option>
+              <option value="AB+">AB+</option><option value="AB-">AB-</option>
+            </select>
+          </div>
+          <div><label>Stream / Category</label><input type="text" id="studentStream" value="GENERAL" placeholder="e.g. GENERAL / OBC" /></div>
+        </div>
+        <div class="grid-2">
+          <div><label>Aadhar No.</label><input type="text" id="aadharNo" placeholder="12-digit Aadhar" /></div>
+          <div><label>Student House</label><input type="text" id="studentHouse" placeholder="e.g. Red / Blue" /></div>
+        </div>
+        <div class="grid-2">
+          <div><label>Apaar ID</label><input type="text" id="apaarId" placeholder="Optional" /></div>
+          <div><label>PEN Number</label><input type="text" id="penNumber" placeholder="Optional" /></div>
+        </div>
+        <div class="grid-2">
+          <div><label>UDISE Code</label><input type="text" id="studentUdise" placeholder="Optional" /></div>
+          <div><label>Residential Address</label><input type="text" id="studentAddress" placeholder="Full address" /></div>
+        </div>
+        <label>Student Photo (Optional)</label>
+        <img id="sPhotoPreview" style="height:52px;width:44px;object-fit:cover;display:none;border-radius:6px;border:1px solid var(--border);margin-bottom:6px;" />
+        <input type="file" accept="image/*" onchange="readStudentPhoto(event)" />
+      </div>
+
+      <!-- 2. Father & Mother Details -->
+      <div class="sub-box">
+        <div class="sub-box-title">2. Parent's Details (Father & Mother)</div>
+        <div class="grid-2">
+          <div><label>Father Qualification</label><input type="text" id="fatherQual" placeholder="e.g. Graduate" /></div>
+          <div><label>Father Occupation</label><input type="text" id="fatherOcc" placeholder="e.g. Business" /></div>
+        </div>
+        <div class="grid-2">
+          <div><label>Father Aadhaar</label><input type="text" id="fatherAadhaar" placeholder="Optional" /></div>
+          <div><label>Mother's Name</label><input type="text" id="motherName" placeholder="Mother full name" /></div>
+        </div>
+        <div class="grid-2">
+          <div><label>Mother Qualification</label><input type="text" id="motherQual" placeholder="e.g. B.A." /></div>
+          <div><label>Mother Occupation</label><input type="text" id="motherOcc" placeholder="e.g. Homemaker" /></div>
+        </div>
+        <div class="grid-2">
+          <div><label>Mother Mobile</label><input type="tel" id="motherPhone" placeholder="10-digit number" /></div>
+          <div><label>Mother Aadhaar</label><input type="text" id="motherAadhaar" placeholder="Optional" /></div>
+        </div>
+      </div>
+
+      <!-- 3. Local Guardian Details -->
+      <div class="sub-box">
+        <div class="sub-box-title">3. Local Guardian Details (Optional)</div>
+        <div class="grid-2">
+          <div><label>Guardian Name</label><input type="text" id="guardianName" placeholder="Full name" /></div>
+          <div><label>Relation</label><input type="text" id="guardianRelation" placeholder="e.g. Uncle" /></div>
+        </div>
+        <div class="grid-2">
+          <div><label>Contact No.</label><input type="tel" id="guardianPhone" placeholder="10-digit number" /></div>
+          <div><label>Email</label><input type="email" id="guardianEmail" placeholder="Optional" /></div>
+        </div>
+        <label>Guardian Address</label>
+        <input type="text" id="guardianAddress" placeholder="Full address" />
+      </div>
+
       <button class="btn" onclick="admitStudent()">Save Admission & Create Parent Login</button>
       <p id="statusMsg" class="msg"></p>
       <div id="credBox" class="cred-box"></div>
@@ -372,6 +465,10 @@
 
     <div class="card">
       <div class="card-hdr"><h3>Admitted Students</h3></div>
+      <div style="display:flex; gap:8px; margin-bottom:10px;">
+        <button class="mini-btn" style="flex:1; background:#dcfce7; color:#15803d; padding:9px;" onclick="exportStudentsExcel()">📊 Download Excel (CSV)</button>
+        <button class="mini-btn" style="flex:1; background:#e0e7ff; color:#4338ca; padding:9px;" onclick="exportStudentsJSON()">💾 Backup (JSON)</button>
+      </div>
       <input type="text" id="searchBox" placeholder="Search by name, admission no. or class..." oninput="renderStudents()" />
       <div id="studentList"><p class="item-meta">Loading students...</p></div>
     </div>
@@ -520,6 +617,28 @@
   let currentSchoolCode = localStorage.getItem("scholvenza_school_code") || "CP1001";
   let evPhotoData = "";
   let tSignData = "";
+  let stPhotoData = "";
+
+  function readStudentPhoto(e) {
+    const file = e.target.files[0];
+    if (!file) { stPhotoData = ""; return; }
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const c = document.createElement("canvas");
+        const sc = Math.min(1, 220 / img.width);
+        c.width = img.width * sc; c.height = img.height * sc;
+        c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+        stPhotoData = c.toDataURL("image/jpeg", 0.78);
+        const prev = document.getElementById("sPhotoPreview");
+        prev.src = stPhotoData;
+        prev.style.display = "block";
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  }
 
   function readTeacherSign(e) {
     const file = e.target.files[0];
@@ -545,6 +664,7 @@
   const todayISO = new Date().toISOString().split("T")[0];
   document.getElementById("evDate").value = todayISO;
   document.getElementById("txDate").value = todayISO;
+  document.getElementById("admDate").value = todayISO;
   document.getElementById("fltTo").value = todayISO;
   const weekAgo = new Date(); weekAgo.setDate(weekAgo.getDate() - 30);
   document.getElementById("fltFrom").value = weekAgo.toISOString().split("T")[0];
@@ -558,7 +678,21 @@
     e.target.textContent = isDark ? "🌙" : "☀️";
   });
 
-  function switchTab(tab) {
+  // --- HISTORY API (FIXES PHONE BACK BUTTON EXIT ISSUE) ---
+  history.replaceState({ tab: "dash" }, "", "#dash");
+  window.addEventListener("popstate", (e) => {
+    if (document.getElementById("staffModal").classList.contains("open")) {
+      closeStaffModal();
+      return;
+    }
+    if (e.state && e.state.tab) {
+      switchTab(e.state.tab, true);
+    } else {
+      switchTab("dash", true);
+    }
+  });
+
+  function switchTab(tab, fromPop = false) {
     const map = { dash: "dashSection", students: "studentsSection", teachers: "teachersSection", finance: "financeSection", events: "eventsSection" };
     const btns = { dash: "tabDash", students: "tabStudents", teachers: "tabTeachers", finance: "tabFinance", events: "tabEvents" };
     Object.keys(map).forEach(k => {
@@ -566,7 +700,33 @@
       document.getElementById(btns[k]).classList.toggle("active", k === tab);
     });
     if (tab === "events") loadEvents();
+    if (!fromPop) history.pushState({ tab }, "", "#" + tab);
     window.scrollTo(0, 0);
+  }
+
+  // --- PAYMENT-WISE FEATURE LOCKING ---
+  function applyFeatureLocks(features) {
+    const rules = [
+      { key: "fees", selector: 'a[href="fees.html"]' },
+      { key: "idcards", selector: 'a[href="idcards.html"]' },
+      { key: "reports", selector: 'a[href="reportcard.html"]' },
+      { key: "admit", selector: 'a[href="admit-card.html"]' },
+      { key: "students", selector: '#tabStudents' },
+      { key: "staff", selector: '#tabTeachers' },
+      { key: "accounts", selector: '#tabFinance' },
+      { key: "events", selector: '#tabEvents' }
+    ];
+    rules.forEach(r => {
+      if (features[r.key] === false) {
+        const el = document.querySelector(r.selector);
+        if (el) {
+          el.style.opacity = "0.45";
+          el.style.pointerEvents = "none";
+          el.setAttribute("title", "Locked – Contact App Admin");
+          if (!el.innerHTML.includes("🔒")) el.innerHTML += " 🔒";
+        }
+      }
+    });
   }
 
   auth.onAuthStateChanged(async (user) => {
@@ -577,6 +737,7 @@
       currentSchoolCode = s.code;
       document.getElementById("schoolTitle").textContent = s.name;
       document.getElementById("heroSchoolName").textContent = s.name;
+      applyFeatureLocks(s.features || {});
     }
     document.getElementById("schoolCode").value = currentSchoolCode;
     document.getElementById("schoolCodeBadge").textContent = "Code: " + currentSchoolCode;
@@ -609,7 +770,6 @@
     document.getElementById("incExpDonut").style.background =
       `conic-gradient(#10b981 0% ${incPct}%, #ef4444 ${incPct}% 100%)`;
 
-    // 7-Day Fee Bar Chart
     const barsEl = document.getElementById("bar7Days");
     const lblsEl = document.getElementById("bar7Labels");
     const days = [];
@@ -704,12 +864,44 @@
     }
     msg.style.color = "#4f46e5"; msg.textContent = "Saving...";
     const parentAuthEmail = `${admNo.toLowerCase()}.${schoolCode.toLowerCase()}@parent.scholvenza.app`;
+
+    const extraData = {
+      rollNo: document.getElementById("rollNo").value.trim(),
+      admDate: document.getElementById("admDate").value || todayISO,
+      dob: document.getElementById("studentDob").value,
+      gender: document.getElementById("studentGender").value,
+      bloodGroup: document.getElementById("bloodGroup").value,
+      stream: document.getElementById("studentStream").value.trim() || "GENERAL",
+      aadharNo: document.getElementById("aadharNo").value.trim(),
+      house: document.getElementById("studentHouse").value.trim(),
+      apaarId: document.getElementById("apaarId").value.trim(),
+      penNumber: document.getElementById("penNumber").value.trim(),
+      udise: document.getElementById("studentUdise").value.trim(),
+      address: document.getElementById("studentAddress").value.trim(),
+      photo: stPhotoData || "",
+      fatherQual: document.getElementById("fatherQual").value.trim(),
+      fatherOcc: document.getElementById("fatherOcc").value.trim(),
+      fatherAadhaar: document.getElementById("fatherAadhaar").value.trim(),
+      mother: document.getElementById("motherName").value.trim(),
+      motherQual: document.getElementById("motherQual").value.trim(),
+      motherOcc: document.getElementById("motherOcc").value.trim(),
+      motherPhone: document.getElementById("motherPhone").value.trim(),
+      motherAadhaar: document.getElementById("motherAadhaar").value.trim(),
+      guardianName: document.getElementById("guardianName").value.trim(),
+      guardianRelation: document.getElementById("guardianRelation").value.trim(),
+      guardianPhone: document.getElementById("guardianPhone").value.trim(),
+      guardianEmail: document.getElementById("guardianEmail").value.trim(),
+      guardianAddress: document.getElementById("guardianAddress").value.trim(),
+      session: "2026-27"
+    };
+
     try {
       await secondaryAuth.createUserWithEmailAndPassword(parentAuthEmail, pass);
       await secondaryAuth.signOut();
       await db.collection("students").add({
         schoolCode, admNo, name, class: cls, section, father, phone,
         parentEmail, parentAuthEmail, parentActive: true,
+        ...extraData,
         createdAt: firebase.firestore.FieldValue.serverTimestamp()
       });
       msg.style.color = "#10b981"; msg.textContent = "Admission saved!";
@@ -720,9 +912,12 @@
           <a class="sms-btn" href="sms:${phone}?body=${encodeURIComponent(shareText)}">SMS</a>
         </div>`;
       credBox.style.display = "block";
-      document.getElementById("admNo").value = ""; document.getElementById("studentName").value = "";
-      document.getElementById("fatherName").value = ""; document.getElementById("parentPhone").value = "";
-      document.getElementById("parentEmail").value = "";
+      ["admNo","studentName","fatherName","parentPhone","parentEmail","rollNo","studentDob","aadharNo","studentHouse","apaarId","penNumber","studentUdise","studentAddress","fatherQual","fatherOcc","fatherAadhaar","motherName","motherQual","motherOcc","motherPhone","motherAadhaar","guardianName","guardianRelation","guardianPhone","guardianEmail","guardianAddress"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = "";
+      });
+      stPhotoData = "";
+      document.getElementById("sPhotoPreview").style.display = "none";
       await loadStudents(); updateAnalytics();
     } catch (err) { msg.style.color = "#ef4444"; msg.textContent = err.message; }
   }
@@ -753,6 +948,60 @@
     if (!confirm("Delete student?")) return;
     await db.collection("students").doc(id).delete();
     await loadStudents(); updateAnalytics();
+  }
+
+  // --- EXPORT STUDENTS (EXCEL CSV / JSON) ---
+  function exportStudentsExcel() {
+    if (!allStudents || allStudents.length === 0) {
+      alert("No students found to export.");
+      return;
+    }
+    const headers = [
+      "Admission No", "Roll No", "Student Name", "Class", "Section",
+      "Date of Admission", "DOB", "Gender", "Blood Group", "Stream/Category",
+      "Aadhar No", "Student House", "Apaar ID", "PEN Number", "UDISE Code",
+      "Father Name", "Father Qualification", "Father Occupation", "Father Aadhaar",
+      "Mother Name", "Mother Qualification", "Mother Occupation", "Mother Mobile", "Mother Aadhaar",
+      "Guardian Name", "Guardian Relation", "Guardian Phone", "Guardian Email", "Guardian Address",
+      "Parent Mobile", "Parent Email", "Address", "School Code"
+    ];
+    const rows = allStudents.map(s => [
+      s.admNo || "", s.rollNo || "", s.name || "", s.class || "", s.section || "",
+      s.admDate || "", s.dob || "", s.gender || "", s.bloodGroup || "", s.stream || "",
+      s.aadharNo || "", s.house || "", s.apaarId || "", s.penNumber || "", s.udise || "",
+      s.father || "", s.fatherQual || "", s.fatherOcc || "", s.fatherAadhaar || "",
+      s.mother || "", s.motherQual || "", s.motherOcc || "", s.motherPhone || "", s.motherAadhaar || "",
+      s.guardianName || "", s.guardianRelation || "", s.guardianPhone || "", s.guardianEmail || "", s.guardianAddress || "",
+      s.phone || "", s.parentEmail || "", s.address || "", s.schoolCode || currentSchoolCode
+    ]);
+    const csvContent = [headers, ...rows]
+      .map(row => row.map(val => `"${String(val).replace(/"/g, '""')}"`).join(","))
+      .join("\n");
+    const blob = new Blob(["\uFEFF" + csvContent], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `${currentSchoolCode}_Students_${todayISO}.csv`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }
+
+  function exportStudentsJSON() {
+    if (!allStudents || allStudents.length === 0) {
+      alert("No students found to export.");
+      return;
+    }
+    const blob = new Blob([JSON.stringify(allStudents, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `${currentSchoolCode}_Students_Backup_${todayISO}.json`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
   }
 
   // STAFF / TEACHERS
