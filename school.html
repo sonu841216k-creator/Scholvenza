@@ -411,7 +411,7 @@
         </div>
         <div class="grid-2">
           <div><label>Apaar ID</label><input type="text" id="apaarId" placeholder="Optional" /></div>
-          <div><label>PAN Number</label><input type="text" id="penNumber" placeholder="Optional" /></div>
+          <div><label>PEN Number</label><input type="text" id="penNumber" placeholder="Optional" /></div>
         </div>
         <div class="grid-2">
           <div><label>UDISE Code</label><input type="text" id="studentUdise" placeholder="Optional" /></div>
@@ -458,7 +458,7 @@
         <input type="text" id="guardianAddress" placeholder="Full address" />
       </div>
 
-      <button class="btn" onclick="admitStudent()">Save Admission & Create Parent Login</button>
+      <button class="btn" id="studentSubmitBtn" onclick="admitStudent()">Save Admission & Create Parent Login</button>
       <p id="statusMsg" class="msg"></p>
       <div id="credBox" class="cred-box"></div>
     </div>
@@ -511,7 +511,7 @@
       <label>Teacher Signature (PNG / JPG — for Result & Admit Card)</label>
       <img id="tSignPreview" style="height:40px;display:none;border:1px dashed var(--border);border-radius:6px;margin-bottom:6px;padding:2px;background:#fff;" />
       <input type="file" accept="image/*" onchange="readTeacherSign(event)" />
-      <button class="btn" onclick="addTeacher()">Save Staff & Create Login</button>
+      <button class="btn" id="teacherSubmitBtn" onclick="addTeacher()">Save Staff & Create Login</button>
       <p id="tStatusMsg" class="msg"></p>
       <div id="tCredBox" class="cred-box"></div>
     </div>
@@ -614,6 +614,8 @@
 <script src="firebase-config.js"></script>
 <script>
   let allStudents = [], allTeachers = [], allReceipts = [], allTx = [], allEvents = [];
+  let editStudentId = null;
+  let editTeacherId = null;
   let currentSchoolCode = localStorage.getItem("scholvenza_school_code") || "CP1001";
   let evPhotoData = "";
   let tSignData = "";
@@ -846,6 +848,65 @@
   function generateAdmNo() { return `${new Date().getFullYear()}${Math.floor(10000 + Math.random() * 90000)}`; }
   function generateEmpId() { return `TCH${Math.floor(100 + Math.random() * 900)}`; }
 
+  function startEditStudent(id) {
+    const s = allStudents.find(x => x.id === id);
+    if (!s) return;
+    editStudentId = id;
+
+    document.getElementById("admNo").value = s.admNo || "";
+    document.getElementById("studentName").value = s.name || "";
+    document.getElementById("studentClass").value = s.class || "Class 1";
+    document.getElementById("studentSection").value = s.section || "A";
+    document.getElementById("fatherName").value = s.father || "";
+    document.getElementById("parentPhone").value = s.phone || "";
+    document.getElementById("parentEmail").value = s.parentEmail || "";
+
+    const fields = {
+      rollNo: s.rollNo, admDate: s.admDate, studentDob: s.dob,
+      studentGender: s.gender || "Male", bloodGroup: s.bloodGroup || "",
+      studentStream: s.stream || "GENERAL", aadharNo: s.aadharNo,
+      studentHouse: s.house, apaarId: s.apaarId, penNumber: s.penNumber,
+      studentUdise: s.udise, studentAddress: s.address,
+      fatherQual: s.fatherQual, fatherOcc: s.fatherOcc, fatherAadhaar: s.fatherAadhaar,
+      motherName: s.mother, motherQual: s.motherQual, motherOcc: s.motherOcc,
+      motherPhone: s.motherPhone, motherAadhaar: s.motherAadhaar,
+      guardianName: s.guardianName, guardianRelation: s.guardianRelation,
+      guardianPhone: s.guardianPhone, guardianEmail: s.guardianEmail,
+      guardianAddress: s.guardianAddress
+    };
+    Object.keys(fields).forEach(k => {
+      const el = document.getElementById(k);
+      if (el) el.value = fields[k] || "";
+    });
+
+    if (s.photo) {
+      stPhotoData = s.photo;
+      const prev = document.getElementById("sPhotoPreview");
+      prev.src = s.photo;
+      prev.style.display = "block";
+    } else {
+      stPhotoData = "";
+      document.getElementById("sPhotoPreview").style.display = "none";
+    }
+
+    document.getElementById("studentSubmitBtn").textContent = "Update Student Details";
+    const msg = document.getElementById("statusMsg");
+    msg.style.color = "#4f46e5";
+    msg.textContent = `Editing: ${s.name} (Login password unchanged)`;
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function clearStudentForm() {
+    ["admNo","studentName","fatherName","parentPhone","parentEmail","rollNo","studentDob","aadharNo","studentHouse","apaarId","penNumber","studentUdise","studentAddress","fatherQual","fatherOcc","fatherAadhaar","motherName","motherQual","motherOcc","motherPhone","motherAadhaar","guardianName","guardianRelation","guardianPhone","guardianEmail","guardianAddress"].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.value = "";
+    });
+    stPhotoData = "";
+    document.getElementById("sPhotoPreview").style.display = "none";
+    editStudentId = null;
+    document.getElementById("studentSubmitBtn").textContent = "Save Admission & Create Parent Login";
+  }
+
   async function admitStudent() {
     const msg = document.getElementById("statusMsg");
     const credBox = document.getElementById("credBox");
@@ -859,10 +920,11 @@
     const phone = document.getElementById("parentPhone").value.trim();
     const parentEmail = document.getElementById("parentEmail").value.trim().toLowerCase();
     const pass = document.getElementById("parentPassword").value.trim();
-    if (!schoolCode || !name || !father || !phone || pass.length < 6) {
-      msg.style.color = "#ef4444"; msg.textContent = "Fill all required fields (Password min 6 chars)."; return;
+
+    if (!schoolCode || !name || !father || !phone || (!editStudentId && pass.length < 6)) {
+      msg.style.color = "#ef4444"; msg.textContent = "Fill all required fields (Password min 6 chars for new admission)."; return;
     }
-    msg.style.color = "#4f46e5"; msg.textContent = "Saving...";
+    msg.style.color = "#4f46e5"; msg.textContent = editStudentId ? "Updating..." : "Saving...";
     const parentAuthEmail = `${admNo.toLowerCase()}.${schoolCode.toLowerCase()}@parent.scholvenza.app`;
 
     const extraData = {
@@ -896,28 +958,33 @@
     };
 
     try {
-      await secondaryAuth.createUserWithEmailAndPassword(parentAuthEmail, pass);
-      await secondaryAuth.signOut();
-      await db.collection("students").add({
-        schoolCode, admNo, name, class: cls, section, father, phone,
-        parentEmail, parentAuthEmail, parentActive: true,
-        ...extraData,
-        createdAt: firebase.firestore.FieldValue.serverTimestamp()
-      });
-      msg.style.color = "#10b981"; msg.textContent = "Admission saved!";
-      const shareText = `Welcome to SCHOLVENZA!\nStudent: ${name} (${cls}-${section})\nSchool Code: ${schoolCode}\nParent Login ID: ${admNo}\nTemp Password: ${pass}`;
-      credBox.innerHTML = `<strong>Parent Login Ready!</strong><br/>ID: <b>${admNo}</b> | Pass: <b>${pass}</b>
-        <div class="share-row">
-          <a class="wa-btn" href="https://wa.me/91${phone.replace(/\D/g, "")}?text=${encodeURIComponent(shareText)}" target="_blank">WhatsApp</a>
-          <a class="sms-btn" href="sms:${phone}?body=${encodeURIComponent(shareText)}">SMS</a>
-        </div>`;
-      credBox.style.display = "block";
-      ["admNo","studentName","fatherName","parentPhone","parentEmail","rollNo","studentDob","aadharNo","studentHouse","apaarId","penNumber","studentUdise","studentAddress","fatherQual","fatherOcc","fatherAadhaar","motherName","motherQual","motherOcc","motherPhone","motherAadhaar","guardianName","guardianRelation","guardianPhone","guardianEmail","guardianAddress"].forEach(id => {
-        const el = document.getElementById(id);
-        if (el) el.value = "";
-      });
-      stPhotoData = "";
-      document.getElementById("sPhotoPreview").style.display = "none";
+      if (editStudentId) {
+        await db.collection("students").doc(editStudentId).update({
+          admNo, name, class: cls, section, father, phone, parentEmail,
+          ...extraData,
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+        msg.style.color = "#10b981";
+        msg.textContent = "Student details updated!";
+      } else {
+        await secondaryAuth.createUserWithEmailAndPassword(parentAuthEmail, pass);
+        await secondaryAuth.signOut();
+        await db.collection("students").add({
+          schoolCode, admNo, name, class: cls, section, father, phone,
+          parentEmail, parentAuthEmail, parentActive: true,
+          ...extraData,
+          createdAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+        msg.style.color = "#10b981"; msg.textContent = "Admission saved!";
+        const shareText = `Welcome to SCHOLVENZA!\nStudent: ${name} (${cls}-${section})\nSchool Code: ${schoolCode}\nParent Login ID: ${admNo}\nTemp Password: ${pass}`;
+        credBox.innerHTML = `<strong>Parent Login Ready!</strong><br/>ID: <b>${admNo}</b> | Pass: <b>${pass}</b>
+          <div class="share-row">
+            <a class="wa-btn" href="https://wa.me/91${phone.replace(/\D/g, "")}?text=${encodeURIComponent(shareText)}" target="_blank">WhatsApp</a>
+            <a class="sms-btn" href="sms:${phone}?body=${encodeURIComponent(shareText)}">SMS</a>
+          </div>`;
+        credBox.style.display = "block";
+      }
+      clearStudentForm();
       await loadStudents(); updateAnalytics();
     } catch (err) { msg.style.color = "#ef4444"; msg.textContent = err.message; }
   }
@@ -939,6 +1006,7 @@
         <div class="item-meta">Adm No: <b>${s.admNo}</b> • Father: ${s.father} • ${s.phone}</div>
         <div class="share-row">
           <a class="wa-btn" href="https://wa.me/91${(s.phone || '').replace(/\D/g, '')}?text=${encodeURIComponent(`SCHOLVENZA Parent Login\nCode: ${s.schoolCode}\nID: ${s.admNo}`)}" target="_blank">WhatsApp</a>
+          <button class="view-btn" onclick="startEditStudent('${s.id}')">✏️ Edit</button>
           <button class="del-btn" onclick="deleteStudent('${s.id}')">Delete</button>
         </div>
       </div>`).join("");
@@ -1005,6 +1073,47 @@
   }
 
   // STAFF / TEACHERS
+  function startEditTeacher(id) {
+    const t = allTeachers.find(x => x.id === id);
+    if (!t) return;
+    editTeacherId = id;
+
+    document.getElementById("empId").value = t.empId || "";
+    document.getElementById("tName").value = t.name || "";
+    document.getElementById("tSubject").value = t.subject || "";
+    document.getElementById("tQualification").value = t.qualification || "";
+    document.getElementById("tPhone").value = t.phone || "";
+    document.getElementById("tClass").value = t.assignedClass || "All";
+    document.getElementById("tSection").value = t.assignedSection || "A";
+    document.getElementById("tEmail").value = t.email || "";
+
+    if (t.signature) {
+      tSignData = t.signature;
+      const prev = document.getElementById("tSignPreview");
+      prev.src = t.signature;
+      prev.style.display = "block";
+    } else {
+      tSignData = "";
+      document.getElementById("tSignPreview").style.display = "none";
+    }
+
+    document.getElementById("teacherSubmitBtn").textContent = "Update Staff Details";
+    const msg = document.getElementById("tStatusMsg");
+    msg.style.color = "#4f46e5";
+    msg.textContent = `Editing: ${t.name} (Login password unchanged)`;
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function clearTeacherForm() {
+    ["empId","tName","tSubject","tQualification","tPhone","tEmail"].forEach(id => {
+      document.getElementById(id).value = "";
+    });
+    tSignData = "";
+    document.getElementById("tSignPreview").style.display = "none";
+    editTeacherId = null;
+    document.getElementById("teacherSubmitBtn").textContent = "Save Staff & Create Login";
+  }
+
   async function addTeacher() {
     const msg = document.getElementById("tStatusMsg");
     const credBox = document.getElementById("tCredBox");
@@ -1018,33 +1127,41 @@
     const assignedSection = document.getElementById("tSection").value.trim().toUpperCase() || "A";
     const email = document.getElementById("tEmail").value.trim().toLowerCase();
     const pass = document.getElementById("tPassword").value.trim();
-    if (!name || !subject || !phone || !email || pass.length < 6) {
+
+    if (!name || !subject || !phone || (!editTeacherId && (!email || pass.length < 6))) {
       msg.style.color = "#ef4444"; msg.textContent = "Fill all required fields."; return;
     }
-    msg.style.color = "#4f46e5"; msg.textContent = "Adding staff...";
+    msg.style.color = "#4f46e5"; msg.textContent = editTeacherId ? "Updating..." : "Adding staff...";
     try {
-      await secondaryAuth.createUserWithEmailAndPassword(email, pass);
-      await secondaryAuth.signOut();
-      await db.collection("teachers").add({
-        schoolCode: currentSchoolCode, empId, name, subject, qualification,
-        phone, assignedClass, assignedSection, email,
-        signature: tSignData || "",
-        active: true,
-        createdAt: firebase.firestore.FieldValue.serverTimestamp()
-      });
-      msg.style.color = "#10b981"; msg.textContent = "Staff added!";
-      const shareText = `Welcome to SCHOLVENZA!\nEmp ID: ${empId}\nEmail: ${email}\nPassword: ${pass}`;
-      credBox.innerHTML = `<strong>Staff Login Ready!</strong><br/>${email} | ${pass}
-        <div class="share-row">
-          <a class="wa-btn" href="https://wa.me/91${phone.replace(/\D/g, "")}?text=${encodeURIComponent(shareText)}" target="_blank">WhatsApp</a>
-          <a class="sms-btn" href="sms:${phone}?body=${encodeURIComponent(shareText)}">SMS</a>
-        </div>`;
-      credBox.style.display = "block";
-      document.getElementById("empId").value = ""; document.getElementById("tName").value = "";
-      document.getElementById("tSubject").value = ""; document.getElementById("tPhone").value = "";
-      document.getElementById("tEmail").value = "";
-      tSignData = "";
-      document.getElementById("tSignPreview").style.display = "none";
+      if (editTeacherId) {
+        await db.collection("teachers").doc(editTeacherId).update({
+          empId, name, subject, qualification, phone,
+          assignedClass, assignedSection,
+          signature: tSignData || "",
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+        msg.style.color = "#10b981";
+        msg.textContent = "Staff details updated!";
+      } else {
+        await secondaryAuth.createUserWithEmailAndPassword(email, pass);
+        await secondaryAuth.signOut();
+        await db.collection("teachers").add({
+          schoolCode: currentSchoolCode, empId, name, subject, qualification,
+          phone, assignedClass, assignedSection, email,
+          signature: tSignData || "",
+          active: true,
+          createdAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+        msg.style.color = "#10b981"; msg.textContent = "Staff added!";
+        const shareText = `Welcome to SCHOLVENZA!\nEmp ID: ${empId}\nEmail: ${email}\nPassword: ${pass}`;
+        credBox.innerHTML = `<strong>Staff Login Ready!</strong><br/>${email} | ${pass}
+          <div class="share-row">
+            <a class="wa-btn" href="https://wa.me/91${phone.replace(/\D/g, "")}?text=${encodeURIComponent(shareText)}" target="_blank">WhatsApp</a>
+            <a class="sms-btn" href="sms:${phone}?body=${encodeURIComponent(shareText)}">SMS</a>
+          </div>`;
+        credBox.style.display = "block";
+      }
+      clearTeacherForm();
       await loadTeachers(); updateAnalytics();
     } catch (err) { msg.style.color = "#ef4444"; msg.textContent = err.message; }
   }
@@ -1065,7 +1182,8 @@
         <strong>${t.name}</strong> <small style="color:var(--primary);font-weight:700;">(${t.subject})</small>
         <div class="item-meta">ID: <b>${t.empId}</b> • Class: ${t.assignedClass}-${t.assignedSection} • ${t.phone}</div>
         <div class="share-row">
-          <button class="view-btn" onclick="openStaffModal('${t.id}')">View Profile</button>
+          <button class="view-btn" onclick="openStaffModal('${t.id}')">View</button>
+          <button class="view-btn" onclick="startEditTeacher('${t.id}')">✏️ Edit</button>
           <a class="wa-btn" href="tel:${t.phone}">Call</a>
           <button class="del-btn" onclick="deleteTeacher('${t.id}')">Delete</button>
         </div>
