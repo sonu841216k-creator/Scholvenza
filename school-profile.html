@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Scholvenza – School Profile</title>
+  <style>
+    :root {
+      --bg: #f1f5f9; --card: #ffffff; --text: #0f172a;
+      --muted: #64748b; --border: #cbd5e1; --input-bg: #f8fafc;
+      --primary: #1d4ed8; --success: #10b981;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding: 14px; }
+    header {
+      display: flex; justify-content: space-between; align-items: center;
+      background: var(--card); padding: 14px 16px; border-radius: 14px;
+      border: 1px solid var(--border); margin-bottom: 14px;
+    }
+    header h2 { font-size: 18px; }
+    header p { font-size: 11px; color: var(--muted); }
+    .chip-btn {
+      background: var(--input-bg); color: var(--text); border: 1px solid var(--border);
+      padding: 7px 12px; border-radius: 8px; font-size: 12px; font-weight: 600;
+      text-decoration: none; cursor: pointer;
+    }
+    .card {
+      background: var(--card); padding: 16px; border-radius: 14px;
+      border: 1px solid var(--border); margin-bottom: 14px;
+    }
+    .card h3 { font-size: 15px; margin-bottom: 12px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+    label { display: block; font-size: 11px; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
+    input, textarea {
+      width: 100%; padding: 10px; margin-bottom: 12px; border-radius: 8px;
+      border: 1px solid var(--border); background: var(--input-bg); font-size: 13px;
+    }
+    textarea { resize: vertical; min-height: 60px; }
+    .img-preview {
+      width: 100%; height: 64px; border-radius: 10px; object-fit: contain;
+      border: 1px dashed var(--border); background: #fff; display: block; margin-bottom: 8px; padding: 4px;
+    }
+    .btn-save {
+      background: var(--primary); color: #fff; border: none; padding: 12px;
+      border-radius: 10px; font-weight: 700; font-size: 14px; cursor: pointer; width: 100%;
+    }
+    #statusMsg { text-align: center; font-size: 12.5px; font-weight: 600; margin-top: 8px; min-height: 18px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h2>School Information</h2>
+      <p id="schoolCodeBadge">Loading school code...</p>
+    </div>
+    <a href="school.html" class="chip-btn">← Back</a>
+  </header>
+
+  <div class="card">
+    <h3>Basic Details</h3>
+    <label>School Name *</label>
+    <input type="text" id="sName" placeholder="e.g. Divine Public School" />
+
+    <label>Full Address</label>
+    <textarea id="sAddress" placeholder="e.g. Shahpur, Danapur, Patna, Bihar"></textarea>
+
+    <div class="grid-2">
+      <div>
+        <label>Phone Number</label>
+        <input type="tel" id="sPhone" placeholder="+91 9931229515" />
+      </div>
+      <div>
+        <label>Academic Session</label>
+        <input type="text" id="sSession" placeholder="2026-27" value="2026-27" />
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div>
+        <label>Email ID</label>
+        <input type="email" id="sEmail" placeholder="school@example.com" />
+      </div>
+      <div>
+        <label>Affiliation / UDISE No.</label>
+        <input type="text" id="sUdise" placeholder="Optional" />
+      </div>
+    </div>
+
+    <label>Principal Name</label>
+    <input type="text" id="sPrincipal" placeholder="Principal's Full Name" />
+  </div>
+
+  <div class="card">
+    <h3>Logo & Signatures</h3>
+    <div class="grid-3">
+      <div>
+        <label>School Logo</label>
+        <img id="logoPreview" class="img-preview" alt="Logo" />
+        <input type="file" accept="image/*" onchange="uploadPreview(event, 'logo')" />
+      </div>
+      <div>
+        <label>Principal Sign</label>
+        <img id="signPreview" class="img-preview" alt="Principal Sign" />
+        <input type="file" accept="image/*" onchange="uploadPreview(event, 'sign')" />
+      </div>
+      <div>
+        <label>Accountant Sign</label>
+        <img id="accSignPreview" class="img-preview" alt="Accountant Sign" />
+        <input type="file" accept="image/*" onchange="uploadPreview(event, 'accSign')" />
+      </div>
+    </div>
+    <button class="btn-save" onclick="saveSchoolInfo()">💾 Save School Information</button>
+    <p id="statusMsg"></p>
+  </div>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="firebase-config.js"></script>
+  <script>
+    let currentDocId = null;
+    let currentSchoolCode = localStorage.getItem("scholvenza_school_code") || "CP1001";
+    let logoData = "", signData = "", accSignData = "";
+
+    auth.onAuthStateChanged(async (user) => {
+      if (!user) { window.location.href = "index.html"; return; }
+      const snap = await db.collection("schools").where("email", "==", user.email).limit(1).get();
+      if (!snap.empty) {
+        currentDocId = snap.docs[0].id;
+        const s = snap.docs[0].data();
+        currentSchoolCode = s.code || currentSchoolCode;
+        localStorage.setItem("scholvenza_school_code", currentSchoolCode);
+
+        document.getElementById("sName").value = s.name || "";
+        document.getElementById("sAddress").value = s.address || "";
+        document.getElementById("sPhone").value = s.phone || "";
+        document.getElementById("sSession").value = s.session || "2026-27";
+        document.getElementById("sEmail").value = s.contactEmail || s.email || "";
+        document.getElementById("sUdise").value = s.udise || "";
+        document.getElementById("sPrincipal").value = s.principal || "";
+
+        if (s.logo) { logoData = s.logo; document.getElementById("logoPreview").src = s.logo; }
+        if (s.sign) { signData = s.sign; document.getElementById("signPreview").src = s.sign; }
+        if (s.accSign) { accSignData = s.accSign; document.getElementById("accSignPreview").src = s.accSign; }
+      }
+      document.getElementById("schoolCodeBadge").textContent = "School Code: " + currentSchoolCode;
+    });
+
+    function uploadPreview(e, type) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement("canvas");
+          const max = 260;
+          const scale = Math.min(1, max / img.width);
+          canvas.width = img.width * scale;
+          canvas.height = img.height * scale;
+          canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+          const compressed = canvas.toDataURL("image/png", 0.8);
+          if (type === "logo") {
+            logoData = compressed;
+            document.getElementById("logoPreview").src = compressed;
+          } else if (type === "sign") {
+            signData = compressed;
+            document.getElementById("signPreview").src = compressed;
+          } else if (type === "accSign") {
+            accSignData = compressed;
+            document.getElementById("accSignPreview").src = compressed;
+          }
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function saveSchoolInfo() {
+      const msg = document.getElementById("statusMsg");
+      const name = document.getElementById("sName").value.trim();
+      if (!name) {
+        msg.style.color = "#ef4444";
+        msg.textContent = "Please enter the school name.";
+        return;
+      }
+      msg.style.color = "#2563eb";
+      msg.textContent = "Saving school information...";
+
+      const payload = {
+        name,
+        address: document.getElementById("sAddress").value.trim(),
+        phone: document.getElementById("sPhone").value.trim(),
+        session: document.getElementById("sSession").value.trim(),
+        contactEmail: document.getElementById("sEmail").value.trim(),
+        udise: document.getElementById("sUdise").value.trim(),
+        principal: document.getElementById("sPrincipal").value.trim(),
+        logo: logoData,
+        sign: signData,
+        accSign: accSignData,
+        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+      };
+
+      try {
+        if (currentDocId) {
+          await db.collection("schools").doc(currentDocId).update(payload);
+        } else {
+          await db.collection("schools").doc(currentSchoolCode).set({
+            ...payload,
+            code: currentSchoolCode
+          }, { merge: true });
+        }
+        msg.style.color = "#10b981";
+        msg.textContent = "Saved! School information & signatures updated.";
+      } catch (err) {
+        msg.style.color = "#ef4444";
+        msg.textContent = "Error: " + err.message;
+      }
+    }
+  </script>
+</body>
+</html>

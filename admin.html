@@ -34,11 +34,11 @@
     header {
       display: flex; justify-content: space-between; align-items: center;
       background: var(--card); padding: 14px 16px; border-radius: 14px;
-      border: 1px solid var(--border); margin-bottom: 16px;
+      border: 1px solid var(--border); margin-bottom: 16px; flex-wrap: wrap; gap: 8px;
     }
     header h2 { font-size: 18px; color: var(--navy); }
     header p { font-size: 11px; color: var(--muted); }
-    .hdr-actions { display: flex; gap: 8px; }
+    .hdr-actions { display: flex; gap: 8px; align-items: center; }
     .chip-btn {
       background: var(--input-bg); color: var(--text); border: 1px solid var(--border);
       padding: 7px 12px; border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer;
@@ -80,10 +80,10 @@
     .badge.active { background: #d1fae5; color: #065f46; }
     .badge.suspended { background: #fef3c7; color: #92400e; }
     .school-meta { font-size: 12px; color: var(--muted); margin-top: 6px; line-height: 1.5; }
-    .school-actions { display: flex; gap: 8px; margin-top: 10px; }
+    .school-actions { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
     .act-btn, .wa-btn, .sms-btn {
-      flex: 1; padding: 7px; border-radius: 7px; border: 1px solid var(--border);
-      background: var(--card); color: var(--text); font-size: 12px; font-weight: 600;
+      flex: 1; min-width: 78px; padding: 7px 6px; border-radius: 7px; border: 1px solid var(--border);
+      background: var(--card); color: var(--text); font-size: 11.5px; font-weight: 600;
       cursor: pointer; text-align: center; text-decoration: none;
     }
     .wa-btn { background: var(--wa); color: #fff; border: none; }
@@ -93,6 +93,36 @@
       background: #dbeafe; color: #1e3a8a; padding: 12px; border-radius: 10px;
       font-size: 12px; margin-top: 10px; display: none; line-height: 1.6;
     }
+
+    /* Modals for Access Control & Data Export */
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(15,23,42,0.55); z-index: 99;
+      display: none; align-items: center; justify-content: center; padding: 14px;
+    }
+    .modal-bg.open { display: flex; }
+    .modal {
+      background: var(--card); width: 100%; max-width: 420px; border-radius: 16px;
+      padding: 16px; border: 1px solid var(--border); max-height: 90vh; overflow-y: auto;
+    }
+    .modal-hdr { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .modal-hdr h3 { font-size: 15px; color: var(--navy); }
+    .close-btn {
+      background: var(--input-bg); border: 1px solid var(--border); color: var(--text);
+      width: 28px; height: 28px; border-radius: 50%; font-weight: 700; cursor: pointer;
+    }
+    .chk-row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 9px 10px; background: var(--input-bg); border: 1px solid var(--border);
+      border-radius: 8px; margin-bottom: 7px; font-size: 13px; font-weight: 600;
+    }
+    .chk-row input[type="checkbox"] { width: 18px; height: 18px; margin: 0; cursor: pointer; }
+    .data-stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+    .d-stat {
+      background: var(--input-bg); border: 1px solid var(--border);
+      padding: 10px; border-radius: 10px; text-align: center;
+    }
+    .d-stat b { display: block; font-size: 18px; color: var(--primary); }
+    .d-stat span { font-size: 11px; color: var(--muted); font-weight: 600; }
   </style>
 </head>
 <body>
@@ -103,9 +133,7 @@
     </div>
     <div class="hdr-actions">
       <button class="chip-btn" id="themeToggle">🌙</button>
-      <button onclick="changeMyPassword()" style="background:#2563eb; color:#fff; border:none; padding:8px 12px; border-radius:6px; cursor:pointer; margin-right:6px;">
-  Change Password
-</button>
+      <button class="chip-btn" style="background:#2563eb;color:#fff;border:none;" onclick="changeMyPassword()">Change Password</button>
       <button class="logout-btn" onclick="logout()">Logout</button>
     </div>
   </header>
@@ -172,14 +200,53 @@
     <div id="schoolList"><p style="color:var(--muted);font-size:13px;">Loading schools...</p></div>
   </div>
 
+  <!-- MODAL 1: MODULE ACCESS / LOCK CONTROL -->
+  <div class="modal-bg" id="accessModal" onclick="if(event.target===this) closeModal('accessModal')">
+    <div class="modal">
+      <div class="modal-hdr">
+        <h3 id="accessModalTitle">Manage Module Access</h3>
+        <button class="close-btn" onclick="closeModal('accessModal')">×</button>
+      </div>
+      <p style="font-size:11.5px;color:var(--muted);margin-bottom:10px;">
+        Uncheck modules that are not covered in this school's payment plan. Unchecked modules will be locked on their dashboard.
+      </p>
+      <div class="chk-row"><span>Fees & Receipts</span><input type="checkbox" id="f_fees" checked /></div>
+      <div class="chk-row"><span>ID Cards Studio</span><input type="checkbox" id="f_idcards" checked /></div>
+      <div class="chk-row"><span>Report Cards</span><input type="checkbox" id="f_reports" checked /></div>
+      <div class="chk-row"><span>Admit Card</span><input type="checkbox" id="f_admit" checked /></div>
+      <div class="chk-row"><span>Students Admission</span><input type="checkbox" id="f_students" checked /></div>
+      <div class="chk-row"><span>Staff / Teachers</span><input type="checkbox" id="f_staff" checked /></div>
+      <div class="chk-row"><span>Accounts & Expenses</span><input type="checkbox" id="f_accounts" checked /></div>
+      <div class="chk-row"><span>E-Notice & Events</span><input type="checkbox" id="f_events" checked /></div>
+      <button class="btn" style="margin-top:10px;" onclick="saveSchoolAccess()">💾 Save Access Plan</button>
+    </div>
+  </div>
+
+  <!-- MODAL 2: VIEW & EXPORT SCHOOL DATA -->
+  <div class="modal-bg" id="dataModal" onclick="if(event.target===this) closeModal('dataModal')">
+    <div class="modal">
+      <div class="modal-hdr">
+        <h3 id="dataModalTitle">School Data & Backup</h3>
+        <button class="close-btn" onclick="closeModal('dataModal')">×</button>
+      </div>
+      <div id="dataStatsBox" class="data-stat-grid"></div>
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <button class="btn" style="background:#10b981;" onclick="exportSchoolCSV()">📊 Download Students Excel (CSV)</button>
+        <button class="btn" style="background:#1d4ed8;" onclick="exportSchoolJSON()">💾 Save Full Backup (JSON)</button>
+      </div>
+      <p id="exportMsg" style="font-size:11.5px;text-align:center;color:var(--muted);margin-top:8px;"></p>
+    </div>
+  </div>
+
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <script src="firebase-config.js"></script>
   <script>
     let allSchools = [];
+    let activeSchoolId = null;
+    let activeSchoolBackup = null;
 
-    // Secondary Firebase app so creating a School Admin user doesn't log out the Super Admin
     const secondaryApp = firebase.apps.find(a => a.name === "Secondary") || firebase.initializeApp(firebaseConfig, "Secondary");
     const secondaryAuth = secondaryApp.auth();
 
@@ -193,6 +260,10 @@
       if (!user) window.location.href = "index.html";
       else loadSchools();
     });
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove("open");
+    }
 
     function generateCode() {
       const num = 1001 + allSchools.length;
@@ -223,14 +294,16 @@
       msg.textContent = "Creating school & admin login...";
 
       try {
-        // 1. Create School Admin Firebase Auth Account
         await secondaryAuth.createUserWithEmailAndPassword(email, pass);
         await secondaryAuth.signOut();
 
-        // 2. Save School details in Firestore
         await db.collection("schools").add({
           name, code, principal, email, phone, plan, expiryDate,
           status: "active",
+          features: {
+            fees: true, idcards: true, reports: true, admit: true,
+            students: true, staff: true, accounts: true, events: true
+          },
           createdAt: firebase.firestore.FieldValue.serverTimestamp()
         });
 
@@ -302,6 +375,10 @@
               Principal: ${s.principal || '-'} | Expiry: ${s.expiryDate || '-'}
             </div>
             <div class="school-actions">
+              <button class="act-btn" style="background:#e0e7ff;color:#1e40af;border:none;" onclick="openAccessModal('${s.id}')">🔒 Access / Lock</button>
+              <button class="act-btn" style="background:#dcfce7;color:#166534;border:none;" onclick="openDataModal('${s.id}')">📊 Data / Export</button>
+            </div>
+            <div class="school-actions">
               <button class="act-btn" onclick="toggleStatus('${s.id}', '${s.status || 'active'}')">
                 ${isActive ? 'Suspend' : 'Activate'}
               </button>
@@ -310,6 +387,121 @@
           </div>
         `;
       }).join("");
+    }
+
+    // --- 1. MODULE ACCESS / PAYMENT LOCK ---
+    function openAccessModal(schoolId) {
+      activeSchoolId = schoolId;
+      const s = allSchools.find(x => x.id === schoolId);
+      if (!s) return;
+      document.getElementById("accessModalTitle").textContent = `Access: ${s.name}`;
+      const f = s.features || {};
+      const keys = ["fees", "idcards", "reports", "admit", "students", "staff", "accounts", "events"];
+      keys.forEach(k => {
+        document.getElementById("f_" + k).checked = f[k] !== false;
+      });
+      document.getElementById("accessModal").classList.add("open");
+    }
+
+    async function saveSchoolAccess() {
+      if (!activeSchoolId) return;
+      const features = {
+        fees: document.getElementById("f_fees").checked,
+        idcards: document.getElementById("f_idcards").checked,
+        reports: document.getElementById("f_reports").checked,
+        admit: document.getElementById("f_admit").checked,
+        students: document.getElementById("f_students").checked,
+        staff: document.getElementById("f_staff").checked,
+        accounts: document.getElementById("f_accounts").checked,
+        events: document.getElementById("f_events").checked
+      };
+      try {
+        await db.collection("schools").doc(activeSchoolId).update({ features });
+        const idx = allSchools.findIndex(x => x.id === activeSchoolId);
+        if (idx !== -1) allSchools[idx].features = features;
+        alert("Access plan saved successfully!");
+        closeModal("accessModal");
+      } catch (err) {
+        alert("Error: " + err.message);
+      }
+    }
+
+    // --- 2. VIEW & EXPORT SCHOOL DATA ---
+    async function openDataModal(schoolId) {
+      const s = allSchools.find(x => x.id === schoolId);
+      if (!s) return;
+      document.getElementById("dataModalTitle").textContent = `Data: ${s.name} (${s.code})`;
+      document.getElementById("dataStatsBox").innerHTML = `<p style="grid-column:1/-1;text-align:center;color:var(--muted);font-size:12px;">Loading school data...</p>`;
+      document.getElementById("exportMsg").textContent = "";
+      document.getElementById("dataModal").classList.add("open");
+
+      try {
+        const [stSnap, tSnap, feeSnap, txSnap, evSnap] = await Promise.all([
+          db.collection("students").where("schoolCode", "==", s.code).get(),
+          db.collection("teachers").where("schoolCode", "==", s.code).get(),
+          db.collection("fee_receipts").where("schoolCode", "==", s.code).get(),
+          db.collection("transactions").where("schoolCode", "==", s.code).get(),
+          db.collection("events").where("schoolCode", "==", s.code).get()
+        ]);
+
+        const feeTotal = feeSnap.docs.reduce((sum, d) => sum + (Number(d.data().paidAmount) || 0), 0);
+
+        activeSchoolBackup = {
+          schoolCode: s.code,
+          schoolName: s.name,
+          exportedAt: new Date().toISOString(),
+          students: stSnap.docs.map(d => d.data()),
+          teachers: tSnap.docs.map(d => d.data()),
+          fee_receipts: feeSnap.docs.map(d => d.data()),
+          transactions: txSnap.docs.map(d => d.data()),
+          events: evSnap.docs.map(d => d.data())
+        };
+
+        document.getElementById("dataStatsBox").innerHTML = `
+          <div class="d-stat"><b>${activeSchoolBackup.students.length}</b><span>Students</span></div>
+          <div class="d-stat"><b>${activeSchoolBackup.teachers.length}</b><span>Staff</span></div>
+          <div class="d-stat"><b>${activeSchoolBackup.fee_receipts.length}</b><span>Fee Receipts</span></div>
+          <div class="d-stat"><b style="color:#10b981;">₹${feeTotal.toLocaleString("en-IN")}</b><span>Fees Collected</span></div>
+        `;
+      } catch (err) {
+        document.getElementById("dataStatsBox").innerHTML = `<p style="grid-column:1/-1;color:#ef4444;font-size:12px;">Error: ${err.message}</p>`;
+      }
+    }
+
+    function exportSchoolCSV() {
+      if (!activeSchoolBackup) return;
+      const students = activeSchoolBackup.students || [];
+      if (students.length === 0) {
+        alert("No students found for this school.");
+        return;
+      }
+      const headers = ["Adm No", "Name", "Class", "Section", "Roll No", "DOB", "Gender", "Blood Group", "Father", "Mother", "Phone", "Email", "Address"];
+      const rows = students.map(s => [
+        s.admNo || "", s.name || "", s.class || "", s.section || "", s.rollNo || "",
+        s.dob || "", s.gender || "", s.bloodGroup || "", s.father || "", s.mother || "",
+        s.phone || "", s.parentEmail || "", s.address || ""
+      ]);
+      const csv = [headers, ...rows].map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
+      downloadFile("\uFEFF" + csv, `${activeSchoolBackup.schoolCode}_students.csv`, "text/csv;charset=utf-8;");
+      document.getElementById("exportMsg").textContent = "Students CSV downloaded!";
+    }
+
+    function exportSchoolJSON() {
+      if (!activeSchoolBackup) return;
+      downloadFile(JSON.stringify(activeSchoolBackup, null, 2), `${activeSchoolBackup.schoolCode}_full_backup.json`, "application/json");
+      document.getElementById("exportMsg").textContent = "Full JSON backup downloaded!";
+    }
+
+    function downloadFile(content, filename, type) {
+      const blob = new Blob([content], { type });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
     }
 
     async function toggleStatus(id, current) {
@@ -323,30 +515,28 @@
       await db.collection("schools").doc(id).delete();
       loadSchools();
     }
-// Change Password Function (All Roles)
-async function changeMyPassword() {
-  const newPass = prompt("Enter new password (min 6 characters):");
-  if (!newPass) return;
-  if (newPass.length < 6) {
-    alert("Password must be at least 6 characters long.");
-    return;
-  }
-  try {
-    const user = auth.currentUser;
-    if (!user) {
-      alert("Please login again.");
-      return;
+
+    async function changeMyPassword() {
+      const newPass = prompt("Enter new password (min 6 characters):");
+      if (!newPass) return;
+      if (newPass.length < 6) {
+        alert("Password must be at least 6 characters long.");
+        return;
+      }
+      try {
+        const user = auth.currentUser;
+        if (!user) { alert("Please login again."); return; }
+        await user.updatePassword(newPass);
+        alert("Password changed successfully!");
+      } catch (err) {
+        if (err.code === "auth/requires-recent-login") {
+          alert("Security check: Please Logout, Login again, and then change your password.");
+        } else {
+          alert("Error: " + err.message);
+        }
+      }
     }
-    await user.updatePassword(newPass);
-    alert("Password changed successfully!");
-  } catch (err) {
-    if (err.code === "auth/requires-recent-login") {
-      alert("Security check: Please Logout, Login again, and then change your password.");
-    } else {
-      alert("Error: " + err.message);
-    }
-  }
-}
+
     function logout() {
       auth.signOut().then(() => window.location.href = "index.html");
     }

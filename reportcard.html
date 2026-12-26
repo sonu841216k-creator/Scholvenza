@@ -93,8 +93,9 @@
     .rc-remarks { font-size: 11.5px; border: 1px solid #e2e8f0; padding: 8px 10px; border-radius: 6px; margin-bottom: 18px; }
     .rc-signs { display: flex; justify-content: space-between; align-items: flex-end; font-size: 11px; text-align: center; padding-top: 8px; }
     .rc-sign-col { width: 30%; }
-    .rc-sign-img { height: 28px; max-width: 90px; object-fit: contain; display: block; margin: 0 auto 2px; }
-    .rc-sign-line { border-top: 1px solid #334155; padding-top: 3px; font-weight: 600; color: #334155; }
+    .rc-sign-img { height: 32px; max-width: 95px; object-fit: contain; display: block; margin: 0 auto 2px; }
+    .rc-sign-line { border-top: 1px solid #334155; padding-top: 3px; font-weight: 700; color: #334155; }
+    .rc-sign-sub { font-size: 9.5px; color: #64748b; }
 
     /* Custom Template Report Card (Draggable) */
     .rc-custom {
@@ -158,7 +159,7 @@
   <div class="card hidden" id="customCard">
     <h3>Custom Report Template (Drag & Save Once)</h3>
     <div class="hint">
-      Preview par <b>Student Info Box</b> aur <b>Marks Table</b> ko ungli se drag karke sahi jagah par rakhein, phir <b>Save Layout</b> daba dein!
+      Drag the <b>Student Info Box</b> and <b>Marks Table</b> on the preview card to position them accurately, then tap <b>Save Layout to Firestore</b>.
     </div>
     <label>Upload Blank Report Card Design (A4 PNG / JPG)</label>
     <input type="file" accept="image/*" onchange="readTemplateImg(event)" />
@@ -185,8 +186,8 @@
       <div><label>Theme Color</label><input type="color" id="rPrimary" value="#1e3a8a" oninput="renderReport()" /></div>
     </div>
     <div class="grid-2">
-      <div><label>School Logo</label><input type="file" accept="image/*" onchange="readImg(event, 'logo')" /></div>
-      <div><label>Principal Signature</label><input type="file" accept="image/*" onchange="readImg(event, 'sign')" /></div>
+      <div><label>School Logo (Auto-loaded from School Info)</label><input type="file" accept="image/*" onchange="readImg(event, 'logo')" /></div>
+      <div><label>Principal Signature (Auto-loaded)</label><input type="file" accept="image/*" onchange="readImg(event, 'sign')" /></div>
     </div>
   </div>
 
@@ -235,8 +236,11 @@
   <script>
     let designMode = "builtin";
     let allStudents = [];
+    let allTeachers = [];
     let currentSchoolCode = localStorage.getItem("scholvenza_school_code") || "CP1001";
-    let imgs = { logo: "", sign: "", template: "" };
+    let principalName = "Principal";
+    let classTeacherName = "Class Teacher";
+    let imgs = { logo: "", sign: "", teacherSign: "", template: "" };
 
     // Saved drag coordinates (% of A4 page)
     let layout = {
@@ -274,11 +278,16 @@
       const snap = await db.collection("schools").where("email", "==", user.email).limit(1).get();
       if (!snap.empty) {
         const s = snap.docs[0].data();
-        currentSchoolCode = s.code;
+        currentSchoolCode = s.code || currentSchoolCode;
         document.getElementById("rSchoolName").value = s.name || "";
+        if (s.address) document.getElementById("rAddress").value = s.address;
+        if (s.principal) principalName = s.principal;
+        if (s.logo) imgs.logo = s.logo;
+        if (s.sign) imgs.sign = s.sign;
       }
       document.getElementById("schoolCodeBadge").textContent = "School Code: " + currentSchoolCode;
       await loadSavedTemplate();
+      await loadTeachers();
       await loadStudents();
     });
 
@@ -312,14 +321,13 @@
           updatedAt: firebase.firestore.FieldValue.serverTimestamp()
         });
         msg.style.color = "#10b981";
-        msg.textContent = "Saved! Ab agli baar auto-fill hoga.";
+        msg.textContent = "Saved! Your layout will auto-fill next time.";
       } catch (err) {
         msg.style.color = "#ef4444";
         msg.textContent = "Error: " + err.message;
       }
     }
 
-    // Compress template image for Firestore storage
     function readTemplateImg(e) {
       const file = e.target.files[0];
       if (!file) return;
@@ -349,6 +357,13 @@
       renderReport();
     }
 
+    async function loadTeachers() {
+      const snap = await db.collection("teachers").get();
+      allTeachers = snap.docs
+        .map(d => ({ id: d.id, ...d.data() }))
+        .filter(t => !currentSchoolCode || t.schoolCode === currentSchoolCode);
+    }
+
     async function loadStudents() {
       const snap = await db.collection("students").get();
       allStudents = snap.docs.map(d => ({ id: d.id, ...d.data() })).filter(s => !currentSchoolCode || s.schoolCode === currentSchoolCode);
@@ -368,6 +383,19 @@
       document.getElementById("sClass").value = `${s.class} - ${s.section}`;
       document.getElementById("sFather").value = s.father || "";
       document.getElementById("sPhone").value = s.phone || "";
+
+      // Auto-match Class-Wise Teacher signature from teachers collection
+      imgs.teacherSign = "";
+      classTeacherName = "Class Teacher";
+      const match = allTeachers.find(t =>
+        (t.assignedClass || t.classTeacherOf || "").trim().toLowerCase() === (s.class || "").trim().toLowerCase() &&
+        (t.assignedSection || t.section || "").trim().toLowerCase() === (s.section || "").trim().toLowerCase()
+      );
+      if (match) {
+        if (match.name) classTeacherName = match.name;
+        if (match.signature) imgs.teacherSign = match.signature;
+      }
+
       renderReport();
     }
 
@@ -403,15 +431,9 @@
       return "F";
     }
 
-        let activeDrag = null;
-    window.addEventListener("mousemove", (e) => {
-      if (!activeDrag) return;
-      moveDrag(e);
-    });
-    window.addEventListener("touchmove", (e) => {
-      if (!activeDrag) return;
-      moveDrag(e);
-    }, { passive: false });
+    let activeDrag = null;
+    window.addEventListener("mousemove", (e) => { if (activeDrag) moveDrag(e); });
+    window.addEventListener("touchmove", (e) => { if (activeDrag) moveDrag(e); }, { passive: false });
     window.addEventListener("mouseup", () => { activeDrag = null; });
     window.addEventListener("touchend", () => { activeDrag = null; });
 
@@ -433,14 +455,10 @@
     function makeDraggable(elId, keyX, keyY) {
       const el = document.getElementById(elId);
       if (!el) return;
-      const start = (e) => {
-        activeDrag = { el, keyX, keyY };
-        e.preventDefault();
-      };
+      const start = (e) => { activeDrag = { el, keyX, keyY }; e.preventDefault(); };
       el.addEventListener("mousedown", start);
       el.addEventListener("touchstart", start, { passive: false });
     }
-
 
     function renderReport() {
       const schoolName = document.getElementById("rSchoolName").value.trim() || "Scholvenza School";
@@ -494,6 +512,7 @@
       } else {
         const logoHtml = imgs.logo ? `<img src="${imgs.logo}" class="rc-logo" />` : "";
         const signHtml = imgs.sign ? `<img src="${imgs.sign}" class="rc-sign-img" />` : "";
+        const tSignHtml = imgs.teacherSign ? `<img src="${imgs.teacherSign}" class="rc-sign-img" />` : "";
         cont.innerHTML = `
           <div class="report-sheet" style="--rc-primary:${primary};">
             <div class="rc-hdr">${logoHtml}<div><div class="rc-school">${schoolName}</div><div class="rc-addr">${addr}</div><div class="rc-title">${exam}</div></div></div>
@@ -514,9 +533,9 @@
             </div>
             <div class="rc-remarks"><b>Remarks:</b> ${remarks}</div>
             <div class="rc-signs">
-              <div class="rc-sign-col"><div class="rc-sign-line">Class Teacher</div></div>
-              <div class="rc-sign-col"><div class="rc-sign-line">Parent Signature</div></div>
-              <div class="rc-sign-col">${signHtml}<div class="rc-sign-line">Principal</div></div>
+              <div class="rc-sign-col">${tSignHtml}<div class="rc-sign-line">${classTeacherName}</div><div class="rc-sign-sub">Class Teacher</div></div>
+              <div class="rc-sign-col"><div class="rc-sign-line">Parent Signature</div><div class="rc-sign-sub">&nbsp;</div></div>
+              <div class="rc-sign-col">${signHtml}<div class="rc-sign-line">${principalName}</div><div class="rc-sign-sub">Principal</div></div>
             </div>
           </div>
         `;

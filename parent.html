@@ -61,7 +61,9 @@
       background: #e2e8f0; object-fit: cover; flex-shrink: 0;
       display: flex; align-items: center; justify-content: center;
       font-weight: 800; font-size: 18px; color: var(--primary);
+      overflow: hidden;
     }
+    .avatar img { width: 100%; height: 100%; object-fit: cover; }
     .hero-info { flex: 1; min-width: 0; }
     .hero-info h2 { font-size: 15px; font-weight: 800; text-transform: uppercase; color: var(--text); }
     .hero-info p { font-size: 12px; color: var(--muted); margin-top: 2px; font-weight: 500; }
@@ -140,21 +142,11 @@
     .rc-meta-table, .rc-fee-table {
       width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 12.5px;
     }
-    .rc-meta-table td {
-      padding: 5px 7px; border: 1px solid #cbd5e1;
-    }
-    .rc-fee-table th, .rc-fee-table td {
-      border: 1px solid #334155; padding: 7px 8px; text-align: left;
-    }
-    .rc-fee-table th {
-      background: #1e3a8a; color: #fff; font-size: 12px;
-    }
-    .rc-fee-table th:last-child, .rc-fee-table td:last-child {
-      text-align: right;
-    }
-    .rc-total-row td {
-      font-weight: 800; background: #f1f5f9;
-    }
+    .rc-meta-table td { padding: 5px 7px; border: 1px solid #cbd5e1; }
+    .rc-fee-table th, .rc-fee-table td { border: 1px solid #334155; padding: 7px 8px; text-align: left; }
+    .rc-fee-table th { background: #1e3a8a; color: #fff; font-size: 12px; }
+    .rc-fee-table th:last-child, .rc-fee-table td:last-child { text-align: right; }
+    .rc-total-row td { font-weight: 800; background: #f1f5f9; }
 
     /* Week Attendance Card */
     .week-strip { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; text-align: center; margin-bottom: 16px; }
@@ -166,8 +158,7 @@
     }
     .w-pill.P { background: #dcfce7; color: #166534; }
     .w-pill.A { background: #fee2e2; color: #991b1b; }
-    .w-pill.L { background: #fef3c7; color: #92400e; }
-        .w-pill.LT { background: #fef3c7; color: #92400e; }
+    .w-pill.L, .w-pill.LT { background: #fef3c7; color: #92400e; }
     .w-pill.HD { background: #ffedd5; color: #9a3412; }
     .w-pill.today { background: #111827; color: #fff; }
 
@@ -192,10 +183,7 @@
     /* Sub-page Modal / View */
     .subview { display: none; padding: 0 14px; max-width: 520px; margin: 0 auto; }
     .subview.active { display: block; }
-    .back-bar {
-      display: flex; align-items: center; gap: 10px;
-      margin: 4px 0 12px;
-    }
+    .back-bar { display: flex; align-items: center; gap: 10px; margin: 4px 0 12px; }
     .back-bar button {
       background: var(--surface); border: 1px solid var(--border);
       padding: 7px 12px; border-radius: 10px; font-size: 12.5px; font-weight: 700; cursor: pointer;
@@ -209,8 +197,7 @@
     .badge { display: inline-block; padding: 3px 9px; border-radius: 6px; font-size: 11px; font-weight: 700; color: #fff; }
     .badge.P { background: var(--green); }
     .badge.A { background: var(--danger); }
-    .badge.L { background: #d97706; }
-        .badge.LT { background: #d97706; }
+    .badge.L, .badge.LT { background: #d97706; }
     .badge.HD { background: #ea580c; }
     .empty { font-size: 12.5px; color: var(--muted); text-align: center; padding: 14px 4px; }
 
@@ -220,11 +207,51 @@
     .gallery-card img { width: 100%; height: 110px; object-fit: cover; display: block; }
     .gallery-card div { padding: 8px; font-size: 11.5px; font-weight: 700; }
 
-    /* Side Drawer */
-    .drawer-overlay {
-      position: fixed; inset: 0; background: rgba(15,23,42,0.45);
-      z-index: 50; display: none;
+    /* Professional Personal Details UI */
+    .pd-sub-info { font-size: 12px; color: var(--muted); font-weight: 600; margin-bottom: 12px; }
+    .pd-choose-lbl { font-size: 13.5px; font-weight: 700; color: var(--text); margin-bottom: 10px; }
+    .pd-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .pd-tile {
+      border-radius: 18px; padding: 18px 16px; border: none; text-align: left;
+      cursor: pointer; display: flex; flex-direction: column; justify-content: space-between;
+      min-height: 114px; transition: transform 0.15s;
     }
+    .pd-tile:active { transform: scale(0.97); }
+    .pd-tile.student { background: #e8f8ed; }
+    .pd-tile.parent { background: #fdecef; }
+    .pd-tile.guardian { background: #eef1fb; }
+    .pd-ico {
+      width: 40px; height: 40px; border-radius: 50%; background: #fff;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px; box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+    }
+    .pd-tile span { font-size: 13.5px; font-weight: 700; color: #0f172a; margin-top: 12px; }
+    .pd-card-list {
+      background: #fff; border-radius: 14px; border: 1px solid #e2e8f0;
+      overflow: hidden; margin-bottom: 12px;
+    }
+    .pd-row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 11px 13px; border-bottom: 1px solid #f1f5f9; font-size: 12.5px; gap: 12px;
+    }
+    .pd-row:last-child { border-bottom: none; }
+    .pd-row span { color: #64748b; font-weight: 500; flex-shrink: 0; }
+    .pd-row b { color: #0f172a; font-weight: 700; text-align: right; word-break: break-word; }
+    .pd-sec-title { font-size: 13.5px; font-weight: 700; color: #0f172a; margin: 12px 0 8px; }
+    .pd-avatar-card { border-radius: 16px; padding: 16px; text-align: center; margin-bottom: 10px; }
+    .pd-avatar-card.blue { background: #e6ecfb; }
+    .pd-avatar-card.pink { background: #fce6ee; }
+    .pd-avatar-wrap {
+      width: 64px; height: 64px; border-radius: 50%; background: #c7d7f9;
+      margin: 0 auto 8px; display: flex; align-items: center; justify-content: center;
+      font-size: 30px; overflow: hidden; border: 2px solid #fff;
+    }
+    .pd-avatar-card.pink .pd-avatar-wrap { background: #f8d2e0; }
+    .pd-avatar-wrap img { width: 100%; height: 100%; object-fit: cover; }
+    .pd-avatar-name { font-size: 13.5px; font-weight: 800; color: #0f172a; text-transform: uppercase; }
+
+    /* Side Drawer */
+    .drawer-overlay { position: fixed; inset: 0; background: rgba(15,23,42,0.45); z-index: 50; display: none; }
     .drawer-overlay.open { display: block; }
     .drawer {
       position: fixed; top: 0; left: 0; bottom: 0; width: 78%; max-width: 310px;
@@ -273,7 +300,6 @@
     .ver-row { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); }
     .hidden { display: none !important; }
 
-    /* Print Styling for Fee Receipt PDF */
     @media print {
       .topbar, .hero-card, .sec-hdr, .modules-card, .drawer, .drawer-overlay, .back-bar, .no-print, #homeView { display: none !important; }
       body { background: #fff; padding: 0; }
@@ -298,7 +324,7 @@
     <div class="drawer-menu">
       <button class="d-item active" onclick="openModule('home'); toggleDrawer(false)"><span>🏠 Home</span></button>
       <button class="d-item" onclick="openModule('personal'); toggleDrawer(false)"><span>👤 My profile</span></button>
-<button class="d-item" onclick="changeMyPassword()"><span>🔒 Change Password</span></button>
+      <button class="d-item" onclick="changeMyPassword()"><span>🔒 Change Password</span></button>
       <button class="d-item" onclick="openModule('teacher'); toggleDrawer(false)"><span>📞 Contact School</span></button>
       <button class="d-item" onclick="alert('Thank you for rating SCHOLVENZA!')"><span>⭐ Rate us</span></button>
       <div class="d-item">
@@ -338,7 +364,6 @@
 
   <!-- HOME DASHBOARD -->
   <main class="container" id="homeView">
-    <!-- Hero Student Card -->
     <div class="hero-card">
       <div class="hero-profile" onclick="openModule('personal')">
         <div class="avatar" id="heroAvatar">S</div>
@@ -355,7 +380,6 @@
       </div>
     </div>
 
-    <!-- All Modules (12 Icons) -->
     <div class="sec-hdr">
       <h3>All Modules</h3>
       <button onclick="openModule('diary')">See all</button>
@@ -377,7 +401,6 @@
       <button class="mod-item" onclick="openModule('teacher')"><div class="mod-icon bg-gray">🎓</div><span>My Teacher</span></button>
     </div>
 
-    <!-- Fees Section -->
     <div class="sec-hdr">
       <h3>Fees</h3>
       <button onclick="openModule('fees')">View all</button>
@@ -391,7 +414,6 @@
       <div class="fee-sub" id="feePaidText">₹0 of ₹0 paid</div>
     </div>
 
-    <!-- This Week's Attendance -->
     <div class="sec-hdr">
       <h3>This week's attendance</h3>
       <button onclick="openModule('attendance')">View all</button>
@@ -410,13 +432,11 @@
           <div class="leg-row"><div class="leg-left"><span class="dot" style="background:#fca5a5;"></span>Absent</div><b id="legA">0d</b></div>
           <div class="leg-row"><div class="leg-left"><span class="dot" style="background:#fde047;"></span>Leave</div><b id="legL">0d</b></div>
           <div class="leg-row"><div class="leg-left"><span class="dot" style="background:#fdba74;"></span>Halfday</div><b id="legHD">0d</b></div>
-<div class="leg-row"><div class="leg-left"><span class="dot" style="background:#fde68a;"></span>Late</div><b id="legLT">0d</b></div>
-
+          <div class="leg-row"><div class="leg-left"><span class="dot" style="background:#fde68a;"></span>Late</div><b id="legLT">0d</b></div>
         </div>
       </div>
     </div>
 
-    <!-- Upcoming Event -->
     <div class="sec-hdr">
       <h3>Upcoming Event</h3>
       <button onclick="openModule('calendar')">Calendar</button>
@@ -425,7 +445,6 @@
       <p class="empty">No upcoming events this week</p>
     </div>
 
-    <!-- School Life / Gallery -->
     <div class="sec-hdr">
       <h3>School life</h3>
       <button onclick="openModule('gallery')">Gallery</button>
@@ -438,7 +457,7 @@
   <!-- SUB-VIEW FOR ALL MODULES -->
   <section class="subview" id="subView">
     <div class="back-bar">
-      <button onclick="openModule('home')">← Back</button>
+      <button onclick="goBackInsideApp()">← Back</button>
       <h3 id="subTitle">Module</h3>
     </div>
     <div class="card" id="subContent"></div>
@@ -451,20 +470,174 @@
   <script>
     let student = null;
     let diaryCache = [], attRows = [], ttCache = [], feeCache = [], eventCache = [], teacherCache = [];
+    let currentMod = "home";
+    let currentPdView = "menu";
+
+    // --- HISTORY API (FIXES PHONE BACK BUTTON EXIT ISSUE) ---
+    history.replaceState({ mod: "home", pdView: "menu" }, "", "#home");
+
+    window.addEventListener("popstate", (e) => {
+      if (document.getElementById("drawer").classList.contains("open")) {
+        toggleDrawer(false);
+        return;
+      }
+      if (e.state && e.state.mod) {
+        if (e.state.mod === "personal") {
+          renderPersonalDetails(e.state.pdView || "menu", true);
+        } else {
+          openModule(e.state.mod, true);
+        }
+      } else {
+        openModule("home", true);
+      }
+    });
+
+    function goBackInsideApp() {
+      if (window.location.hash && window.location.hash !== "#home") {
+        history.back();
+      } else {
+        openModule("home", true);
+      }
+    }
 
     function toggleDrawer(open) {
       document.getElementById("drawer").classList.toggle("open", open);
       document.getElementById("drawerOverlay").classList.toggle("open", open);
     }
 
-    function openModule(mod) {
+    function pdRow(label, val) {
+      return `<div class="pd-row"><span>${label}</span><b>${val || "-"}</b></div>`;
+    }
+
+    function renderPersonalDetails(view = "menu", fromPop = false) {
+      if (!student) return;
+      currentMod = "personal";
+      currentPdView = view;
+
       const home = document.getElementById("homeView");
       const sub = document.getElementById("subView");
+      home.classList.add("hidden");
+      sub.classList.add("active");
+
+      const title = document.getElementById("subTitle");
+      const box = document.getElementById("subContent");
+      const subText = `${(student.name || "-").toUpperCase()} • ${student.class || "-"}${student.section ? " " + student.section : ""}${student.rollNo ? "/" + student.rollNo : ""}`;
+      const dob = student.dob ? student.dob.split("-").reverse().join("-") : "-";
+
+      if (view === "menu") {
+        title.textContent = "Personal Details";
+        box.innerHTML = `
+          <div class="pd-sub-info">${subText}</div>
+          <div class="pd-choose-lbl">Choose a view</div>
+          <div class="pd-grid">
+            <button class="pd-tile student" onclick="renderPersonalDetails('student')">
+              <div class="pd-ico">🎓</div>
+              <span>Student</span>
+            </button>
+            <button class="pd-tile parent" onclick="renderPersonalDetails('parent')">
+              <div class="pd-ico">👨‍👩‍👧</div>
+              <span>Parent</span>
+            </button>
+            <button class="pd-tile guardian" onclick="renderPersonalDetails('guardian')">
+              <div class="pd-ico">👤</div>
+              <span>Local Guardian</span>
+            </button>
+          </div>
+        `;
+      } else if (view === "student") {
+        title.textContent = "Student Detail";
+        box.innerHTML = `
+          <div class="pd-sub-info">${subText}</div>
+          <div class="pd-card-list">
+            ${pdRow("Student Id", student.studentId || student.admNo)}
+            ${pdRow("Admission No", student.admNo)}
+            ${pdRow("Date of Admission", student.admDate)}
+            ${pdRow("Stream / Category", student.stream || student.category || "GENERAL")}
+            ${pdRow("Gender", (student.gender || "").toUpperCase())}
+            ${pdRow("DOB", dob)}
+            ${pdRow("Blood Group", student.bloodGroup)}
+            ${pdRow("Aadhar No", student.aadharNo)}
+            ${pdRow("Student House", student.house)}
+            ${pdRow("Address", (student.address || "").toUpperCase())}
+            ${pdRow("Contact No", student.phone)}
+            ${pdRow("Email", student.parentEmail)}
+            ${pdRow("UDISE Code", student.udise)}
+            ${pdRow("Apaar ID", student.apaarId)}
+            ${pdRow("PEN_Number", student.penNumber)}
+          </div>
+        `;
+      } else if (view === "parent") {
+        title.textContent = "Parent's Detail";
+        box.innerHTML = `
+          <div class="pd-sub-info">${subText}</div>
+
+          <div class="pd-sec-title">Father's Detail</div>
+          <div class="pd-avatar-card blue">
+            <div class="pd-avatar-wrap">${student.fatherPhoto ? `<img src="${student.fatherPhoto}" />` : "👨"}</div>
+            <div class="pd-avatar-name">${(student.father || "-").toUpperCase()}</div>
+          </div>
+          <div class="pd-card-list">
+            ${pdRow("Qualification", student.fatherQual)}
+            ${pdRow("Occupation", student.fatherOcc)}
+            ${pdRow("Mobile No.", student.fatherPhone || student.phone)}
+            ${pdRow("Email Id", student.fatherEmail || student.parentEmail)}
+            ${pdRow("Aadhaar", student.fatherAadhaar)}
+          </div>
+
+          <div class="pd-sec-title">Mother's Detail</div>
+          <div class="pd-avatar-card pink">
+            <div class="pd-avatar-wrap">${student.motherPhoto ? `<img src="${student.motherPhoto}" />` : "👩"}</div>
+            <div class="pd-avatar-name">${(student.mother || "-").toUpperCase()}</div>
+          </div>
+          <div class="pd-card-list">
+            ${pdRow("Qualification", student.motherQual)}
+            ${pdRow("Occupation", student.motherOcc)}
+            ${pdRow("Mobile No.", student.motherPhone)}
+            ${pdRow("Email Id", student.motherEmail)}
+            ${pdRow("Aadhaar", student.motherAadhaar)}
+          </div>
+        `;
+      } else if (view === "guardian") {
+        title.textContent = "Local Guardian";
+        box.innerHTML = `
+          <div class="pd-sub-info">${subText}</div>
+          <div class="pd-avatar-card blue">
+            <div class="pd-avatar-wrap">${student.guardianPhoto ? `<img src="${student.guardianPhoto}" />` : "👨"}</div>
+            <div class="pd-avatar-name">${(student.guardianName || student.father || "-").toUpperCase()}</div>
+          </div>
+          <div class="pd-card-list">
+            ${pdRow("Name", (student.guardianName || student.father || "").toUpperCase())}
+            ${pdRow("Relation", student.guardianRelation)}
+            ${pdRow("Contact No", student.guardianPhone || student.altPhone || student.phone)}
+            ${pdRow("Email", student.guardianEmail)}
+            ${pdRow("Address", student.guardianAddress || student.address)}
+          </div>
+        `;
+      }
+
+      if (!fromPop) {
+        history.pushState({ mod: "personal", pdView: view }, "", "#personal-" + view);
+      }
+      window.scrollTo(0, 0);
+    }
+
+    function openModule(mod, fromPop = false) {
+      const home = document.getElementById("homeView");
+      const sub = document.getElementById("subView");
+      currentMod = mod;
+
       if (mod === "home") {
         home.classList.remove("hidden");
         sub.classList.remove("active");
+        if (!fromPop) history.pushState({ mod: "home", pdView: "menu" }, "", "#home");
         return;
       }
+
+      if (mod === "personal") {
+        renderPersonalDetails("menu", fromPop);
+        return;
+      }
+
       home.classList.add("hidden");
       sub.classList.add("active");
       const title = document.getElementById("subTitle");
@@ -509,17 +682,6 @@
               </div>
             `).join("")
           : '<p class="empty">No fee receipts found.</p>';
-      } else if (mod === "personal") {
-        title.textContent = "Personal Details";
-        box.innerHTML = student ? `
-          <div class="list-item">
-            <b>Name:</b> ${student.name}<br/>
-            <b>Admission No:</b> ${student.admNo}<br/>
-            <b>Class:</b> ${student.class} - ${student.section}<br/>
-            <b>Father Name:</b> ${student.father || "-"}<br/>
-            <b>Mobile:</b> ${student.phone || "-"}<br/>
-            <b>School Code:</b> ${student.schoolCode}
-          </div>` : "";
       } else if (mod === "teacher") {
         title.textContent = "My Teachers";
         box.innerHTML = teacherCache.length
@@ -529,6 +691,10 @@
         const names = { syllabus: "Syllabus", online: "Online Classes", exam: "Online Exam", report: "Exam Report" };
         title.textContent = names[mod] || "Module";
         box.innerHTML = `<p class="empty">${names[mod] || "This module"} will be updated by your school soon.</p>`;
+      }
+
+      if (!fromPop) {
+        history.pushState({ mod }, "", "#" + mod);
       }
       window.scrollTo(0, 0);
     }
@@ -543,20 +709,12 @@
       let feeRows = "";
       if (Array.isArray(r.items) && r.items.length > 0) {
         feeRows = r.items.map((item, idx) => `
-          <tr>
-            <td>${idx + 1}</td>
-            <td>${item.name || item.category}</td>
-            <td>₹${item.amount || 0}</td>
-          </tr>
+          <tr><td>${idx + 1}</td><td>${item.name || item.category}</td><td>₹${item.amount || 0}</td></tr>
         `).join("");
       } else {
         const cats = (r.category || "School Fee").split(",").map(c => c.trim()).filter(Boolean);
         feeRows = cats.map((cat, idx) => `
-          <tr>
-            <td>${idx + 1}</td>
-            <td>${cat}</td>
-            <td>${cats.length === 1 ? "₹" + (r.paidAmount || 0) : "Included"}</td>
-          </tr>
+          <tr><td>${idx + 1}</td><td>${cat}</td><td>${cats.length === 1 ? "₹" + (r.paidAmount || 0) : "Included"}</td></tr>
         `).join("");
       }
 
@@ -568,55 +726,26 @@
         <div class="receipt-box">
           <h3 style="text-align:center;color:#1e3a8a;margin-bottom:2px;text-transform:uppercase;">${schoolName}</h3>
           <p style="text-align:center;font-size:11px;color:#64748b;margin-bottom:10px;">Official Fee Receipt • School Code: ${student.schoolCode}</p>
-
           <table class="rc-meta-table">
-            <tr>
-              <td><b>Receipt No:</b> ${r.receiptNo}</td>
-              <td><b>Date:</b> ${r.payDate}</td>
-            </tr>
-            <tr>
-              <td><b>Student:</b> ${student.name}</td>
-              <td><b>Class:</b> ${student.class}-${student.section}</td>
-            </tr>
-            <tr>
-              <td><b>Adm No:</b> ${student.admNo}</td>
-              <td><b>Month:</b> ${r.month || "-"}</td>
-            </tr>
-            <tr>
-              <td colspan="2"><b>Father Name:</b> ${student.father || "-"}</td>
-            </tr>
+            <tr><td><b>Receipt No:</b> ${r.receiptNo}</td><td><b>Date:</b> ${r.payDate}</td></tr>
+            <tr><td><b>Student:</b> ${student.name}</td><td><b>Class:</b> ${student.class}-${student.section}</td></tr>
+            <tr><td><b>Adm No:</b> ${student.admNo}</td><td><b>Month:</b> ${r.month || "-"}</td></tr>
+            <tr><td colspan="2"><b>Father Name:</b> ${student.father || "-"}</td></tr>
           </table>
-
           <table class="rc-fee-table">
-            <thead>
-              <tr>
-                <th style="width:42px;">Sr.</th>
-                <th>Fee Category / Particulars</th>
-                <th style="width:95px;">Amount</th>
-              </tr>
-            </thead>
+            <thead><tr><th style="width:42px;">Sr.</th><th>Fee Category / Particulars</th><th style="width:95px;">Amount</th></tr></thead>
             <tbody>
               ${feeRows}
-              <tr class="rc-total-row">
-                <td colspan="2">Total Payable</td>
-                <td>₹${total}</td>
-              </tr>
-              <tr class="rc-total-row">
-                <td colspan="2" style="color:#16a34a;">Paid Amount</td>
-                <td style="color:#16a34a;">₹${paid}</td>
-              </tr>
-              <tr class="rc-total-row">
-                <td colspan="2" style="color:#dc2626;">Remaining Balance</td>
-                <td style="color:#dc2626;">₹${bal}</td>
-              </tr>
+              <tr class="rc-total-row"><td colspan="2">Total Payable</td><td>₹${total}</td></tr>
+              <tr class="rc-total-row"><td colspan="2" style="color:#16a34a;">Paid Amount</td><td style="color:#16a34a;">₹${paid}</td></tr>
+              <tr class="rc-total-row"><td colspan="2" style="color:#dc2626;">Remaining Balance</td><td style="color:#dc2626;">₹${bal}</td></tr>
             </tbody>
           </table>
-
           <div style="margin-top:26px;text-align:right;font-size:11px;color:#475569;font-weight:600;">Authorized Signature</div>
         </div>
         <div class="no-print" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px;">
           <button class="dl-btn" style="margin:0;background:#4f46e5;" onclick="window.print()">🖨️ Save PDF / Print</button>
-          <button class="dl-btn" style="margin:0;background:#64748b;" onclick="openModule('fees')">← Back to Fees</button>
+          <button class="dl-btn" style="margin:0;background:#64748b;" onclick="openModule('fees', true)">← Back to Fees</button>
         </div>
       `;
     }
@@ -631,14 +760,13 @@
       student = { id: snap.docs[0].id, ...snap.docs[0].data() };
 
       const init = (student.name || "S").charAt(0).toUpperCase();
-      document.getElementById("heroAvatar").textContent = init;
-      document.getElementById("dAvatar").textContent = init;
+      document.getElementById("heroAvatar").innerHTML = student.photo ? `<img src="${student.photo}" />` : init;
+      document.getElementById("dAvatar").innerHTML = student.photo ? `<img src="${student.photo}" />` : init;
       document.getElementById("heroName").textContent = student.name;
       document.getElementById("dName").textContent = student.name;
       document.getElementById("heroClass").textContent = `${student.class} - ${student.section} / ${student.admNo}`;
       document.getElementById("dClass").textContent = `${student.class} - ${student.section}`;
 
-      // Load School Name
       const sSnap = await db.collection("schools").where("code", "==", student.schoolCode).limit(1).get();
       if (!sSnap.empty) document.getElementById("hdrSchoolName").textContent = sSnap.docs[0].data().name || "SCHOLVENZA School";
 
@@ -646,7 +774,6 @@
     });
 
     async function loadAllData() {
-            // Attendance
       const attSnap = await db.collection("attendance").where("schoolCode", "==", student.schoolCode).get();
       let p = 0, a = 0, l = 0, lt = 0, hd = 0;
       attRows = [];
@@ -678,13 +805,11 @@
       document.getElementById("legLT").textContent = lt + "d";
       renderWeekStrip(dateMap);
 
-      // Diary / Assignment
       const dSnap = await db.collection("diary").orderBy("createdAt", "desc").get();
       diaryCache = dSnap.docs.map(d => ({ id: d.id, ...d.data() }))
         .filter(d => d.schoolCode === student.schoolCode && (!d.class || d.class.toLowerCase() === (student.class || "").toLowerCase()));
       document.getElementById("heroAssignCnt").textContent = diaryCache.length;
 
-      // Events & Notices
       const eSnap = await db.collection("events").orderBy("createdAt", "desc").get();
       eventCache = eSnap.docs.map(d => d.data()).filter(e => e.schoolCode === student.schoolCode);
       document.getElementById("heroNoticeCnt").textContent = eventCache.length;
@@ -697,7 +822,6 @@
         document.getElementById("schoolLifeWrap").innerHTML = `<div class="gallery-grid">${photos.map(e => `<div class="gallery-card" onclick="openModule('gallery')"><img src="${e.photo}" /><div>${e.title}</div></div>`).join("")}</div>`;
       }
 
-      // Fees
       const fSnap = await db.collection("fee_receipts").where("schoolCode", "==", student.schoolCode).where("admNo", "==", student.admNo).get();
       feeCache = fSnap.docs.map(d => d.data()).sort((x, y) => (y.payDate || "").localeCompare(x.payDate || ""));
       const paid = feeCache.reduce((s, r) => s + (Number(r.paidAmount) || 0), 0);
@@ -709,11 +833,9 @@
       document.getElementById("feePaidText").textContent = `₹${paid.toLocaleString("en-IN")} of ₹${grand.toLocaleString("en-IN")} paid`;
       document.getElementById("feeProg").style.width = (grand > 0 ? Math.round((paid / grand) * 100) : 100) + "%";
 
-      // Timetable
       const tSnap = await db.collection("timetable").where("schoolCode", "==", student.schoolCode).get();
       ttCache = tSnap.docs.map(d => d.data()).filter(t => !t.class || t.class.toLowerCase().includes((student.class || "").toLowerCase()));
 
-      // Teachers
       const tcSnap = await db.collection("teachers").where("schoolCode", "==", student.schoolCode).get();
       teacherCache = tcSnap.docs.map(d => d.data());
     }
@@ -742,32 +864,28 @@
           .catch(e => alert(e.message));
       }
     }
-// Change Password Function (All Roles)
-async function changeMyPassword() {
-  const newPass = prompt("Enter new password (min 6 characters):");
-  if (!newPass) return;
-  if (newPass.length < 6) {
-    alert("Password must be at least 6 characters long.");
-    return;
-  }
-  try {
-    const user = auth.currentUser;
-    if (!user) {
-      alert("Please login again.");
-      return;
-    }
-    await user.updatePassword(newPass);
-    alert("Password changed successfully!");
-  } catch (err) {
-    if (err.code === "auth/requires-recent-login") {
-      alert("Security check: Please Logout, Login again, and then change your password.");
-    } else {
-      alert("Error: " + err.message);
-    }
-  }
-}
 
-    
+    async function changeMyPassword() {
+      const newPass = prompt("Enter new password (min 6 characters):");
+      if (!newPass) return;
+      if (newPass.length < 6) {
+        alert("Password must be at least 6 characters long.");
+        return;
+      }
+      try {
+        const user = auth.currentUser;
+        if (!user) { alert("Please login again."); return; }
+        await user.updatePassword(newPass);
+        alert("Password changed successfully!");
+      } catch (err) {
+        if (err.code === "auth/requires-recent-login") {
+          alert("Security check: Please Logout, Login again, and then change your password.");
+        } else {
+          alert("Error: " + err.message);
+        }
+      }
+    }
+
     function logout() {
       auth.signOut().then(() => window.location.href = "index.html");
     }

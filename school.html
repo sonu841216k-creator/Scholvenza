@@ -325,6 +325,8 @@
         <button class="mod-tile" onclick="switchTab('events')"><div class="mod-ico" style="background:#fef3c7;">🔔</div><span>E-Notice</span></button>
         <button class="mod-tile" onclick="switchTab('finance')"><div class="mod-ico" style="background:#f3e8fd;">🧾</div><span>Expenses</span></button>
         <button class="mod-tile" onclick="switchTab('events')"><div class="mod-ico" style="background:#ffedd5;">🖼️</div><span>Gallery</span></button>
+        <a href="school-profile.html" class="mod-tile"><div class="mod-ico" style="background:#e0e7ff;">🏫</div><span>School Info</span></a>
+        <a href="admit-card.html" class="mod-tile"><div class="mod-ico" style="background:#fef3c7;">🪪</div><span>Admit Card</span></a>
       </div>
     </div>
   </div>
@@ -409,6 +411,9 @@
       <input type="email" id="tEmail" placeholder="teacher@school.com" />
       <label>Temporary Password * (min 6 chars)</label>
       <input type="text" id="tPassword" value="Teacher@123" />
+      <label>Teacher Signature (PNG / JPG — for Result & Admit Card)</label>
+      <img id="tSignPreview" style="height:40px;display:none;border:1px dashed var(--border);border-radius:6px;margin-bottom:6px;padding:2px;background:#fff;" />
+      <input type="file" accept="image/*" onchange="readTeacherSign(event)" />
       <button class="btn" onclick="addTeacher()">Save Staff & Create Login</button>
       <p id="tStatusMsg" class="msg"></p>
       <div id="tCredBox" class="cred-box"></div>
@@ -514,6 +519,28 @@
   let allStudents = [], allTeachers = [], allReceipts = [], allTx = [], allEvents = [];
   let currentSchoolCode = localStorage.getItem("scholvenza_school_code") || "CP1001";
   let evPhotoData = "";
+  let tSignData = "";
+
+  function readTeacherSign(e) {
+    const file = e.target.files[0];
+    if (!file) { tSignData = ""; return; }
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const c = document.createElement("canvas");
+        const sc = Math.min(1, 240 / img.width);
+        c.width = img.width * sc; c.height = img.height * sc;
+        c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+        tSignData = c.toDataURL("image/png", 0.8);
+        const prev = document.getElementById("tSignPreview");
+        prev.src = tSignData;
+        prev.style.display = "block";
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  }
 
   const todayISO = new Date().toISOString().split("T")[0];
   document.getElementById("evDate").value = todayISO;
@@ -749,7 +776,13 @@
     try {
       await secondaryAuth.createUserWithEmailAndPassword(email, pass);
       await secondaryAuth.signOut();
-      await db.collection("teachers").add({ schoolCode: currentSchoolCode, empId, name, subject, qualification, phone, assignedClass, assignedSection, email, active: true, createdAt: firebase.firestore.FieldValue.serverTimestamp() });
+      await db.collection("teachers").add({
+        schoolCode: currentSchoolCode, empId, name, subject, qualification,
+        phone, assignedClass, assignedSection, email,
+        signature: tSignData || "",
+        active: true,
+        createdAt: firebase.firestore.FieldValue.serverTimestamp()
+      });
       msg.style.color = "#10b981"; msg.textContent = "Staff added!";
       const shareText = `Welcome to SCHOLVENZA!\nEmp ID: ${empId}\nEmail: ${email}\nPassword: ${pass}`;
       credBox.innerHTML = `<strong>Staff Login Ready!</strong><br/>${email} | ${pass}
@@ -759,7 +792,10 @@
         </div>`;
       credBox.style.display = "block";
       document.getElementById("empId").value = ""; document.getElementById("tName").value = "";
-      document.getElementById("tSubject").value = ""; document.getElementById("tPhone").value = ""; document.getElementById("tEmail").value = "";
+      document.getElementById("tSubject").value = ""; document.getElementById("tPhone").value = "";
+      document.getElementById("tEmail").value = "";
+      tSignData = "";
+      document.getElementById("tSignPreview").style.display = "none";
       await loadTeachers(); updateAnalytics();
     } catch (err) { msg.style.color = "#ef4444"; msg.textContent = err.message; }
   }
@@ -798,6 +834,7 @@
       <div class="detail-row"><span>Assigned Class</span><b>${t.assignedClass}-${t.assignedSection}</b></div>
       <div class="detail-row"><span>Qualification</span><b>${t.qualification || '-'}</b></div>
       <div class="detail-row"><span>Email ID</span><b>${t.email || '-'}</b></div>
+      ${t.signature ? `<div class="detail-row" style="align-items:center;"><span>Signature</span><img src="${t.signature}" style="height:30px;object-fit:contain;" /></div>` : ""}
       <div class="share-row" style="margin-top:14px;">
         <a class="wa-btn" href="tel:${t.phone}">📞 Call Staff</a>
         <button class="view-btn" onclick="closeStaffModal()">Close</button>
