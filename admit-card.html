@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Scholvenza – Admit Card Generator</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #cbd5e1;
+      --input-bg: #f8fafc;
+      --primary: #1d4ed8;
+      --navy: #0f172a;
+      --success: #10b981;
+      --danger: #ef4444;
+    }
+    [data-theme="dark"] {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: #334155;
+      --input-bg: #0f172a;
+      --primary: #2563eb;
+      --navy: #60a5fa;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding: 14px; }
+    header {
+      display: flex; justify-content: space-between; align-items: center;
+      background: var(--card); padding: 14px 16px; border-radius: 14px;
+      border: 1px solid var(--border); margin-bottom: 14px;
+    }
+    header h2 { font-size: 18px; color: var(--navy); }
+    header p { font-size: 11px; color: var(--muted); }
+    .hdr-actions { display: flex; gap: 8px; }
+    .chip-btn {
+      background: var(--input-bg); color: var(--text); border: 1px solid var(--border);
+      padding: 7px 10px; border-radius: 8px; font-size: 12px; font-weight: 600;
+      cursor: pointer; text-decoration: none;
+    }
+    .card {
+      background: var(--card); padding: 16px; border-radius: 14px;
+      border: 1px solid var(--border); margin-bottom: 14px;
+    }
+    .card h3 { font-size: 15px; margin-bottom: 10px; color: var(--navy); }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .tt-row { display: grid; grid-template-columns: 1.1fr 1fr 1.2fr auto; gap: 6px; margin-bottom: 8px; align-items: center; }
+    label { display: block; font-size: 11px; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
+    input, select {
+      width: 100%; padding: 9px; margin-bottom: 10px; border-radius: 8px;
+      border: 1px solid var(--border); background: var(--input-bg); color: var(--text); font-size: 13px;
+    }
+    .tt-row input { margin-bottom: 0; padding: 8px; font-size: 12px; }
+    .btn {
+      background: var(--primary); color: #fff; border: none; padding: 12px;
+      border-radius: 10px; font-weight: 700; font-size: 13.5px; cursor: pointer; width: 100%;
+    }
+    .btn-outline {
+      background: var(--input-bg); color: var(--text); border: 1px solid var(--border);
+      padding: 9px; border-radius: 8px; font-weight: 600; font-size: 12px; cursor: pointer; width: 100%;
+    }
+    .btn-del {
+      background: var(--danger); color: #fff; border: none; width: 30px; height: 32px;
+      border-radius: 7px; font-weight: 700; cursor: pointer;
+    }
+
+    /* Admit Card Sheet */
+    .admit-sheet {
+      background: #fff; color: #0f172a; border: 3px double var(--ac-primary, #1e3a8a);
+      border-radius: 8px; padding: 18px; margin-top: 8px;
+    }
+    .ac-hdr {
+      display: flex; align-items: center; justify-content: center; gap: 12px;
+      border-bottom: 2px solid var(--ac-primary, #1e3a8a); padding-bottom: 10px; margin-bottom: 12px;
+      text-align: center;
+    }
+    .ac-logo { width: 52px; height: 52px; object-fit: contain; border-radius: 8px; }
+    .ac-school { font-size: 19px; font-weight: 800; color: var(--ac-primary, #1e3a8a); text-transform: uppercase; }
+    .ac-addr { font-size: 11px; color: #475569; margin-top: 2px; }
+    .ac-badge {
+      display: inline-block; margin-top: 5px; background: var(--ac-primary, #1e3a8a);
+      color: #fff; font-size: 10.5px; font-weight: 700; padding: 3px 14px;
+      border-radius: 12px; text-transform: uppercase; letter-spacing: 0.4px;
+    }
+    .ac-top-grid {
+      display: grid; grid-template-columns: 1fr 86px; gap: 12px;
+      background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px;
+      padding: 10px 12px; margin-bottom: 12px; align-items: center;
+    }
+    .ac-info { display: grid; grid-template-columns: 1fr 1fr; gap: 5px 12px; font-size: 12px; }
+    .ac-photo {
+      width: 82px; height: 96px; border: 1px solid #94a3b8; border-radius: 6px;
+      object-fit: cover; background: #fff; display: flex; align-items: center;
+      justify-content: center; font-size: 10px; color: #64748b; text-align: center;
+    }
+    .ac-table { width: 100%; border-collapse: collapse; font-size: 12px; margin-bottom: 12px; }
+    .ac-table th, .ac-table td { border: 1px solid #cbd5e1; padding: 6px 8px; text-align: center; }
+    .ac-table th { background: var(--ac-primary, #1e3a8a); color: #fff; font-size: 11px; }
+    .ac-table td:last-child, .ac-table th:last-child { text-align: left; }
+    .ac-rules {
+      font-size: 10.5px; color: #334155; background: #f8fafc;
+      border: 1px solid #e2e8f0; border-radius: 6px; padding: 8px 10px;
+      margin-bottom: 22px; line-height: 1.5;
+    }
+    .ac-signs {
+      display: flex; justify-content: space-between; align-items: flex-end;
+      text-align: center; font-size: 11px; padding-top: 6px;
+    }
+    .ac-sign-col { width: 32%; }
+    .ac-sign-img { height: 32px; max-width: 95px; object-fit: contain; display: block; margin: 0 auto 2px; }
+    .ac-sign-line { border-top: 1px solid #334155; padding-top: 3px; font-weight: 700; color: #0f172a; }
+    .ac-sign-sub { font-size: 9.5px; color: #64748b; }
+
+    @media print {
+      header, .no-print { display: none !important; }
+      body { background: #fff; padding: 0; margin: 0; }
+      #previewCard { border: none !important; padding: 0 !important; margin: 0 !important; }
+      .admit-sheet { border-width: 3px; margin: 0; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h2>Admit Card Studio</h2>
+      <p id="schoolCodeBadge">School Code: Loading...</p>
+    </div>
+    <div class="hdr-actions">
+      <a href="school.html" class="chip-btn">← Back</a>
+      <button class="chip-btn" id="themeToggle">🌙</button>
+    </div>
+  </header>
+
+  <div class="card no-print">
+    <h3>Exam Details</h3>
+    <div class="grid-2">
+      <div><label>Exam Title</label><input type="text" id="examTitle" value="Annual Examination 2026-27" oninput="renderAdmitCard()" /></div>
+      <div><label>Theme Color</label><input type="color" id="acPrimary" value="#1e3a8a" style="height:36px;padding:3px;" oninput="renderAdmitCard()" /></div>
+    </div>
+    <div class="grid-2">
+      <div><label>Exam Center / Venue</label><input type="text" id="examCenter" placeholder="e.g. School Campus" oninput="renderAdmitCard()" /></div>
+      <div><label>Reporting Time</label><input type="text" id="reportingTime" value="08:30 AM" oninput="renderAdmitCard()" /></div>
+    </div>
+  </div>
+
+  <div class="card no-print">
+    <h3>Select Student (Auto-Fill)</h3>
+    <select id="studentSelect" onchange="fillStudent()">
+      <option value="">-- Select Student --</option>
+    </select>
+    <div class="grid-2">
+      <div><label>Student Name *</label><input type="text" id="sName" placeholder="Full name" oninput="renderAdmitCard()" /></div>
+      <div><label>Roll No. / Adm No.</label><input type="text" id="sRoll" placeholder="e.g. 07 / 202600125" oninput="renderAdmitCard()" /></div>
+    </div>
+    <div class="grid-2">
+      <div><label>Class & Section</label><input type="text" id="sClass" placeholder="e.g. Class 10 - A" oninput="renderAdmitCard()" /></div>
+      <div><label>Father's Name</label><input type="text" id="sFather" placeholder="Father name" oninput="renderAdmitCard()" /></div>
+    </div>
+  </div>
+
+  <div class="card no-print">
+    <h3>Exam Timetable</h3>
+    <div id="timetableBox"></div>
+    <button class="btn-outline" onclick="addPaper()">+ Add Exam Paper</button>
+  </div>
+
+  <div class="card" id="previewCard">
+    <h3 class="no-print">Live Admit Card Preview</h3>
+    <div id="admitContainer"></div>
+    <button class="btn no-print" style="margin-top:12px;" onclick="window.print()">🖨️ Print / Save Admit Card PDF</button>
+  </div>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="firebase-config.js"></script>
+  <script>
+    let currentSchoolCode = localStorage.getItem("scholvenza_school_code") || "CP1001";
+    let schoolProfile = { name: "Scholvenza School", address: "", phone: "", email: "", udise: "", session: "2026-27", principal: "Principal", logo: "", sign: "" };
+    let allStudents = [];
+    let allTeachers = [];
+    let selectedPhoto = "";
+    let classTeacherName = "Class Teacher";
+    let classTeacherSign = "";
+
+    let papers = [
+      { date: "2027-03-02", time: "09:00 AM - 12:00 PM", subject: "Hindi" },
+      { date: "2027-03-04", time: "09:00 AM - 12:00 PM", subject: "English" },
+      { date: "2027-03-06", time: "09:00 AM - 12:00 PM", subject: "Mathematics" },
+      { date: "2027-03-08", time: "09:00 AM - 12:00 PM", subject: "Science" },
+      { date: "2027-03-10", time: "09:00 AM - 12:00 PM", subject: "Social Science" }
+    ];
+
+    document.getElementById("themeToggle").addEventListener("click", (e) => {
+      const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+      document.documentElement.setAttribute("data-theme", isDark ? "light" : "dark");
+      e.target.textContent = isDark ? "🌙" : "☀️";
+    });
+
+    auth.onAuthStateChanged(async (user) => {
+      if (!user) { window.location.href = "index.html"; return; }
+      const snap = await db.collection("schools").where("email", "==", user.email).limit(1).get();
+      if (!snap.empty) {
+        const s = snap.docs[0].data();
+        currentSchoolCode = s.code || currentSchoolCode;
+        schoolProfile = { ...schoolProfile, ...s };
+        if (s.address && !document.getElementById("examCenter").value) {
+          document.getElementById("examCenter").value = s.name || "School Campus";
+        }
+      }
+      document.getElementById("schoolCodeBadge").textContent = "School Code: " + currentSchoolCode;
+      await Promise.all([loadTeachers(), loadStudents()]);
+      renderTimetable();
+      renderAdmitCard();
+    });
+
+    async function loadTeachers() {
+      const snap = await db.collection("teachers").get();
+      allTeachers = snap.docs.map(d => ({ id: d.id, ...d.data() }))
+        .filter(t => !currentSchoolCode || t.schoolCode === currentSchoolCode);
+    }
+
+    async function loadStudents() {
+      const snap = await db.collection("students").get();
+      allStudents = snap.docs.map(d => ({ id: d.id, ...d.data() }))
+        .filter(s => !currentSchoolCode || s.schoolCode === currentSchoolCode);
+      const sel = document.getElementById("studentSelect");
+      sel.innerHTML = '<option value="">-- Select Student --</option>' +
+        allStudents.map(s => `<option value="${s.id}">${s.name} (${s.class}-${s.section}) - ${s.admNo}</option>`).join("");
+    }
+
+    function fillStudent() {
+      const id = document.getElementById("studentSelect").value;
+      const s = allStudents.find(x => x.id === id);
+      if (!s) return;
+
+      document.getElementById("sName").value = s.name || "";
+      document.getElementById("sRoll").value = s.rollNo ? `${s.rollNo} / ${s.admNo}` : (s.admNo || "");
+      document.getElementById("sClass").value = `${s.class || ""} - ${s.section || ""}`;
+      document.getElementById("sFather").value = s.father || "";
+      selectedPhoto = s.photo || "";
+
+      // Class-Wise Teacher Signature match (using school.html field names)
+      classTeacherName = "Class Teacher";
+      classTeacherSign = "";
+      const match = allTeachers.find(t =>
+        (t.assignedClass || t.classTeacherOf || "").trim().toLowerCase() === (s.class || "").trim().toLowerCase() &&
+        (t.assignedSection || t.section || "").trim().toLowerCase() === (s.section || "").trim().toLowerCase()
+      );
+      if (match) {
+        if (match.name) classTeacherName = match.name;
+        if (match.signature) classTeacherSign = match.signature;
+      }
+
+      renderAdmitCard();
+    }
+
+    function renderTimetable() {
+      document.getElementById("timetableBox").innerHTML = papers.map((p, i) => `
+        <div class="tt-row">
+          <input type="date" value="${p.date}" oninput="updatePaper(${i}, 'date', this.value)" />
+          <input type="text" value="${p.time}" placeholder="Time" oninput="updatePaper(${i}, 'time', this.value)" />
+          <input type="text" value="${p.subject}" placeholder="Subject" oninput="updatePaper(${i}, 'subject', this.value)" />
+          <button class="btn-del" onclick="removePaper(${i})">×</button>
+        </div>
+      `).join("");
+    }
+
+    function updatePaper(i, key, val) { papers[i][key] = val; renderAdmitCard(); }
+    function addPaper() { papers.push({ date: "", time: "09:00 AM - 12:00 PM", subject: "Subject" }); renderTimetable(); renderAdmitCard(); }
+    function removePaper(i) { if (papers.length <= 1) return; papers.splice(i, 1); renderTimetable(); renderAdmitCard(); }
+
+    function renderAdmitCard() {
+      const primary = document.getElementById("acPrimary").value;
+      const exam = document.getElementById("examTitle").value.trim() || "Annual Examination";
+      const center = document.getElementById("examCenter").value.trim() || schoolProfile.name || "School Campus";
+      const repTime = document.getElementById("reportingTime").value.trim() || "08:30 AM";
+
+      const sName = document.getElementById("sName").value.trim() || "Student Name";
+      const sRoll = document.getElementById("sRoll").value.trim() || "-";
+      const sClass = document.getElementById("sClass").value.trim() || "-";
+      const sFather = document.getElementById("sFather").value.trim() || "-";
+
+      const logoHtml = schoolProfile.logo ? `<img src="${schoolProfile.logo}" class="ac-logo" alt="Logo" />` : "";
+      const photoHtml = selectedPhoto
+        ? `<img src="${selectedPhoto}" class="ac-photo" alt="Photo" />`
+        : `<div class="ac-photo">Affix Photo</div>`;
+      const pSignHtml = schoolProfile.sign ? `<img src="${schoolProfile.sign}" class="ac-sign-img" alt="Principal Sign" />` : "";
+      const tSignHtml = classTeacherSign ? `<img src="${classTeacherSign}" class="ac-sign-img" alt="Class Teacher Sign" />` : "";
+
+      const rows = papers.map((p, i) => `
+        <tr>
+          <td>${i + 1}</td>
+          <td>${p.date ? p.date.split("-").reverse().join("-") : "-"}</td>
+          <td>${p.time || "-"}</td>
+          <td><b>${p.subject || "-"}</b></td>
+        </tr>
+      `).join("");
+
+      const contactParts = [];
+      if (schoolProfile.phone) contactParts.push("Ph: " + schoolProfile.phone);
+      if (schoolProfile.udise) contactParts.push("UDISE: " + schoolProfile.udise);
+
+      document.getElementById("admitContainer").innerHTML = `
+        <div class="admit-sheet" style="--ac-primary:${primary};">
+          <div class="ac-hdr">
+            ${logoHtml}
+            <div>
+              <div class="ac-school">${schoolProfile.name || "Scholvenza School"}</div>
+              <div class="ac-addr">${schoolProfile.address || ""} ${contactParts.length ? "• " + contactParts.join(" | ") : ""}</div>
+              <div class="ac-badge">Admit Card • ${exam}</div>
+            </div>
+          </div>
+
+          <div class="ac-top-grid">
+            <div class="ac-info">
+              <div>Student: <b>${sName}</b></div>
+              <div>Roll / Adm No: <b>${sRoll}</b></div>
+              <div>Class: <b>${sClass}</b></div>
+              <div>Father: <b>${sFather}</b></div>
+              <div>Session: <b>${schoolProfile.session || "2026-27"}</b></div>
+              <div>Reporting: <b>${repTime}</b></div>
+              <div style="grid-column:1/-1;">Exam Center: <b>${center}</b></div>
+            </div>
+            ${photoHtml}
+          </div>
+
+          <table class="ac-table">
+            <thead>
+              <tr>
+                <th style="width:36px;">Sr.</th>
+                <th style="width:92px;">Date</th>
+                <th>Timing</th>
+                <th>Subject</th>
+              </tr>
+            </thead>
+            <tbody>${rows}</tbody>
+          </table>
+
+          <div class="ac-rules">
+            <b>Instructions:</b><br/>
+            1. Bring this Admit Card daily to the examination hall.<br/>
+            2. Reach the exam center at least 15 minutes before the reporting time.<br/>
+            3. Electronic gadgets, calculators, and unfair materials are strictly prohibited.
+          </div>
+
+          <div class="ac-signs">
+            <div class="ac-sign-col">
+              ${tSignHtml}
+              <div class="ac-sign-line">${classTeacherName}</div>
+              <div class="ac-sign-sub">Class Teacher</div>
+            </div>
+            <div class="ac-sign-col">
+              <div class="ac-sign-line">Student Sign</div>
+              <div class="ac-sign-sub">&nbsp;</div>
+            </div>
+            <div class="ac-sign-col">
+              ${pSignHtml}
+              <div class="ac-sign-line">${schoolProfile.principal || "Principal"}</div>
+              <div class="ac-sign-sub">Principal</div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+  </script>
+</body>
+</html>
