@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Scholvenza – Admit Card Generator</title>
+  <title>Scholvenza – Admit Card Studio</title>
   <style>
     :root {
       --bg: #f1f5f9;
@@ -42,12 +42,19 @@
       padding: 7px 10px; border-radius: 8px; font-size: 12px; font-weight: 600;
       cursor: pointer; text-decoration: none;
     }
+    .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .tab-btn {
+      padding: 10px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--card); color: var(--text); font-size: 13px; font-weight: 700; cursor: pointer;
+    }
+    .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
     .card {
       background: var(--card); padding: 16px; border-radius: 14px;
       border: 1px solid var(--border); margin-bottom: 14px;
     }
     .card h3 { font-size: 15px; margin-bottom: 10px; color: var(--navy); }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .grid-3-s { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
     .tt-row { display: grid; grid-template-columns: 1.1fr 1fr 1.2fr auto; gap: 6px; margin-bottom: 8px; align-items: center; }
     label { display: block; font-size: 11px; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
     input, select {
@@ -55,9 +62,15 @@
       border: 1px solid var(--border); background: var(--input-bg); color: var(--text); font-size: 13px;
     }
     .tt-row input { margin-bottom: 0; padding: 8px; font-size: 12px; }
+    input[type="color"] { height: 36px; padding: 3px; cursor: pointer; }
+    input[type="range"] { padding: 0; margin-bottom: 6px; }
     .btn {
       background: var(--primary); color: #fff; border: none; padding: 12px;
       border-radius: 10px; font-weight: 700; font-size: 13.5px; cursor: pointer; width: 100%;
+    }
+    .btn-green {
+      background: var(--success); color: #fff; border: none; padding: 11px;
+      border-radius: 10px; font-weight: 700; font-size: 13px; cursor: pointer; width: 100%;
     }
     .btn-outline {
       background: var(--input-bg); color: var(--text); border: 1px solid var(--border);
@@ -67,8 +80,14 @@
       background: var(--danger); color: #fff; border: none; width: 30px; height: 32px;
       border-radius: 7px; font-weight: 700; cursor: pointer;
     }
+    .hidden { display: none !important; }
+    .hint {
+      font-size: 11.5px; color: var(--primary); background: rgba(29,78,216,0.08);
+      padding: 8px 10px; border-radius: 8px; margin-bottom: 10px; font-weight: 600;
+    }
+    #saveStatus { font-size: 12px; text-align: center; margin-top: 6px; font-weight: 600; min-height: 16px; }
 
-    /* Admit Card Sheet */
+    /* Built-in Admit Card Sheet */
     .admit-sheet {
       background: #fff; color: #0f172a; border: 3px double var(--ac-primary, #1e3a8a);
       border-radius: 8px; padding: 18px; margin-top: 8px;
@@ -115,11 +134,47 @@
     .ac-sign-line { border-top: 1px solid #334155; padding-top: 3px; font-weight: 700; color: #0f172a; }
     .ac-sign-sub { font-size: 9.5px; color: #64748b; }
 
+    /* Custom Template Admit Card (Draggable) */
+    .ac-custom {
+      position: relative; width: 100%; aspect-ratio: 210 / 148;
+      background: #e2e8f0; border: 1px solid #cbd5e1; overflow: hidden; border-radius: 6px;
+      touch-action: none; user-select: none;
+    }
+    .ac-custom img.ac-bg {
+      position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 1; pointer-events: none;
+    }
+    .draggable {
+      position: absolute; z-index: 3; cursor: grab; touch-action: none;
+      border: 1.5px dashed rgba(29, 78, 216, 0.7); border-radius: 4px;
+    }
+    .draggable:active { cursor: grabbing; border-color: #ef4444; }
+    .ac-ov-info {
+      transform: translateX(-50%);
+      display: grid; grid-template-columns: 1fr 1fr; gap: 2px 8px;
+      font-weight: 700; line-height: 1.3; padding: 4px 6px;
+      background: rgba(255,255,255,0.65);
+    }
+    .ac-ov-photo {
+      transform: translate(-50%, -50%);
+      object-fit: cover; background: rgba(255,255,255,0.8);
+      display: flex; align-items: center; justify-content: center; font-size: 9px; color: #475569;
+    }
+    .ac-ov-table {
+      transform: translateX(-50%);
+      border-collapse: collapse; background: rgba(255,255,255,0.88);
+    }
+    .ac-ov-table th, .ac-ov-table td {
+      border: 1px solid #334155; padding: 2px 4px; text-align: center;
+    }
+
     @media print {
       header, .no-print { display: none !important; }
       body { background: #fff; padding: 0; margin: 0; }
       #previewCard { border: none !important; padding: 0 !important; margin: 0 !important; }
       .admit-sheet { border-width: 3px; margin: 0; }
+      .ac-custom { border: none; border-radius: 0; width: 21cm; height: 14.8cm; }
+      .draggable { border: none !important; }
+      .ac-ov-info { background: transparent !important; }
     }
   </style>
 </head>
@@ -136,10 +191,39 @@
   </header>
 
   <div class="card no-print">
+    <h3>Choose Design Type</h3>
+    <div class="tabs">
+      <button class="tab-btn active" id="btnBuiltIn" onclick="switchDesign('builtin')">Built-in Design</button>
+      <button class="tab-btn" id="btnCustom" onclick="switchDesign('custom')">Upload My Design</button>
+    </div>
+  </div>
+
+  <!-- Custom Template Upload & Drag Controls -->
+  <div class="card no-print hidden" id="customCard">
+    <h3>Custom Admit Card Template (Drag & Save Once)</h3>
+    <div class="hint">
+      Apna blank Admit Card design upload karein, phir <b>Student Info</b>, <b>Photo</b> aur <b>Timetable</b> ko ungli se drag karke sahi jagah par rakhein aur <b>Save Layout</b> dabayein.
+    </div>
+    <label>Upload Blank Admit Card Design (PNG / JPG)</label>
+    <input type="file" accept="image/*" onchange="readTemplateImg(event)" />
+
+    <div class="grid-3-s">
+      <div><label>Width %</label><input type="range" id="cWidth" min="50" max="96" value="88" oninput="updateSize()" /></div>
+      <div><label>Font Size (px)</label><input type="range" id="cFontSize" min="8" max="15" value="10" oninput="updateSize()" /></div>
+      <div><label>Photo Size (px)</label><input type="range" id="cPhotoSize" min="40" max="100" value="60" oninput="updateSize()" /></div>
+    </div>
+    <label>Text Color</label>
+    <input type="color" id="cTextColor" value="#0f172a" oninput="updateSize()" />
+
+    <button class="btn-green" onclick="saveTemplateToFirestore()">💾 Save Layout to Firestore</button>
+    <p id="saveStatus"></p>
+  </div>
+
+  <div class="card no-print" id="examDetailsCard">
     <h3>Exam Details</h3>
     <div class="grid-2">
       <div><label>Exam Title</label><input type="text" id="examTitle" value="Annual Examination 2026-27" oninput="renderAdmitCard()" /></div>
-      <div><label>Theme Color</label><input type="color" id="acPrimary" value="#1e3a8a" style="height:36px;padding:3px;" oninput="renderAdmitCard()" /></div>
+      <div><label>Theme Color</label><input type="color" id="acPrimary" value="#1e3a8a" oninput="renderAdmitCard()" /></div>
     </div>
     <div class="grid-2">
       <div><label>Exam Center / Venue</label><input type="text" id="examCenter" placeholder="e.g. School Campus" oninput="renderAdmitCard()" /></div>
@@ -179,6 +263,7 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <script src="firebase-config.js"></script>
   <script>
+    let designMode = "builtin";
     let currentSchoolCode = localStorage.getItem("scholvenza_school_code") || "CP1001";
     let schoolProfile = { name: "Scholvenza School", address: "", phone: "", email: "", udise: "", session: "2026-27", principal: "Principal", logo: "", sign: "" };
     let allStudents = [];
@@ -186,6 +271,15 @@
     let selectedPhoto = "";
     let classTeacherName = "Class Teacher";
     let classTeacherSign = "";
+    let customTemplateImg = "";
+
+    let layout = {
+      infoX: 40, infoY: 28,
+      photoX: 86, photoY: 40,
+      tableX: 50, tableY: 56,
+      width: 88, fontSize: 10, photoSize: 60,
+      textColor: "#0f172a"
+    };
 
     let papers = [
       { date: "2027-03-02", time: "09:00 AM - 12:00 PM", subject: "Hindi" },
@@ -201,6 +295,15 @@
       e.target.textContent = isDark ? "🌙" : "☀️";
     });
 
+    function switchDesign(next) {
+      designMode = next;
+      document.getElementById("btnBuiltIn").classList.toggle("active", next === "builtin");
+      document.getElementById("btnCustom").classList.toggle("active", next === "custom");
+      document.getElementById("customCard").classList.toggle("hidden", next !== "custom");
+      document.getElementById("examDetailsCard").classList.toggle("hidden", next !== "builtin");
+      renderAdmitCard();
+    }
+
     auth.onAuthStateChanged(async (user) => {
       if (!user) { window.location.href = "index.html"; return; }
       const snap = await db.collection("schools").where("email", "==", user.email).limit(1).get();
@@ -213,10 +316,77 @@
         }
       }
       document.getElementById("schoolCodeBadge").textContent = "School Code: " + currentSchoolCode;
-      await Promise.all([loadTeachers(), loadStudents()]);
+      await Promise.all([loadSavedTemplate(), loadTeachers(), loadStudents()]);
       renderTimetable();
       renderAdmitCard();
     });
+
+    async function loadSavedTemplate() {
+      try {
+        const doc = await db.collection("admit_templates").doc(currentSchoolCode).get();
+        if (doc.exists) {
+          const data = doc.data();
+          if (data.template) customTemplateImg = data.template;
+          if (data.layout) {
+            layout = { ...layout, ...data.layout };
+            document.getElementById("cWidth").value = layout.width;
+            document.getElementById("cFontSize").value = layout.fontSize;
+            document.getElementById("cPhotoSize").value = layout.photoSize;
+            document.getElementById("cTextColor").value = layout.textColor;
+          }
+          document.getElementById("saveStatus").style.color = "#10b981";
+          document.getElementById("saveStatus").textContent = "Saved template loaded!";
+        }
+      } catch (e) { console.log(e); }
+    }
+
+    async function saveTemplateToFirestore() {
+      const msg = document.getElementById("saveStatus");
+      msg.style.color = "#2563eb";
+      msg.textContent = "Saving layout...";
+      try {
+        await db.collection("admit_templates").doc(currentSchoolCode).set({
+          schoolCode: currentSchoolCode,
+          template: customTemplateImg || "",
+          layout,
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+        msg.style.color = "#10b981";
+        msg.textContent = "Saved! Your layout will auto-fill next time.";
+      } catch (err) {
+        msg.style.color = "#ef4444";
+        msg.textContent = "Error: " + err.message;
+      }
+    }
+
+    function readTemplateImg(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement("canvas");
+          const maxW = 900;
+          const scale = Math.min(1, maxW / img.width);
+          canvas.width = img.width * scale;
+          canvas.height = img.height * scale;
+          canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+          customTemplateImg = canvas.toDataURL("image/jpeg", 0.78);
+          renderAdmitCard();
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function updateSize() {
+      layout.width = Number(document.getElementById("cWidth").value);
+      layout.fontSize = Number(document.getElementById("cFontSize").value);
+      layout.photoSize = Number(document.getElementById("cPhotoSize").value);
+      layout.textColor = document.getElementById("cTextColor").value;
+      renderAdmitCard();
+    }
 
     async function loadTeachers() {
       const snap = await db.collection("teachers").get();
@@ -244,7 +414,6 @@
       document.getElementById("sFather").value = s.father || "";
       selectedPhoto = s.photo || "";
 
-      // Class-Wise Teacher Signature match (using school.html field names)
       classTeacherName = "Class Teacher";
       classTeacherSign = "";
       const match = allTeachers.find(t =>
@@ -274,6 +443,35 @@
     function addPaper() { papers.push({ date: "", time: "09:00 AM - 12:00 PM", subject: "Subject" }); renderTimetable(); renderAdmitCard(); }
     function removePaper(i) { if (papers.length <= 1) return; papers.splice(i, 1); renderTimetable(); renderAdmitCard(); }
 
+    let activeDrag = null;
+    window.addEventListener("mousemove", (e) => { if (activeDrag) moveDrag(e); });
+    window.addEventListener("touchmove", (e) => { if (activeDrag) moveDrag(e); }, { passive: false });
+    window.addEventListener("mouseup", () => { activeDrag = null; });
+    window.addEventListener("touchend", () => { activeDrag = null; });
+
+    function moveDrag(e) {
+      const canvas = document.getElementById("acDragCanvas");
+      if (!canvas || !activeDrag) return;
+      const rect = canvas.getBoundingClientRect();
+      const pt = e.touches ? e.touches[0] : e;
+      let x = ((pt.clientX - rect.left) / rect.width) * 100;
+      let y = ((pt.clientY - rect.top) / rect.height) * 100;
+      x = Math.max(8, Math.min(92, x));
+      y = Math.max(5, Math.min(90, y));
+      layout[activeDrag.keyX] = Math.round(x * 10) / 10;
+      layout[activeDrag.keyY] = Math.round(y * 10) / 10;
+      activeDrag.el.style.left = layout[activeDrag.keyX] + "%";
+      activeDrag.el.style.top = layout[activeDrag.keyY] + "%";
+    }
+
+    function makeDraggable(elId, keyX, keyY) {
+      const el = document.getElementById(elId);
+      if (!el) return;
+      const start = (e) => { activeDrag = { el, keyX, keyY }; e.preventDefault(); };
+      el.addEventListener("mousedown", start);
+      el.addEventListener("touchstart", start, { passive: false });
+    }
+
     function renderAdmitCard() {
       const primary = document.getElementById("acPrimary").value;
       const exam = document.getElementById("examTitle").value.trim() || "Annual Examination";
@@ -285,13 +483,6 @@
       const sClass = document.getElementById("sClass").value.trim() || "-";
       const sFather = document.getElementById("sFather").value.trim() || "-";
 
-      const logoHtml = schoolProfile.logo ? `<img src="${schoolProfile.logo}" class="ac-logo" alt="Logo" />` : "";
-      const photoHtml = selectedPhoto
-        ? `<img src="${selectedPhoto}" class="ac-photo" alt="Photo" />`
-        : `<div class="ac-photo">Affix Photo</div>`;
-      const pSignHtml = schoolProfile.sign ? `<img src="${schoolProfile.sign}" class="ac-sign-img" alt="Principal Sign" />` : "";
-      const tSignHtml = classTeacherSign ? `<img src="${classTeacherSign}" class="ac-sign-img" alt="Class Teacher Sign" />` : "";
-
       const rows = papers.map((p, i) => `
         <tr>
           <td>${i + 1}</td>
@@ -301,71 +492,104 @@
         </tr>
       `).join("");
 
-      const contactParts = [];
-      if (schoolProfile.phone) contactParts.push("Ph: " + schoolProfile.phone);
-      if (schoolProfile.udise) contactParts.push("UDISE: " + schoolProfile.udise);
+      const cont = document.getElementById("admitContainer");
+      if (designMode === "custom") {
+        const bgHtml = customTemplateImg ? `<img src="${customTemplateImg}" class="ac-bg" />` : "";
+        const ovPhoto = selectedPhoto
+          ? `<img id="dragPhoto" src="${selectedPhoto}" class="draggable ac-ov-photo" style="left:${layout.photoX}%;top:${layout.photoY}%;width:${layout.photoSize}px;height:${Math.round(layout.photoSize * 1.18)}px;" />`
+          : `<div id="dragPhoto" class="draggable ac-ov-photo" style="left:${layout.photoX}%;top:${layout.photoY}%;width:${layout.photoSize}px;height:${Math.round(layout.photoSize * 1.18)}px;">Photo</div>`;
 
-      document.getElementById("admitContainer").innerHTML = `
-        <div class="admit-sheet" style="--ac-primary:${primary};">
-          <div class="ac-hdr">
-            ${logoHtml}
-            <div>
-              <div class="ac-school">${schoolProfile.name || "Scholvenza School"}</div>
-              <div class="ac-addr">${schoolProfile.address || ""} ${contactParts.length ? "• " + contactParts.join(" | ") : ""}</div>
-              <div class="ac-badge">Admit Card • ${exam}</div>
+        cont.innerHTML = `
+          <div class="ac-custom" id="acDragCanvas">
+            ${bgHtml}
+            <div id="dragInfo" class="draggable ac-ov-info" style="left:${layout.infoX}%;top:${layout.infoY}%;width:${Math.min(72, layout.width)}%;font-size:${layout.fontSize}px;color:${layout.textColor};">
+              <div>Name: ${sName}</div><div>Roll/Adm: ${sRoll}</div>
+              <div>Class: ${sClass}</div><div>Father: ${sFather}</div>
+            </div>
+            ${ovPhoto}
+            <table id="dragTable" class="draggable ac-ov-table" style="left:${layout.tableX}%;top:${layout.tableY}%;width:${layout.width}%;font-size:${Math.max(8, layout.fontSize - 1)}px;color:${layout.textColor};">
+              <thead><tr><th>Sr.</th><th>Date</th><th>Timing</th><th>Subject</th></tr></thead>
+              <tbody>${rows}</tbody>
+            </table>
+          </div>
+        `;
+        makeDraggable("dragInfo", "infoX", "infoY");
+        makeDraggable("dragPhoto", "photoX", "photoY");
+        makeDraggable("dragTable", "tableX", "tableY");
+      } else {
+        const logoHtml = schoolProfile.logo ? `<img src="${schoolProfile.logo}" class="ac-logo" alt="Logo" />` : "";
+        const photoHtml = selectedPhoto
+          ? `<img src="${selectedPhoto}" class="ac-photo" alt="Photo" />`
+          : `<div class="ac-photo">Affix Photo</div>`;
+        const pSignHtml = schoolProfile.sign ? `<img src="${schoolProfile.sign}" class="ac-sign-img" alt="Principal Sign" />` : "";
+        const tSignHtml = classTeacherSign ? `<img src="${classTeacherSign}" class="ac-sign-img" alt="Class Teacher Sign" />` : "";
+
+        const contactParts = [];
+        if (schoolProfile.phone) contactParts.push("Ph: " + schoolProfile.phone);
+        if (schoolProfile.udise) contactParts.push("UDISE: " + schoolProfile.udise);
+
+        cont.innerHTML = `
+          <div class="admit-sheet" style="--ac-primary:${primary};">
+            <div class="ac-hdr">
+              ${logoHtml}
+              <div>
+                <div class="ac-school">${schoolProfile.name || "Scholvenza School"}</div>
+                <div class="ac-addr">${schoolProfile.address || ""} ${contactParts.length ? "• " + contactParts.join(" | ") : ""}</div>
+                <div class="ac-badge">Admit Card • ${exam}</div>
+              </div>
+            </div>
+
+            <div class="ac-top-grid">
+              <div class="ac-info">
+                <div>Student: <b>${sName}</b></div>
+                <div>Roll / Adm No: <b>${sRoll}</b></div>
+                <div>Class: <b>${sClass}</b></div>
+                <div>Father: <b>${sFather}</b></div>
+                <div>Session: <b>${schoolProfile.session || "2026-27"}</b></div>
+                <div>Reporting: <b>${repTime}</b></div>
+                <div style="grid-column:1/-1;">Exam Center: <b>${center}</b></div>
+              </div>
+              ${photoHtml}
+            </div>
+
+            <table class="ac-table">
+              <thead>
+                <tr>
+                  <th style="width:36px;">Sr.</th>
+                  <th style="width:92px;">Date</th>
+                  <th>Timing</th>
+                  <th>Subject</th>
+                </tr>
+              </thead>
+              <tbody>${rows}</tbody>
+            </table>
+
+            <div class="ac-rules">
+              <b>Instructions:</b><br/>
+              1. Bring this Admit Card daily to the examination hall.<br/>
+              2. Reach the exam center at least 15 minutes before the reporting time.<br/>
+              3. Electronic gadgets, calculators, and unfair materials are strictly prohibited.
+            </div>
+
+            <div class="ac-signs">
+              <div class="ac-sign-col">
+                ${tSignHtml}
+                <div class="ac-sign-line">${classTeacherName}</div>
+                <div class="ac-sign-sub">Class Teacher</div>
+              </div>
+              <div class="ac-sign-col">
+                <div class="ac-sign-line">Student Sign</div>
+                <div class="ac-sign-sub">&nbsp;</div>
+              </div>
+              <div class="ac-sign-col">
+                ${pSignHtml}
+                <div class="ac-sign-line">${schoolProfile.principal || "Principal"}</div>
+                <div class="ac-sign-sub">Principal</div>
+              </div>
             </div>
           </div>
-
-          <div class="ac-top-grid">
-            <div class="ac-info">
-              <div>Student: <b>${sName}</b></div>
-              <div>Roll / Adm No: <b>${sRoll}</b></div>
-              <div>Class: <b>${sClass}</b></div>
-              <div>Father: <b>${sFather}</b></div>
-              <div>Session: <b>${schoolProfile.session || "2026-27"}</b></div>
-              <div>Reporting: <b>${repTime}</b></div>
-              <div style="grid-column:1/-1;">Exam Center: <b>${center}</b></div>
-            </div>
-            ${photoHtml}
-          </div>
-
-          <table class="ac-table">
-            <thead>
-              <tr>
-                <th style="width:36px;">Sr.</th>
-                <th style="width:92px;">Date</th>
-                <th>Timing</th>
-                <th>Subject</th>
-              </tr>
-            </thead>
-            <tbody>${rows}</tbody>
-          </table>
-
-          <div class="ac-rules">
-            <b>Instructions:</b><br/>
-            1. Bring this Admit Card daily to the examination hall.<br/>
-            2. Reach the exam center at least 15 minutes before the reporting time.<br/>
-            3. Electronic gadgets, calculators, and unfair materials are strictly prohibited.
-          </div>
-
-          <div class="ac-signs">
-            <div class="ac-sign-col">
-              ${tSignHtml}
-              <div class="ac-sign-line">${classTeacherName}</div>
-              <div class="ac-sign-sub">Class Teacher</div>
-            </div>
-            <div class="ac-sign-col">
-              <div class="ac-sign-line">Student Sign</div>
-              <div class="ac-sign-sub">&nbsp;</div>
-            </div>
-            <div class="ac-sign-col">
-              ${pSignHtml}
-              <div class="ac-sign-line">${schoolProfile.principal || "Principal"}</div>
-              <div class="ac-sign-sub">Principal</div>
-            </div>
-          </div>
-        </div>
-      `;
+        `;
+      }
     }
   </script>
 </body>
