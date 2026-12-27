@@ -330,6 +330,7 @@
 
   <!-- TAB 1: COMPLETE DASHBOARD (ALL 10 SECTIONS IN EXACT ORDER) -->
   <div id="dashSection">
+    <div id="schoolExpiryBanner" style="display:none;margin-bottom:12px;padding:12px 14px;border-radius:14px;font-size:12.5px;font-weight:700;line-height:1.45;"></div>
     <div class="hero">
       <div class="hero-left">
         <div class="hero-avatar" id="heroInit">A</div>
@@ -986,6 +987,7 @@
       document.getElementById("heroSchoolName").textContent = s.name;
       document.getElementById("heroInit").textContent = (s.name || "A").charAt(0).toUpperCase();
       applyFeatureLocks(s.features || {});
+      checkSchoolExpiry(s);
     }
     document.getElementById("schoolCode").value = currentSchoolCode;
     document.getElementById("schoolCodeBadge").textContent = "Code: " + currentSchoolCode;
@@ -1653,6 +1655,34 @@
     await db.collection("events").doc(id).delete();
     await loadEvents(); renderFullDashboard();
   }
+function checkSchoolExpiry(s) {
+  const banner = document.getElementById("schoolExpiryBanner");
+  if (!banner || !s.expiryDate) return;
+
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  const exp = new Date(s.expiryDate + "T00:00:00");
+  const days = Math.ceil((exp - today) / (1000 * 60 * 60 * 24));
+
+  if (days <= 0) {
+    banner.style.display = "block";
+    banner.style.background = "#fee2e2";
+    banner.style.color = "#b91c1c";
+    banner.style.border = "1px solid #fca5a5";
+    banner.innerHTML = `⚠️ <b>Plan Expired!</b> Aapka Scholvenza subscription (${s.expiryDate}) expire ho chuka hai. Service continue rakhne ke liye App Admin se turant renewal karwayein.`;
+  } else if (days <= 7) {
+    banner.style.display = "block";
+    banner.style.background = "#ffedd5";
+    banner.style.color = "#c2410c";
+    banner.style.border = "1px solid #fdba74";
+    banner.innerHTML = `⏳ <b>Urgent Renewal Alert!</b> Aapka Scholvenza plan sirf <b>${days} din</b> mein expire hone wala hai (${s.expiryDate}).`;
+  } else if (days <= 30) {
+    banner.style.display = "block";
+    banner.style.background = "#fef3c7";
+    banner.style.color = "#92400e";
+    banner.style.border = "1px solid #fcd34d";
+    banner.innerHTML = `🔔 <b>Renewal Reminder:</b> Aapka Scholvenza ${s.plan || "Pro"} plan <b>${days} din</b> mein expire hoga (${s.expiryDate}).`;
+  }
+}
 
   function logout() { auth.signOut().then(() => window.location.href = "index.html"); }
 </script>

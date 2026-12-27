@@ -362,7 +362,7 @@
     .logout-link { background: none; border: none; color: var(--danger); font-size: 14px; font-weight: 700; cursor: pointer; text-align: left; padding: 4px 0; }
     .ver-row { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); }
     .hidden { display: none !important; }
-    input, textarea { width: 100%; padding: 10px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 13px; margin-bottom: 10px; }
+    input, textarea, select { width: 100%; padding: 10px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 13px; margin-bottom: 10px; }
 
     @media print {
       .topbar, .hero-card, .live-banner, .quick-row, .sec-hdr, .modules-card, .drawer, .drawer-overlay, .back-bar, .no-print, #homeView { display: none !important; }
@@ -388,7 +388,7 @@
       <button class="d-item active" onclick="openModule('home'); toggleDrawer(false)"><span>🏠 Home</span></button>
       <button class="d-item" onclick="openModule('personal'); toggleDrawer(false)"><span>👤 My Profile</span></button>
       <button class="d-item" onclick="openModule('idcard'); toggleDrawer(false)"><span>🪪 Digital ID Card</span></button>
-      <button class="d-item" onclick="openModule('leave'); toggleDrawer(false)"><span>📩 Apply Leave</span></button>
+      <button class="d-item" onclick="openModule('leave'); toggleDrawer(false)"><span>📩 Applications & Leave</span></button>
       <button class="d-item" onclick="changeMyPassword()"><span>🔒 Change Password</span></button>
       <button class="d-item" onclick="openModule('teacher'); toggleDrawer(false)"><span>📞 Contact School</span></button>
       <div class="d-label">SESSION</div>
@@ -442,7 +442,7 @@
     <div class="quick-row">
       <button class="q-action" onclick="openModule('leave')">
         <div class="qa-i" style="background:#fef3c7;">📩</div>
-        <span>Apply Leave</span>
+        <span>Applications & Leave</span>
       </button>
       <button class="q-action" onclick="openModule('report')">
         <div class="qa-i" style="background:#ede9fe;">📊</div>
@@ -553,6 +553,7 @@
     let onlineClassCache = [], onlineExamCache = [], examResultsCache = [], examTimerId = null;
     let activeExam = null, activeExamAnswers = {};
     let currentMod = "home", currentPdView = "menu";
+    let lvPhotoData = "", leavesUnsubscribe = null, initialMyLeavesLoad = true;
 
     document.getElementById("themeToggle").addEventListener("click", (e) => {
       const isDark = document.documentElement.getAttribute("data-theme") === "dark";
@@ -698,15 +699,31 @@
           ? attRows.map(r => `<div class="list-item" style="display:flex;justify-content:space-between;align-items:center;"><b>${r.date}</b><span class="badge ${r.status}">${lbl[r.status] || r.status}</span></div>`).join("")
           : '<p class="empty">No attendance records yet.</p>';
       } else if (mod === "leave") {
-        title.textContent = "Apply Leave";
+        title.textContent = "Applications & Leave";
         const today = new Date().toISOString().split("T")[0];
+        lvPhotoData = "";
         box.innerHTML = `
-          <label style="font-size:11.5px;font-weight:700;color:var(--muted);">Leave Date</label>
+          <label style="font-size:11.5px;font-weight:700;color:var(--muted);">Application Type</label>
+          <select id="lvType">
+            <option value="Leave Application">Leave Application</option>
+            <option value="Medical / Sick Leave">Medical / Sick Leave</option>
+            <option value="Fee Concession Request">Fee Concession Request</option>
+            <option value="General Application">General Application</option>
+          </select>
+          <label style="font-size:11.5px;font-weight:700;color:var(--muted);">Date</label>
           <input type="date" id="lvDate" value="${today}" />
-          <label style="font-size:11.5px;font-weight:700;color:var(--muted);">Reason for Leave</label>
-          <textarea id="lvReason" rows="3" placeholder="e.g. Fever / Family function..."></textarea>
-          <button class="dl-btn" onclick="submitLeaveRequest()">📩 Send Leave Request</button>
-          <p id="lvMsg" style="font-size:12px;text-align:center;margin-top:8px;font-weight:700;"></p>`;
+          <label style="font-size:11.5px;font-weight:700;color:var(--muted);">Reason / Details</label>
+          <textarea id="lvReason" rows="3" placeholder="Application likhein..."></textarea>
+          <label style="font-size:11.5px;font-weight:700;color:var(--muted);">Upload Application Photo (Optional)</label>
+          <input type="file" accept="image/*" onchange="readLeavePhoto(event)" />
+          <img id="lvPhotoPrev" style="width:100%;max-height:170px;object-fit:contain;border-radius:10px;display:none;margin-bottom:10px;border:1px solid var(--border);background:#fff;" />
+          <button class="dl-btn" onclick="submitLeaveRequest()">📩 Submit Application</button>
+          <p id="lvMsg" style="font-size:12px;text-align:center;margin-top:8px;font-weight:700;"></p>
+          <div style="margin-top:16px;">
+            <h4 style="font-size:13.5px;font-weight:800;margin-bottom:6px;">My Submitted Applications</h4>
+            <div id="myLeavesList"><p class="empty">Loading...</p></div>
+          </div>`;
+        listenMyLeaves();
       } else if (mod === "diary") {
         title.textContent = "Assignments & Daily Diary";
         box.innerHTML = diaryCache.length
@@ -767,18 +784,86 @@
       window.scrollTo(0, 0);
     }
 
+    function readLeavePhoto(e) {
+      const file = e.target.files[0];
+      if (!file) { lvPhotoData = ""; return; }
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const c = document.createElement("canvas");
+          const sc = Math.min(1, 700 / img.width);
+          c.width = img.width * sc; c.height = img.height * sc;
+          c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+          lvPhotoData = c.toDataURL("image/jpeg", 0.72);
+          const prev = document.getElementById("lvPhotoPrev");
+          if (prev) { prev.src = lvPhotoData; prev.style.display = "block"; }
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
     async function submitLeaveRequest() {
+      const type = document.getElementById("lvType").value;
       const date = document.getElementById("lvDate").value;
       const reason = document.getElementById("lvReason").value.trim();
       const msg = document.getElementById("lvMsg");
-      if (!date || !reason) { msg.style.color = "#ef4444"; msg.textContent = "Enter date & reason."; return; }
+      if (!date || (!reason && !lvPhotoData)) {
+        msg.style.color = "#ef4444";
+        msg.textContent = "Date aur reason ya application photo zaroor daalein.";
+        return;
+      }
       await db.collection("leave_requests").add({
         schoolCode: student.schoolCode, studentId: student.id, admNo: student.admNo,
         studentName: student.name, class: student.class, section: student.section,
-        date, reason, status: "Pending", createdAt: firebase.firestore.FieldValue.serverTimestamp()
+        type, date, reason, photo: lvPhotoData || "", status: "Pending",
+        createdAt: firebase.firestore.FieldValue.serverTimestamp()
       });
       document.getElementById("lvReason").value = "";
-      msg.style.color = "#13b981"; msg.textContent = "Leave request sent to school!";
+      lvPhotoData = "";
+      const prev = document.getElementById("lvPhotoPrev");
+      if (prev) prev.style.display = "none";
+      msg.style.color = "#13b981";
+      msg.textContent = "Application teacher ko bhej di gayi!";
+    }
+
+    // Real-time listener: jaise hi teacher Approve / Reject karega, parent ko live update aur alert milega
+    function listenMyLeaves() {
+      if (!student) return;
+      if (leavesUnsubscribe) leavesUnsubscribe();
+      initialMyLeavesLoad = true;
+      leavesUnsubscribe = db.collection("leave_requests")
+        .where("schoolCode", "==", student.schoolCode)
+        .where("admNo", "==", student.admNo)
+        .onSnapshot((snap) => {
+          if (!initialMyLeavesLoad) {
+            snap.docChanges().forEach((change) => {
+              if (change.type === "modified") {
+                const d = change.doc.data();
+                if (d.status === "Approved" || d.status === "Rejected") {
+                  alert(`🔔 Application Update!\n${d.type || "Application"} (${d.date}) ab ${d.status} ho gayi hai.`);
+                }
+              }
+            });
+          }
+          initialMyLeavesLoad = false;
+
+          const box = document.getElementById("myLeavesList");
+          if (!box) return;
+          const rows = snap.docs.map(d => d.data()).sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+          box.innerHTML = rows.length
+            ? rows.map(l => `
+                <div class="list-item">
+                  <div style="display:flex;justify-content:space-between;align-items:center;">
+                    <b>${l.type || "Application"} (${l.date})</b>
+                    <span style="font-size:11px;font-weight:800;color:${l.status === 'Approved' ? '#13b981' : l.status === 'Rejected' ? '#ef4444' : '#f59e0b'};">${l.status}</span>
+                  </div>
+                  ${l.reason ? `<p style="font-size:12px;margin-top:4px;color:var(--muted);">${l.reason}</p>` : ""}
+                  ${l.photo ? `<img src="${l.photo}" class="diary-img" style="background:#fff;object-fit:contain;" />` : ""}
+                </div>`).join("")
+            : '<p class="empty">Abhi koi application nahi bheji gayi hai.</p>';
+        }, (err) => console.log("My leaves listener error:", err));
     }
 
     function startOnlineExam(index) {

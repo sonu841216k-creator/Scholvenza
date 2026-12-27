@@ -307,10 +307,10 @@
 
     <div class="card">
       <div class="sec-hdr" style="margin:0 0 8px;">
-        <h3>Student Leave Requests</h3>
+        <h3>Applications & Leave Requests</h3>
         <span class="mini-btn" id="lvCountBadge">0 Pending</span>
       </div>
-      <div id="leaveDashList"><p class="empty">No leave requests from parents yet.</p></div>
+      <div id="leaveDashList"><p class="empty">No applications from parents yet.</p></div>
     </div>
 
     <div class="card">
@@ -589,13 +589,24 @@
   </div>
 </div>
 
+<!-- STUDENT DETAIL MODAL -->
+<div class="modal-bg" id="stDetailModal" onclick="if(event.target===this) this.classList.remove('open')">
+  <div class="modal">
+    <div class="modal-hdr">
+      <h3 id="sdTitle">Student Profile</h3>
+      <button class="close-x" onclick="document.getElementById('stDetailModal').classList.remove('open')">✕</button>
+    </div>
+    <div id="sdBody"></div>
+  </div>
+</div>
+
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="firebase-config.js"></script>
 <script>
   let teacher = null, allStudents = [], filteredAttStudents = [], allAssignments = [], ocCache = [], ttCache = [], leaveCache = [];
-  let asPhotoData = "", currentVerifyId = null;
+  let asPhotoData = "", currentVerifyId = null, initialLeaveLoad = true;
   let examQuestions = [{ q: "", options: ["", "", "", ""], answer: 0 }];
 
   const todayISO = new Date().toISOString().split("T")[0];
@@ -643,7 +654,8 @@
     } else {
       teacher = { name: "Teacher", schoolCode: localStorage.getItem("scholvenza_school_code") || "CP1001" };
     }
-    await Promise.all([loadAllStudents(), loadAssignments(), loadOnlineClasses(), loadTimetable(), loadLeaveRequests(), loadOnlineExams()]);
+    await Promise.all([loadAllStudents(), loadAssignments(), loadOnlineClasses(), loadTimetable(), loadOnlineExams()]);
+    loadLeaveRequests();
     renderExamBuilder();
     renderTodayDashSchedule();
     loadAttendanceList();
@@ -656,30 +668,53 @@
     renderStudentsDir();
   }
 
-  // LEAVE REQUESTS (Synced with Parent Portal)
-  async function loadLeaveRequests() {
-    try {
-      const snap = await db.collection("leave_requests").where("schoolCode", "==", teacher.schoolCode).get();
-      leaveCache = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.date || "").localeCompare(a.date || ""));
-      const pending = leaveCache.filter(l => l.status === "Pending").length;
-      document.getElementById("lvCountBadge").textContent = `${pending} Pending`;
-      const box = document.getElementById("leaveDashList");
-      box.innerHTML = leaveCache.length
-        ? leaveCache.slice(0, 4).map(l => `
-            <div class="act-item">
-              <div class="act-dot" style="background:#fef3c7;">📩</div>
-              <div class="act-body">
-                <b>${l.studentName} (${l.class}-${l.section})</b>
-                <span>${l.date}: ${l.reason} • <b>${l.status}</b></span>
-              </div>
-              ${l.status === "Pending" ? `<button class="btn-sm" style="background:#13b981;color:#fff;" onclick="updateLeave('${l.id}','Approved')">Approve</button>` : ""}
-            </div>`).join("")
-        : '<p class="empty">No leave requests from parents yet.</p>';
-    } catch (e) { console.log(e); }
+  // REAL-TIME APPLICATIONS & LEAVE REQUESTS (WITH LIVE ALERT + PHOTO + APPROVE/REJECT)
+  function loadLeaveRequests() {
+    db.collection("leave_requests")
+      .where("schoolCode", "==", teacher.schoolCode)
+      .onSnapshot((snap) => {
+        if (!initialLeaveLoad) {
+          snap.docChanges().forEach((change) => {
+            if (change.type === "added") {
+              const d = change.doc.data();
+              if (d.status === "Pending") {
+                alert(`🔔 Nayi Application!\n${d.studentName} (${d.class}-${d.section})\n${d.type || "Leave"}: ${d.reason || "Photo uploaded"}`);
+              }
+            }
+          });
+        }
+        initialLeaveLoad = false;
+
+        leaveCache = snap.docs
+          .map(d => ({ id: d.id, ...d.data() }))
+          .sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+
+        const pending = leaveCache.filter(l => l.status === "Pending").length;
+        document.getElementById("lvCountBadge").textContent = `${pending} Pending`;
+
+        const box = document.getElementById("leaveDashList");
+        box.innerHTML = leaveCache.length
+          ? leaveCache.slice(0, 6).map(l => `
+              <div class="item" style="margin-top:8px;">
+                <div style="display:flex;justify-content:space-between;align-items:center;">
+                  <b>${l.studentName} (${l.class}-${l.section})</b>
+                  <span style="font-size:11px;font-weight:800;color:${l.status === 'Approved' ? '#13b981' : l.status === 'Rejected' ? '#ef4444' : '#f59e0b'};">${l.status}</span>
+                </div>
+                <small style="color:var(--muted);">${l.type || "Leave"} • ${l.date}</small>
+                ${l.reason ? `<p style="font-size:12px;margin-top:4px;">${l.reason}</p>` : ""}
+                ${l.photo ? `<img src="${l.photo}" style="width:100%;max-height:190px;object-fit:contain;border-radius:10px;margin-top:6px;border:1px solid var(--border);background:#fff;" />` : ""}
+                ${l.status === "Pending" ? `
+                  <div style="display:flex;gap:6px;margin-top:8px;">
+                    <button class="btn-sm" style="flex:1;background:#13b981;color:#fff;" onclick="updateLeave('${l.id}','Approved')">✓ Approve</button>
+                    <button class="btn-sm" style="flex:1;background:#ef4444;color:#fff;" onclick="updateLeave('${l.id}','Rejected')">✕ Reject</button>
+                  </div>` : ""}
+              </div>`).join("")
+          : '<p class="empty">No applications from parents yet.</p>';
+      }, (err) => console.log("Leave listener error:", err));
   }
+
   async function updateLeave(id, status) {
     await db.collection("leave_requests").doc(id).update({ status });
-    loadLeaveRequests();
   }
 
   function renderTodayDashSchedule() {
@@ -894,17 +929,55 @@
       : '<p class="empty">No timetable added yet.</p>';
   }
 
-  // 6. STUDENTS
+  // 6. STUDENTS DIRECTORY + VIEW DETAILS MODAL
   function renderStudentsDir() {
     const q = document.getElementById("stSearch").value.trim().toLowerCase();
     const list = allStudents.filter(s => (s.name || "").toLowerCase().includes(q) || (s.admNo || "").toLowerCase().includes(q));
     document.getElementById("stDirList").innerHTML = list.length
       ? list.map(s => {
           const pEmail = (s.parentEmail || s.email || "").trim();
-          return `<div class="item" style="display:flex;justify-content:space-between;align-items:center;gap:8px;"><div><b>${s.name}</b> (${s.class}-${s.section})<br/><small style="color:var(--muted);">Adm: ${s.admNo} • Father: ${s.father || "-"} • Ph: ${s.phone || "-"}</small>${pEmail ? `<br/><small style="color:var(--primary);">Email: ${pEmail}</small>` : ""}</div><button onclick="resetParentPassword('${pEmail}', '${(s.name || "").replace(/'/g, "\\'")}')" style="background:#f59e0b;color:#fff;border:none;padding:7px 10px;border-radius:8px;font-size:11px;font-weight:700;cursor:pointer;flex-shrink:0;">Reset Pass</button></div>`;
+          return `
+            <div class="item">
+              <div>
+                <b>${s.name}</b> (${s.class}-${s.section})<br/>
+                <small style="color:var(--muted);">Adm: ${s.admNo} • Roll: ${s.rollNo || "-"} • Ph: ${s.phone || "-"}</small>
+                ${pEmail ? `<br/><small style="color:var(--primary);">Email: ${pEmail}</small>` : ""}
+              </div>
+              <div style="display:flex;gap:6px;margin-top:8px;">
+                <button class="btn-sm" style="flex:1;background:var(--primary);color:#fff;" onclick="openStudentDetailModal('${s.id}')">👁️ View Details</button>
+                <a href="tel:${s.phone || ''}" class="btn-sm" style="background:#13b981;color:#fff;">📞 Call</a>
+                <button class="btn-sm" style="background:#f59e0b;color:#fff;" onclick="resetParentPassword('${pEmail}', '${(s.name || "").replace(/'/g, "\\'")}')">Reset Pass</button>
+              </div>
+            </div>`;
         }).join("")
       : '<p class="empty">No students found.</p>';
   }
+
+  function openStudentDetailModal(id) {
+    const s = allStudents.find(x => x.id === id);
+    if (!s) return;
+    const dob = s.dob ? s.dob.split("-").reverse().join("-") : "-";
+    const init = (s.name || "S").charAt(0).toUpperCase();
+    document.getElementById("sdTitle").textContent = s.name;
+    document.getElementById("sdBody").innerHTML = `
+      <div style="text-align:center;margin-bottom:12px;">
+        ${s.photo ? `<img src="${s.photo}" style="width:72px;height:72px;border-radius:50%;object-fit:cover;border:2px solid var(--primary);" />` : `<div style="width:68px;height:68px;border-radius:50%;background:var(--primary-soft);color:var(--primary);font-size:26px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;">${init}</div>`}
+        <div style="font-size:12px;color:var(--muted);margin-top:4px;font-weight:700;">Class ${s.class}-${s.section} • Roll No: ${s.rollNo || "-"}</div>
+      </div>
+      <div class="item"><b>Admission No:</b> ${s.admNo || "-"}</div>
+      <div class="item"><b>Date of Birth:</b> ${dob} | <b>Gender:</b> ${s.gender || "-"}</div>
+      <div class="item"><b>Blood Group:</b> ${s.bloodGroup || "-"} | <b>House:</b> ${s.house || "-"}</div>
+      <div class="item"><b>PEN Number:</b> ${s.penNumber || "-"} | <b>Apaar ID:</b> ${s.apaarId || "-"}</div>
+      <div class="item"><b>Father's Name:</b> ${s.father || "-"}<br/><b>Mother's Name:</b> ${s.mother || "-"}</div>
+      <div class="item"><b>Contact:</b> ${s.phone || "-"}<br/><b>Email:</b> ${s.parentEmail || "-"}</div>
+      <div class="item"><b>Address:</b> ${s.address || "-"}</div>
+      <div style="display:flex;gap:8px;margin-top:12px;">
+        <a href="tel:${s.phone || ''}" class="btn-sm" style="flex:1;background:#13b981;color:#fff;text-align:center;padding:10px;">📞 Call Parent</a>
+        <button class="btn-sm" style="flex:1;background:#64748b;color:#fff;padding:10px;" onclick="document.getElementById('stDetailModal').classList.remove('open')">Close</button>
+      </div>`;
+    document.getElementById("stDetailModal").classList.add("open");
+  }
+
   async function resetParentPassword(parentEmail, studentName) {
     if (!parentEmail || !parentEmail.includes("@")) { alert(`${studentName} ke record mein Parent Email ID saved nahi hai.`); return; }
     if (!confirm(`${studentName} ke parent (${parentEmail}) ko password reset link bhejna hai?`)) return;
