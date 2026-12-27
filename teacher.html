@@ -12,13 +12,16 @@
       --muted: #64748b;
       --border: #e2e8f0;
       --input-bg: #f8fafc;
-      --primary: #4f46e5;
+      --primary: #5146e5;
       --primary-soft: #eef2ff;
+      --blue: #1688e8;
+      --emerald: #13b981;
+      --amber: #f59e0b;
+      --pink: #ec4899;
+      --coral: #f06445;
       --navy: #0f172a;
-      --success: #10b981;
-      --warn: #f59e0b;
       --danger: #ef4444;
-      --shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
+      --shadow: 0 6px 20px rgba(15, 23, 42, 0.06);
     }
     [data-theme="dark"] {
       --bg: #0b1120;
@@ -30,22 +33,24 @@
       --primary: #6366f1;
       --primary-soft: #1e1b4b;
       --navy: #e2e8f0;
+      --shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
-    body { background: var(--bg); color: var(--text); padding: 12px 12px 80px; transition: 0.2s; }
+    body { background: var(--bg); color: var(--text); padding: 12px 12px 84px; transition: 0.2s; }
     .wrap { max-width: 560px; margin: 0 auto; }
 
+    /* Header */
     header {
       display: flex; justify-content: space-between; align-items: center;
-      background: var(--card); padding: 12px 14px; border-radius: 16px;
-      border: 1px solid var(--border); box-shadow: var(--shadow); margin-bottom: 14px;
+      background: var(--card); padding: 11px 14px; border-radius: 16px;
+      border: 1px solid var(--border); box-shadow: var(--shadow); margin-bottom: 12px;
     }
     .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
     .brand-logo {
-      width: 38px; height: 38px; border-radius: 10px; object-fit: contain;
+      width: 38px; height: 38px; border-radius: 11px; object-fit: contain;
       background: #fff; border: 1px solid var(--border); padding: 2px; flex-shrink: 0;
     }
-    header h2 { font-size: 15px; font-weight: 800; color: var(--navy); }
+    header h2 { font-size: 14.5px; font-weight: 800; color: var(--navy); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     header p { font-size: 11px; color: var(--muted); font-weight: 600; }
     .hdr-actions { display: flex; gap: 6px; }
     .chip-btn {
@@ -57,28 +62,82 @@
       padding: 7px 11px; border-radius: 10px; font-size: 12px; font-weight: 700; cursor: pointer;
     }
 
-    .tabs {
-      display: flex; gap: 6px; margin-bottom: 14px;
-      overflow-x: auto; padding-bottom: 4px; scrollbar-width: none;
+    /* Premium Gradient Teacher Hero */
+    .hero {
+      background: linear-gradient(135deg, #3b30c4, #5146e5, #1688e8);
+      border-radius: 22px; padding: 14px; margin-bottom: 14px; color: #fff;
+      box-shadow: 0 12px 24px rgba(81, 70, 229, 0.25);
     }
-    .tabs::-webkit-scrollbar { display: none; }
-    .tab-btn {
-      flex: 0 0 auto; padding: 10px 12px; border-radius: 11px; border: 1px solid var(--border);
-      background: var(--card); color: var(--text); font-size: 11.5px; font-weight: 700; cursor: pointer;
-      white-space: nowrap;
+    .hero-top {
+      background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.22);
+      border-radius: 16px; padding: 12px; display: flex; align-items: center; gap: 12px;
     }
-    .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .hero-avatar {
+      width: 50px; height: 50px; border-radius: 50%; background: #fff; color: var(--primary);
+      display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 800; flex-shrink: 0;
+    }
+    .hero-info { flex: 1; min-width: 0; }
+    .hero-info h3 { font-size: 15.5px; font-weight: 800; }
+    .hero-info p { font-size: 11.5px; opacity: 0.9; margin-top: 2px; }
+    .hero-tag {
+      background: rgba(255,255,255,0.22); border: 1px solid rgba(255,255,255,0.35);
+      padding: 5px 10px; border-radius: 99px; font-size: 10.5px; font-weight: 800; flex-shrink: 0;
+    }
+    .hero-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; text-align: center; }
+    .h-stat {
+      background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.15);
+      border-radius: 13px; padding: 9px 4px;
+    }
+    .h-stat h4 { font-size: 18px; font-weight: 800; }
+    .h-stat span { font-size: 10.5px; opacity: 0.88; font-weight: 600; }
 
+    /* Section Header */
+    .sec-hdr { display: flex; justify-content: space-between; align-items: center; margin: 14px 2px 8px; }
+    .sec-hdr h3 { font-size: 14.5px; font-weight: 800; color: var(--navy); }
+    .mini-btn {
+      background: var(--primary-soft); color: var(--primary); border: none;
+      padding: 5px 10px; border-radius: 8px; font-size: 11px; font-weight: 700; cursor: pointer;
+    }
+
+    /* 6-Tile Modules Grid */
+    .mod-grid {
+      background: var(--card); border: 1px solid var(--border); border-radius: 20px;
+      padding: 16px 10px 12px; box-shadow: var(--shadow);
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px 8px; margin-bottom: 14px;
+    }
+    .mod-tile {
+      display: flex; flex-direction: column; align-items: center; gap: 6px;
+      background: none; border: none; cursor: pointer; color: var(--text);
+    }
+    .mod-ico {
+      width: 52px; height: 52px; border-radius: 15px; display: flex;
+      align-items: center; justify-content: center; font-size: 22px; position: relative;
+    }
+    .mod-badge {
+      position: absolute; top: -4px; right: -4px; background: var(--coral); color: #fff;
+      font-size: 9px; font-weight: 800; padding: 1px 5px; border-radius: 99px; border: 1.5px solid var(--card);
+    }
+    .mod-tile span { font-size: 11.5px; font-weight: 700; text-align: center; }
+
+    /* Back Bar for Sub-Views */
+    .back-bar { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+    .back-bar button {
+      background: var(--card); border: 1px solid var(--border); color: var(--text);
+      padding: 7px 12px; border-radius: 10px; font-size: 12.5px; font-weight: 700; cursor: pointer;
+    }
+    .back-bar h3 { font-size: 16px; font-weight: 800; color: var(--navy); }
+
+    /* Cards */
     .card {
-      background: var(--card); padding: 15px; border-radius: 16px;
-      border: 1px solid var(--border); box-shadow: var(--shadow); margin-bottom: 14px;
+      background: var(--card); padding: 15px; border-radius: 18px;
+      border: 1px solid var(--border); box-shadow: var(--shadow); margin-bottom: 12px;
     }
     .card h3 { font-size: 14.5px; font-weight: 800; color: var(--navy); margin-bottom: 10px; }
 
     /* Filter Bar */
     .filter-box {
       background: linear-gradient(135deg, #eef2ff, #e0e7ff);
-      border: 1px solid #c7d2fe; border-radius: 16px; padding: 12px; margin-bottom: 14px;
+      border: 1px solid #c7d2fe; border-radius: 16px; padding: 12px; margin-bottom: 12px;
     }
     [data-theme="dark"] .filter-box { background: #1e1b4b; border-color: #312e81; }
     .grid-3 { display: grid; grid-template-columns: 1fr 0.7fr 1.1fr; gap: 8px; }
@@ -98,19 +157,23 @@
       font-weight: 700; cursor: pointer; text-decoration: none; display: inline-block;
     }
 
-    /* Attendance Card */
+    /* Colorful Attendance Card */
     .att-card {
       background: var(--card); border: 1px solid var(--border); border-left: 5px solid var(--primary);
       border-radius: 14px; padding: 12px; margin-bottom: 10px; box-shadow: var(--shadow);
     }
     .att-head { font-size: 13.5px; font-weight: 800; margin-bottom: 10px; color: var(--navy); }
-    .radio-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin-bottom: 10px; }
+    .radio-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; margin-bottom: 9px; }
     .radio-lbl {
       display: flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 700;
       color: var(--text); cursor: pointer; background: var(--input-bg);
-      padding: 6px 4px; border-radius: 8px; border: 1px solid var(--border); justify-content: center;
+      padding: 7px 3px; border-radius: 9px; border: 1.5px solid var(--border); justify-content: center;
     }
-    .radio-lbl input { width: auto; margin: 0; accent-color: var(--primary); }
+    .radio-lbl input { display: none; }
+    .radio-lbl:has(input[value="P"]:checked) { background: #dcfce7; border-color: #13b981; color: #166534; }
+    .radio-lbl:has(input[value="LT"]:checked) { background: #fef3c7; border-color: #f59e0b; color: #92400e; }
+    .radio-lbl:has(input[value="HD"]:checked) { background: #e0f2fe; border-color: #1688e8; color: #075985; }
+    .radio-lbl:has(input[value="A"]:checked) { background: #fee2e2; border-color: #f06445; color: #991b1b; }
     .remark-inp { margin-bottom: 0 !important; font-size: 12px; padding: 8px 10px; }
 
     /* Assignment Card */
@@ -125,25 +188,36 @@
     .assign-actions { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 6px; }
     .verify-btn {
       background: #1e3a8a; color: #fff; border: none; padding: 8px 16px;
-      border-radius: 99px; font-size: 11.5px; font-weight: 800; cursor: pointer; letter-spacing: 0.4px;
+      border-radius: 99px; font-size: 11.5px; font-weight: 800; cursor: pointer;
     }
     .del-icon-btn {
       background: #fee2e2; color: #dc2626; border: none; padding: 7px 11px;
       border-radius: 9px; font-size: 12px; font-weight: 700; cursor: pointer;
     }
 
-    /* Question Builder Box */
-    .q-box {
-      background: var(--input-bg); border: 1px solid var(--border);
-      border-radius: 12px; padding: 12px; margin-bottom: 10px;
+    /* List Row */
+    .act-item {
+      display: flex; align-items: center; gap: 10px;
+      padding: 9px 0; border-bottom: 1px solid var(--border); font-size: 12.5px;
     }
+    .act-item:last-child { border-bottom: none; padding-bottom: 0; }
+    .act-dot {
+      width: 34px; height: 34px; border-radius: 10px; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center; font-size: 16px;
+    }
+    .act-body { flex: 1; min-width: 0; }
+    .act-body b { display: block; color: var(--text); }
+    .act-body span { font-size: 11px; color: var(--muted); }
+
+    /* Question Builder */
+    .q-box { background: var(--input-bg); border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-bottom: 10px; }
     .q-hdr { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; font-size: 12px; font-weight: 800; color: var(--primary); }
 
-    /* Floating Action Button */
+    /* FAB */
     .fab {
       position: fixed; right: 18px; bottom: 20px; width: 54px; height: 54px;
-      border-radius: 50%; background: var(--success); color: #fff; border: none;
-      font-size: 28px; font-weight: 400; box-shadow: 0 8px 20px rgba(16,185,129,0.4);
+      border-radius: 50%; background: var(--emerald); color: #fff; border: none;
+      font-size: 28px; box-shadow: 0 8px 20px rgba(19,185,129,0.4);
       cursor: pointer; display: none; align-items: center; justify-content: center; z-index: 40;
     }
     .fab.show { display: flex; }
@@ -162,13 +236,10 @@
     .modal-hdr h3 { font-size: 15px; font-weight: 800; color: var(--navy); }
     .close-x { background: var(--input-bg); border: 1px solid var(--border); border-radius: 8px; padding: 4px 10px; font-weight: 800; cursor: pointer; }
 
-    .item {
-      background: var(--input-bg); padding: 11px; border-radius: 11px;
-      border: 1px solid var(--border); margin-top: 8px; font-size: 12.5px; line-height: 1.5;
-    }
+    .item { background: var(--input-bg); padding: 11px; border-radius: 11px; border: 1px solid var(--border); margin-top: 8px; font-size: 12.5px; line-height: 1.5; }
     .msg { font-size: 12px; text-align: center; margin-top: 8px; font-weight: 700; min-height: 16px; }
     .hidden { display: none !important; }
-    .empty { font-size: 12.5px; color: var(--muted); text-align: center; padding: 16px 4px; }
+    .empty { font-size: 12.5px; color: var(--muted); text-align: center; padding: 12px 4px; }
   </style>
 </head>
 <body>
@@ -182,22 +253,81 @@
       </div>
     </div>
     <div class="hdr-actions">
+      <button class="chip-btn" onclick="changeMyPassword()">🔒</button>
       <button class="chip-btn" id="themeToggle">🌙</button>
       <button class="logout-btn" onclick="logout()">Logout</button>
     </div>
   </header>
 
-  <div class="tabs">
-    <button class="tab-btn active" id="tabAtt" onclick="switchTab('att')">Attendance</button>
-    <button class="tab-btn" id="tabAssign" onclick="switchTab('assign')">Assignments</button>
-    <button class="tab-btn" id="tabClass" onclick="switchTab('online')">Live Class</button>
-    <button class="tab-btn" id="tabExam" onclick="switchTab('exam')">Online Exam</button>
-    <button class="tab-btn" id="tabTime" onclick="switchTab('time')">Timetable</button>
-    <button class="tab-btn" id="tabStudents" onclick="switchTab('students')">Students</button>
+  <!-- HOME DASHBOARD -->
+  <div id="secHome">
+    <div class="hero">
+      <div class="hero-top">
+        <div class="hero-avatar" id="heroInit">T</div>
+        <div class="hero-info">
+          <h3 id="heroName">Teacher</h3>
+          <p id="heroSub">Loading profile...</p>
+        </div>
+        <span class="hero-tag" id="heroClassTag">ALL</span>
+      </div>
+      <div class="hero-stats">
+        <div class="h-stat"><h4 id="stTotalCnt">0</h4><span>Students</span></div>
+        <div class="h-stat"><h4 id="asTotalCnt">0</h4><span>Assignments</span></div>
+        <div class="h-stat"><h4 id="ocTotalCnt">0</h4><span>Live Classes</span></div>
+      </div>
+    </div>
+
+    <div class="sec-hdr"><h3>Teacher Modules</h3></div>
+    <div class="mod-grid">
+      <button class="mod-tile" onclick="switchTab('att')">
+        <div class="mod-ico" style="background:#dcfce7;">✅</div>
+        <span>Attendance</span>
+      </button>
+      <button class="mod-tile" onclick="switchTab('assign')">
+        <div class="mod-ico" style="background:#fce7f3;">📝<span class="mod-badge hidden" id="mbAsg">0</span></div>
+        <span>Assignments</span>
+      </button>
+      <button class="mod-tile" onclick="switchTab('online')">
+        <div class="mod-ico" style="background:#e0f2fe;">🎥<span class="mod-badge hidden" id="mbOc">0</span></div>
+        <span>Live Class</span>
+      </button>
+      <button class="mod-tile" onclick="switchTab('exam')">
+        <div class="mod-ico" style="background:#fef3c7;">🧪</div>
+        <span>Online Exam</span>
+      </button>
+      <button class="mod-tile" onclick="switchTab('time')">
+        <div class="mod-ico" style="background:#ede9fe;">⏰</div>
+        <span>Timetable</span>
+      </button>
+      <button class="mod-tile" onclick="switchTab('students')">
+        <div class="mod-ico" style="background:#f1f5f9;">🎓</div>
+        <span>Students</span>
+      </button>
+    </div>
+
+    <div class="card">
+      <div class="sec-hdr" style="margin:0 0 8px;">
+        <h3>Student Leave Requests</h3>
+        <span class="mini-btn" id="lvCountBadge">0 Pending</span>
+      </div>
+      <div id="leaveDashList"><p class="empty">No leave requests from parents yet.</p></div>
+    </div>
+
+    <div class="card">
+      <div class="sec-hdr" style="margin:0 0 8px;">
+        <h3>Today's Schedule & Live Class</h3>
+        <button class="mini-btn" onclick="switchTab('online')">+ Schedule</button>
+      </div>
+      <div id="todayDashSchedule"><p class="empty">No classes scheduled for today.</p></div>
+    </div>
   </div>
 
   <!-- TAB 1: ATTENDANCE -->
-  <div id="secAtt">
+  <div id="secAtt" class="hidden">
+    <div class="back-bar">
+      <button onclick="switchTab('home')">← Home</button>
+      <h3>Mark Attendance</h3>
+    </div>
     <div class="filter-box">
       <div class="grid-3">
         <div>
@@ -225,16 +355,23 @@
           <input type="date" id="attDate" />
         </div>
       </div>
-      <button class="btn" onclick="loadAttendanceList()">SEARCH</button>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <button class="btn" onclick="loadAttendanceList()">SEARCH</button>
+        <button class="btn" style="background:#13b981;" onclick="markAllPresent()">✓ All Present</button>
+      </div>
     </div>
 
     <div id="attList"><p class="empty">Select class & date and tap SEARCH.</p></div>
-    <button class="btn hidden" id="saveAttBtn" style="background:#10b981;margin-top:6px;" onclick="saveAttendance()">💾 Save Attendance</button>
+    <button class="btn hidden" id="saveAttBtn" style="background:#13b981;margin-top:6px;" onclick="saveAttendance()">💾 Save Attendance</button>
     <p id="attMsg" class="msg"></p>
   </div>
 
-  <!-- TAB 2: STUDENT ASSIGNMENT -->
+  <!-- TAB 2: ASSIGNMENTS -->
   <div id="secAssign" class="hidden">
+    <div class="back-bar">
+      <button onclick="switchTab('home')">← Home</button>
+      <h3>Assignments & Diary</h3>
+    </div>
     <div class="filter-box">
       <div class="grid-3">
         <div>
@@ -253,13 +390,12 @@
         <div>
           <label>Sec</label>
           <select id="asFltSec">
-            <option value="All">All</option>
-            <option value="A">A</option><option value="B">B</option><option value="C">C</option>
+            <option value="All">All</option><option value="A">A</option><option value="B">B</option><option value="C">C</option>
           </select>
         </div>
         <div>
           <label>Subject</label>
-          <input type="text" id="asFltSub" placeholder="e.g. English" />
+          <input type="text" id="asFltSub" placeholder="e.g. Maths" />
         </div>
       </div>
       <button class="btn" onclick="renderAssignments()">SEARCH</button>
@@ -267,8 +403,12 @@
     <div id="assignList"><p class="empty">Loading assignments...</p></div>
   </div>
 
-  <!-- TAB 3: LIVE ONLINE CLASSES -->
+  <!-- TAB 3: LIVE CLASS -->
   <div id="secOnline" class="hidden">
+    <div class="back-bar">
+      <button onclick="switchTab('home')">← Home</button>
+      <h3>Live Online Classes</h3>
+    </div>
     <div class="card">
       <h3>Schedule Live Class</h3>
       <div class="grid-2">
@@ -293,7 +433,7 @@
         <div><label>Date *</label><input type="date" id="ocDate" /></div>
         <div><label>Time *</label><input type="text" id="ocTime" placeholder="e.g. 10:00 AM" /></div>
       </div>
-      <label>Meeting Link (Google Meet / Zoom / YouTube Live / Jitsi) *</label>
+      <label>Meeting Link (Jitsi / Meet / Zoom) *</label>
       <div style="display:flex;gap:6px;margin-bottom:8px;">
         <input type="url" id="ocLink" placeholder="https://meet.jit.si/..." style="margin-bottom:0;flex:1;" />
         <button type="button" class="btn-sm" style="background:#e0e7ff;color:#3730a3;white-space:nowrap;" onclick="generateJitsiLink()">Auto Jitsi</button>
@@ -301,15 +441,18 @@
       <button class="btn" onclick="publishOnlineClass()">Publish Live Class</button>
       <p id="ocMsg" class="msg"></p>
     </div>
-
     <div class="card">
       <h3>Scheduled Live Classes</h3>
       <div id="ocList"><p class="empty">No online classes scheduled yet.</p></div>
     </div>
   </div>
 
-  <!-- TAB 4: ONLINE EXAM (MCQ BUILDER + RESULTS) -->
+  <!-- TAB 4: ONLINE EXAM -->
   <div id="secExam" class="hidden">
+    <div class="back-bar">
+      <button onclick="switchTab('home')">← Home</button>
+      <h3>Online MCQ Exams</h3>
+    </div>
     <div class="card">
       <h3>Create Online MCQ Exam</h3>
       <div class="grid-2">
@@ -328,15 +471,13 @@
             <option value="Class 11">Class 11</option><option value="Class 12">Class 12</option>
           </select>
         </div>
-        <div><label>Duration (Minutes) *</label><input type="number" id="exDur" value="20" min="1" /></div>
+        <div><label>Duration (Min) *</label><input type="number" id="exDur" value="20" min="1" /></div>
       </div>
-
       <div id="qBuilderList"></div>
       <button class="btn-sm" style="width:100%;background:var(--primary-soft);color:var(--primary);padding:9px;margin-bottom:10px;" onclick="addExamQuestion()">+ Add Question</button>
-      <button class="btn" style="background:#10b981;" onclick="publishOnlineExam()">Publish Online Exam</button>
+      <button class="btn" style="background:#13b981;" onclick="publishOnlineExam()">Publish Online Exam</button>
       <p id="exMsg" class="msg"></p>
     </div>
-
     <div class="card">
       <h3>Published Exams & Results</h3>
       <div id="exList"><p class="empty">No online exams created yet.</p></div>
@@ -345,6 +486,10 @@
 
   <!-- TAB 5: TIMETABLE -->
   <div id="secTime" class="hidden">
+    <div class="back-bar">
+      <button onclick="switchTab('home')">← Home</button>
+      <h3>My Timetable</h3>
+    </div>
     <div class="card">
       <h3>Add Timetable Period</h3>
       <div class="grid-2">
@@ -364,22 +509,25 @@
       <button class="btn" onclick="addTimetable()">Save Period</button>
     </div>
     <div class="card">
-      <h3>My Timetable</h3>
+      <h3>Saved Timetable</h3>
       <div id="ttList"><p class="empty">No timetable added yet.</p></div>
     </div>
   </div>
 
   <!-- TAB 6: STUDENTS DIRECTORY -->
   <div id="secStudents" class="hidden">
+    <div class="back-bar">
+      <button onclick="switchTab('home')">← Home</button>
+      <h3>Students Directory</h3>
+    </div>
     <div class="card">
-      <h3>Class Students</h3>
       <input type="text" id="stSearch" placeholder="Search student name or adm no..." oninput="renderStudentsDir()" />
       <div id="stDirList"><p class="empty">Loading students...</p></div>
     </div>
   </div>
 </div>
 
-<!-- Floating + Button (For Adding Assignment) -->
+<!-- FAB for Assignment -->
 <button class="fab" id="addAssignFab" onclick="openAssignModal()">+</button>
 
 <!-- ADD ASSIGNMENT MODAL -->
@@ -404,11 +552,11 @@
       <div><label>Section</label><input type="text" id="newAsSec" value="A" /></div>
     </div>
     <div class="grid-2">
-      <div><label>Subject *</label><input type="text" id="newAsSub" placeholder="e.g. English" /></div>
+      <div><label>Subject *</label><input type="text" id="newAsSub" placeholder="e.g. Maths" /></div>
       <div><label>Submission Date *</label><input type="date" id="newAsDate" /></div>
     </div>
     <label>Assignment Title *</label>
-    <input type="text" id="newAsTitle" placeholder="e.g. ENG TEST CH-6" />
+    <input type="text" id="newAsTitle" placeholder="e.g. CH-6 PRACTICE SET" />
     <label>Instructions / Details *</label>
     <textarea id="newAsDesc" placeholder="Write homework or assignment details..."></textarea>
     <label>Attachment Photo (Optional)</label>
@@ -426,7 +574,7 @@
       <button class="close-x" onclick="document.getElementById('verifyModal').classList.remove('open')">✕</button>
     </div>
     <div id="verList"></div>
-    <button class="btn" style="margin-top:10px;background:#10b981;" onclick="saveVerifications()">Save Verification Status</button>
+    <button class="btn" style="margin-top:10px;background:#13b981;" onclick="saveVerifications()">Save Verification Status</button>
   </div>
 </div>
 
@@ -446,8 +594,8 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="firebase-config.js"></script>
 <script>
-  let teacher = null, allStudents = [], filteredAttStudents = [], allAssignments = [], asPhotoData = "";
-  let currentVerifyId = null;
+  let teacher = null, allStudents = [], filteredAttStudents = [], allAssignments = [], ocCache = [], ttCache = [], leaveCache = [];
+  let asPhotoData = "", currentVerifyId = null;
   let examQuestions = [{ q: "", options: ["", "", "", ""], answer: 0 }];
 
   const todayISO = new Date().toISOString().split("T")[0];
@@ -461,14 +609,19 @@
     e.target.textContent = isDark ? "🌙" : "☀️";
   });
 
-  function switchTab(tab) {
-    const map = { att: "secAtt", assign: "secAssign", online: "secOnline", exam: "secExam", time: "secTime", students: "secStudents" };
-    const btnMap = { att: "tabAtt", assign: "tabAssign", online: "tabClass", exam: "tabExam", time: "tabTime", students: "tabStudents" };
-    Object.keys(map).forEach(k => {
-      document.getElementById(map[k]).classList.toggle("hidden", k !== tab);
-      document.getElementById(btnMap[k]).classList.toggle("active", k === tab);
-    });
+  // History API Back Button Fix
+  history.replaceState({ tab: "home" }, "", "#home");
+  window.addEventListener("popstate", (e) => {
+    if (e.state && e.state.tab) switchTab(e.state.tab, true);
+    else switchTab("home", true);
+  });
+
+  function switchTab(tab, fromPop = false) {
+    const map = { home: "secHome", att: "secAtt", assign: "secAssign", online: "secOnline", exam: "secExam", time: "secTime", students: "secStudents" };
+    Object.keys(map).forEach(k => document.getElementById(map[k]).classList.toggle("hidden", k !== tab));
     document.getElementById("addAssignFab").classList.toggle("show", tab === "assign");
+    if (!fromPop) history.pushState({ tab }, "", "#" + tab);
+    window.scrollTo(0, 0);
   }
 
   auth.onAuthStateChanged(async (user) => {
@@ -478,57 +631,87 @@
       teacher = { id: snap.docs[0].id, ...snap.docs[0].data() };
       document.getElementById("tNameHdr").textContent = teacher.name;
       document.getElementById("tMetaHdr").textContent = `${teacher.subject || "Teacher"} • Code: ${teacher.schoolCode}`;
+      document.getElementById("heroName").textContent = teacher.name;
+      document.getElementById("heroInit").textContent = (teacher.name || "T").charAt(0).toUpperCase();
+      document.getElementById("heroSub").textContent = `${teacher.subject || "Teacher"} • Code: ${teacher.schoolCode}`;
+      document.getElementById("heroClassTag").textContent = teacher.assignedClass && teacher.assignedClass !== "All" ? `${teacher.assignedClass}-${teacher.assignedSection || "A"}` : "ALL";
       if (teacher.assignedClass && teacher.assignedClass !== "All") {
         ["attClass", "asFltClass", "newAsClass", "ocClass", "exClass"].forEach(id => {
-          const el = document.getElementById(id);
-          if (el) el.value = teacher.assignedClass;
+          const el = document.getElementById(id); if (el) el.value = teacher.assignedClass;
         });
       }
     } else {
       teacher = { name: "Teacher", schoolCode: localStorage.getItem("scholvenza_school_code") || "CP1001" };
     }
-    await loadAllStudents();
-    loadAttendanceList();
-    loadAssignments();
-    loadOnlineClasses();
+    await Promise.all([loadAllStudents(), loadAssignments(), loadOnlineClasses(), loadTimetable(), loadLeaveRequests(), loadOnlineExams()]);
     renderExamBuilder();
-    loadOnlineExams();
-    loadTimetable();
+    renderTodayDashSchedule();
+    loadAttendanceList();
   });
 
   async function loadAllStudents() {
     const snap = await db.collection("students").where("schoolCode", "==", teacher.schoolCode).get();
-    allStudents = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-    allStudents.sort((a, b) => (a.admNo || "").localeCompare(b.admNo || ""));
+    allStudents = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (a.admNo || "").localeCompare(b.admNo || ""));
+    document.getElementById("stTotalCnt").textContent = allStudents.length;
     renderStudentsDir();
   }
 
+  // LEAVE REQUESTS (Synced with Parent Portal)
+  async function loadLeaveRequests() {
+    try {
+      const snap = await db.collection("leave_requests").where("schoolCode", "==", teacher.schoolCode).get();
+      leaveCache = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+      const pending = leaveCache.filter(l => l.status === "Pending").length;
+      document.getElementById("lvCountBadge").textContent = `${pending} Pending`;
+      const box = document.getElementById("leaveDashList");
+      box.innerHTML = leaveCache.length
+        ? leaveCache.slice(0, 4).map(l => `
+            <div class="act-item">
+              <div class="act-dot" style="background:#fef3c7;">📩</div>
+              <div class="act-body">
+                <b>${l.studentName} (${l.class}-${l.section})</b>
+                <span>${l.date}: ${l.reason} • <b>${l.status}</b></span>
+              </div>
+              ${l.status === "Pending" ? `<button class="btn-sm" style="background:#13b981;color:#fff;" onclick="updateLeave('${l.id}','Approved')">Approve</button>` : ""}
+            </div>`).join("")
+        : '<p class="empty">No leave requests from parents yet.</p>';
+    } catch (e) { console.log(e); }
+  }
+  async function updateLeave(id, status) {
+    await db.collection("leave_requests").doc(id).update({ status });
+    loadLeaveRequests();
+  }
+
+  function renderTodayDashSchedule() {
+    const box = document.getElementById("todayDashSchedule");
+    const items = [];
+    ocCache.slice(0, 2).forEach(c => items.push(`<div class="act-item"><div class="act-dot" style="background:#dcfce7;">🎥</div><div class="act-body"><b>Live: ${c.subject} – ${c.topic}</b><span>${c.class}-${c.section} • ${c.date} at ${c.time}</span></div><a href="${c.meetLink}" target="_blank" class="btn-sm" style="background:#13b981;color:#fff;">Start</a></div>`));
+    const days = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+    const todayDay = days[new Date().getDay()];
+    ttCache.filter(t => (t.day || "").toLowerCase() === todayDay.toLowerCase()).slice(0, 3)
+      .forEach(t => items.push(`<div class="act-item"><div class="act-dot" style="background:#ede9fe;">⏰</div><div class="act-body"><b>${t.subject} (${t.class || "All"})</b><span>${t.time}</span></div></div>`));
+    box.innerHTML = items.length ? items.join("") : `<p class="empty">No classes scheduled for ${todayDay}.</p>`;
+  }
+
   // 1. ATTENDANCE
+  function markAllPresent() {
+    document.querySelectorAll('input[type="radio"][value="P"]').forEach(r => r.checked = true);
+  }
   async function loadAttendanceList() {
     const cls = document.getElementById("attClass").value;
     const sec = document.getElementById("attSec").value;
     const date = document.getElementById("attDate").value;
-
-    filteredAttStudents = allStudents.filter(s =>
-      (cls === "All" || s.class === cls) && (sec === "All" || (s.section || "A").toUpperCase() === sec)
-    );
-
+    filteredAttStudents = allStudents.filter(s => (cls === "All" || s.class === cls) && (sec === "All" || (s.section || "A").toUpperCase() === sec));
     const box = document.getElementById("attList");
     const saveBtn = document.getElementById("saveAttBtn");
-    if (!filteredAttStudents.length) {
-      box.innerHTML = '<p class="empty">No students found for this class/section.</p>';
-      saveBtn.classList.add("hidden");
-      return;
-    }
+    if (!filteredAttStudents.length) { box.innerHTML = '<p class="empty">No students found for this class/section.</p>'; saveBtn.classList.add("hidden"); return; }
 
     const docId = `${teacher.schoolCode}_${date}_${cls}_${sec}`.replace(/\s+/g, "_");
     const existing = await db.collection("attendance").doc(docId).get();
     const savedRec = existing.exists ? (existing.data().records || {}) : {};
     const savedRem = existing.exists ? (existing.data().remarks || {}) : {};
-
     box.innerHTML = filteredAttStudents.map((s, idx) => {
-      const st = savedRec[s.id] || "P";
-      const rem = savedRem[s.id] || "";
+      const st = savedRec[s.id] || "P"; const rem = savedRem[s.id] || "";
       return `
         <div class="att-card">
           <div class="att-head">Roll ${s.rollNo || idx + 1}: ${s.name.toUpperCase()}</div>
@@ -543,207 +726,111 @@
     }).join("");
     saveBtn.classList.remove("hidden");
   }
-
   async function saveAttendance() {
-    const cls = document.getElementById("attClass").value;
-    const sec = document.getElementById("attSec").value;
-    const date = document.getElementById("attDate").value;
-    const msg = document.getElementById("attMsg");
-    const records = {}, remarks = {};
-
+    const cls = document.getElementById("attClass").value, sec = document.getElementById("attSec").value, date = document.getElementById("attDate").value;
+    const msg = document.getElementById("attMsg"), records = {}, remarks = {};
     filteredAttStudents.forEach(s => {
       const sel = document.querySelector(`input[name="att_${s.id}"]:checked`);
       records[s.id] = sel ? sel.value : "P";
-      const rVal = document.getElementById(`rem_${s.id}`).value.trim();
-      if (rVal) remarks[s.id] = rVal;
+      const rVal = document.getElementById(`rem_${s.id}`).value.trim(); if (rVal) remarks[s.id] = rVal;
     });
-
     const docId = `${teacher.schoolCode}_${date}_${cls}_${sec}`.replace(/\s+/g, "_");
-    await db.collection("attendance").doc(docId).set({
-      schoolCode: teacher.schoolCode, class: cls, section: sec, date,
-      records, remarks, updatedBy: teacher.name,
-      updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-    });
-    msg.style.color = "#10b981";
-    msg.textContent = "Attendance saved successfully!";
+    await db.collection("attendance").doc(docId).set({ schoolCode: teacher.schoolCode, class: cls, section: sec, date, records, remarks, updatedBy: teacher.name, updatedAt: firebase.firestore.FieldValue.serverTimestamp() });
+    msg.style.color = "#13b981"; msg.textContent = "Attendance saved successfully!";
     setTimeout(() => msg.textContent = "", 3000);
   }
 
   // 2. ASSIGNMENTS
   function openAssignModal() { document.getElementById("assignModal").classList.add("open"); }
   function closeAssignModal() { document.getElementById("assignModal").classList.remove("open"); }
-
   function readAssignPhoto(e) {
     const file = e.target.files[0]; if (!file) { asPhotoData = ""; return; }
     const reader = new FileReader();
     reader.onload = () => {
       const img = new Image();
       img.onload = () => {
-        const c = document.createElement("canvas");
-        const sc = Math.min(1, 700 / img.width);
+        const c = document.createElement("canvas"); const sc = Math.min(1, 700 / img.width);
         c.width = img.width * sc; c.height = img.height * sc;
         c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
         asPhotoData = c.toDataURL("image/jpeg", 0.72);
-      };
-      img.src = reader.result;
-    };
-    reader.readAsDataURL(file);
+      }; img.src = reader.result;
+    }; reader.readAsDataURL(file);
   }
-
   async function publishAssignment() {
     const msg = document.getElementById("asMsg");
-    const cls = document.getElementById("newAsClass").value;
-    const section = document.getElementById("newAsSec").value.trim().toUpperCase() || "A";
-    const subject = document.getElementById("newAsSub").value.trim();
-    const date = document.getElementById("newAsDate").value;
-    const title = document.getElementById("newAsTitle").value.trim();
-    const content = document.getElementById("newAsDesc").value.trim();
-    if (!subject || !title || !content) {
-      msg.style.color = "#ef4444"; msg.textContent = "Fill subject, title & details."; return;
-    }
-    await db.collection("diary").add({
-      schoolCode: teacher.schoolCode, class: cls, section, subject, date,
-      title, content, photo: asPhotoData || "", teacherName: teacher.name,
-      verified: {}, createdAt: firebase.firestore.FieldValue.serverTimestamp()
-    });
-    document.getElementById("newAsTitle").value = "";
-    document.getElementById("newAsDesc").value = "";
-    asPhotoData = "";
-    closeAssignModal();
-    loadAssignments();
+    const cls = document.getElementById("newAsClass").value, section = document.getElementById("newAsSec").value.trim().toUpperCase() || "A";
+    const subject = document.getElementById("newAsSub").value.trim(), date = document.getElementById("newAsDate").value;
+    const title = document.getElementById("newAsTitle").value.trim(), content = document.getElementById("newAsDesc").value.trim();
+    if (!subject || !title || !content) { msg.style.color = "#ef4444"; msg.textContent = "Fill subject, title & details."; return; }
+    await db.collection("diary").add({ schoolCode: teacher.schoolCode, class: cls, section, subject, date, title, content, photo: asPhotoData || "", teacherName: teacher.name, verified: {}, createdAt: firebase.firestore.FieldValue.serverTimestamp() });
+    document.getElementById("newAsTitle").value = ""; document.getElementById("newAsDesc").value = ""; asPhotoData = "";
+    closeAssignModal(); loadAssignments();
   }
-
   async function loadAssignments() {
     const snap = await db.collection("diary").orderBy("createdAt", "desc").get();
     allAssignments = snap.docs.map(d => ({ id: d.id, ...d.data() })).filter(d => d.schoolCode === teacher.schoolCode);
+    document.getElementById("asTotalCnt").textContent = allAssignments.length;
+    if (allAssignments.length) { const b = document.getElementById("mbAsg"); b.textContent = allAssignments.length; b.classList.remove("hidden"); }
     renderAssignments();
   }
-
   function renderAssignments() {
-    const cls = document.getElementById("asFltClass").value;
-    const sec = document.getElementById("asFltSec").value;
-    const sub = document.getElementById("asFltSub").value.trim().toLowerCase();
-
-    const list = allAssignments.filter(a =>
-      (cls === "All" || a.class === cls) &&
-      (sec === "All" || (a.section || "A").toUpperCase() === sec) &&
-      (!sub || (a.subject || "").toLowerCase().includes(sub))
-    );
-
+    const cls = document.getElementById("asFltClass").value, sec = document.getElementById("asFltSec").value, sub = document.getElementById("asFltSub").value.trim().toLowerCase();
+    const list = allAssignments.filter(a => (cls === "All" || a.class === cls) && (sec === "All" || (a.section || "A").toUpperCase() === sec) && (!sub || (a.subject || "").toLowerCase().includes(sub)));
     const box = document.getElementById("assignList");
     if (!list.length) { box.innerHTML = '<p class="empty">No assignments found. Tap + to create one.</p>'; return; }
-
-    box.innerHTML = list.map(a => `
-      <div class="assign-card">
-        <div class="assign-title">${a.title || a.subject}</div>
-        <div class="assign-sub">Submissable date: ${a.date} • ${a.class}-${a.section || "A"} (${a.subject})</div>
-        <div class="assign-desc">${a.content}</div>
-        ${a.photo ? `<img src="${a.photo}" class="assign-img" />` : ""}
-        <div class="assign-actions">
-          <button class="del-icon-btn" onclick="deleteAssignment('${a.id}')">🗑 Delete</button>
-          <button class="verify-btn" onclick="openVerifyModal('${a.id}')">VERIFICATION</button>
-        </div>
-      </div>`).join("");
+    box.innerHTML = list.map(a => `<div class="assign-card"><div class="assign-title">${a.title || a.subject}</div><div class="assign-sub">Due: ${a.date} • ${a.class}-${a.section || "A"} (${a.subject})</div><div class="assign-desc">${a.content}</div>${a.photo ? `<img src="${a.photo}" class="assign-img" />` : ""}<div class="assign-actions"><button class="del-icon-btn" onclick="deleteAssignment('${a.id}')">🗑 Delete</button><button class="verify-btn" onclick="openVerifyModal('${a.id}')">VERIFICATION</button></div></div>`).join("");
   }
-
-  async function deleteAssignment(id) {
-    if (!confirm("Delete this assignment?")) return;
-    await db.collection("diary").doc(id).delete();
-    loadAssignments();
-  }
-
+  async function deleteAssignment(id) { if (!confirm("Delete this assignment?")) return; await db.collection("diary").doc(id).delete(); loadAssignments(); }
   function openVerifyModal(id) {
-    const asg = allAssignments.find(a => a.id === id);
-    if (!asg) return;
-    currentVerifyId = id;
-    document.getElementById("verTitle").textContent = `Verify: ${asg.title || asg.subject}`;
-    const verMap = asg.verified || {};
-    const clsStudents = allStudents.filter(s => s.class === asg.class);
+    const asg = allAssignments.find(a => a.id === id); if (!asg) return;
+    currentVerifyId = id; document.getElementById("verTitle").textContent = `Verify: ${asg.title || asg.subject}`;
+    const verMap = asg.verified || {}, clsStudents = allStudents.filter(s => s.class === asg.class);
     document.getElementById("verList").innerHTML = clsStudents.length
-      ? clsStudents.map(s => `
-          <label class="item" style="display:flex;justify-content:space-between;align-items:center;cursor:pointer;">
-            <span><b>${s.name}</b> (${s.admNo})</span>
-            <input type="checkbox" class="ver-chk" data-id="${s.id}" ${verMap[s.id] ? "checked" : ""} style="width:18px;height:18px;margin:0;accent-color:#10b981;" />
-          </label>`).join("")
+      ? clsStudents.map(s => `<label class="item" style="display:flex;justify-content:space-between;align-items:center;cursor:pointer;"><span><b>${s.name}</b> (${s.admNo})</span><input type="checkbox" class="ver-chk" data-id="${s.id}" ${verMap[s.id] ? "checked" : ""} style="width:18px;height:18px;margin:0;accent-color:#13b981;" /></label>`).join("")
       : '<p class="empty">No students in this class.</p>';
     document.getElementById("verifyModal").classList.add("open");
   }
-
   async function saveVerifications() {
-    if (!currentVerifyId) return;
-    const verified = {};
-    document.querySelectorAll(".ver-chk").forEach(chk => {
-      if (chk.checked) verified[chk.dataset.id] = true;
-    });
+    if (!currentVerifyId) return; const verified = {};
+    document.querySelectorAll(".ver-chk").forEach(chk => { if (chk.checked) verified[chk.dataset.id] = true; });
     await db.collection("diary").doc(currentVerifyId).update({ verified });
-    document.getElementById("verifyModal").classList.remove("open");
-    loadAssignments();
+    document.getElementById("verifyModal").classList.remove("open"); loadAssignments();
   }
 
-  // 3. LIVE ONLINE CLASSES
+  // 3. LIVE CLASS
   function generateJitsiLink() {
     const cls = (document.getElementById("ocClass").value || "class").replace(/\s+/g, "").toLowerCase();
     const sub = (document.getElementById("ocSub").value.trim() || "live").replace(/\W+/g, "").toLowerCase();
-    const room = `scholvenza-${teacher.schoolCode.toLowerCase()}-${cls}-${sub}-${Math.floor(100 + Math.random() * 900)}`;
-    document.getElementById("ocLink").value = `https://meet.jit.si/${room}`;
+    document.getElementById("ocLink").value = `https://meet.jit.si/scholvenza-${teacher.schoolCode.toLowerCase()}-${cls}-${sub}-${Math.floor(100 + Math.random() * 900)}`;
   }
-
   async function publishOnlineClass() {
     const msg = document.getElementById("ocMsg");
-    const cls = document.getElementById("ocClass").value;
-    const section = document.getElementById("ocSec").value.trim().toUpperCase() || "A";
-    const subject = document.getElementById("ocSub").value.trim();
-    const topic = document.getElementById("ocTopic").value.trim();
-    const date = document.getElementById("ocDate").value;
-    const time = document.getElementById("ocTime").value.trim();
-    const meetLink = document.getElementById("ocLink").value.trim();
-    if (!subject || !topic || !date || !time || !meetLink) {
-      msg.style.color = "#ef4444"; msg.textContent = "Fill all required fields & meeting link."; return;
-    }
-    await db.collection("online_classes").add({
-      schoolCode: teacher.schoolCode, class: cls, section, subject, topic,
-      date, time, meetLink, teacherName: teacher.name,
-      createdAt: firebase.firestore.FieldValue.serverTimestamp()
-    });
-    msg.style.color = "#10b981"; msg.textContent = "Live class published!";
-    document.getElementById("ocSub").value = "";
-    document.getElementById("ocTopic").value = "";
-    document.getElementById("ocLink").value = "";
-    loadOnlineClasses();
+    const cls = document.getElementById("ocClass").value, section = document.getElementById("ocSec").value.trim().toUpperCase() || "A";
+    const subject = document.getElementById("ocSub").value.trim(), topic = document.getElementById("ocTopic").value.trim();
+    const date = document.getElementById("ocDate").value, time = document.getElementById("ocTime").value.trim(), meetLink = document.getElementById("ocLink").value.trim();
+    if (!subject || !topic || !date || !time || !meetLink) { msg.style.color = "#ef4444"; msg.textContent = "Fill all required fields & meeting link."; return; }
+    await db.collection("online_classes").add({ schoolCode: teacher.schoolCode, class: cls, section, subject, topic, date, time, meetLink, teacherName: teacher.name, createdAt: firebase.firestore.FieldValue.serverTimestamp() });
+    msg.style.color = "#13b981"; msg.textContent = "Live class published!";
+    document.getElementById("ocSub").value = ""; document.getElementById("ocTopic").value = ""; document.getElementById("ocLink").value = "";
+    await loadOnlineClasses(); renderTodayDashSchedule();
   }
-
   async function loadOnlineClasses() {
     const snap = await db.collection("online_classes").where("schoolCode", "==", teacher.schoolCode).get();
-    const list = snap.docs.map(d => ({ id: d.id, ...d.data() }))
-      .sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+    ocCache = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+    document.getElementById("ocTotalCnt").textContent = ocCache.length;
+    if (ocCache.length) { const b = document.getElementById("mbOc"); b.textContent = ocCache.length; b.classList.remove("hidden"); }
     const box = document.getElementById("ocList");
-    if (!list.length) { box.innerHTML = '<p class="empty">No online classes scheduled yet.</p>'; return; }
-    box.innerHTML = list.map(c => `
-      <div class="item">
-        <b>${c.subject} – ${c.topic}</b><br/>
-        <small style="color:var(--muted);">${c.class}-${c.section} • ${c.date} at ${c.time}</small>
-        <div style="display:flex;gap:6px;margin-top:8px;">
-          <a href="${c.meetLink}" target="_blank" class="btn-sm" style="background:#10b981;color:#fff;">🎥 Start Class</a>
-          <button class="del-icon-btn" onclick="deleteOnlineClass('${c.id}')">Delete</button>
-        </div>
-      </div>`).join("");
+    box.innerHTML = ocCache.length
+      ? ocCache.map(c => `<div class="item"><b>${c.subject} – ${c.topic}</b><br/><small style="color:var(--muted);">${c.class}-${c.section} • ${c.date} at ${c.time}</small><div style="display:flex;gap:6px;margin-top:8px;"><a href="${c.meetLink}" target="_blank" class="btn-sm" style="background:#13b981;color:#fff;">🎥 Start Class</a><button class="del-icon-btn" onclick="deleteOnlineClass('${c.id}')">Delete</button></div></div>`).join("")
+      : '<p class="empty">No online classes scheduled yet.</p>';
   }
+  async function deleteOnlineClass(id) { if (!confirm("Delete this class?")) return; await db.collection("online_classes").doc(id).delete(); await loadOnlineClasses(); renderTodayDashSchedule(); }
 
-  async function deleteOnlineClass(id) {
-    if (!confirm("Delete this scheduled class?")) return;
-    await db.collection("online_classes").doc(id).delete();
-    loadOnlineClasses();
-  }
-
-  // 4. ONLINE EXAM BUILDER (MCQ)
+  // 4. ONLINE EXAM
   function renderExamBuilder() {
-    const box = document.getElementById("qBuilderList");
-    box.innerHTML = examQuestions.map((item, idx) => `
+    document.getElementById("qBuilderList").innerHTML = examQuestions.map((item, idx) => `
       <div class="q-box">
-        <div class="q-hdr">
-          <span>Question ${idx + 1}</span>
-          ${examQuestions.length > 1 ? `<button onclick="removeExamQ(${idx})" style="background:none;border:none;color:#ef4444;font-weight:800;cursor:pointer;">Remove</button>` : ""}
-        </div>
+        <div class="q-hdr"><span>Question ${idx + 1}</span>${examQuestions.length > 1 ? `<button onclick="removeExamQ(${idx})" style="background:none;border:none;color:#ef4444;font-weight:800;cursor:pointer;">Remove</button>` : ""}</div>
         <input type="text" value="${item.q}" placeholder="Type question here..." oninput="examQuestions[${idx}].q=this.value" />
         <div class="grid-2">
           <input type="text" value="${item.options[0]}" placeholder="Option A" oninput="examQuestions[${idx}].options[0]=this.value" />
@@ -753,160 +840,83 @@
         </div>
         <label>Correct Answer</label>
         <select onchange="examQuestions[${idx}].answer=Number(this.value)">
-          <option value="0" ${item.answer === 0 ? "selected" : ""}>Option A</option>
-          <option value="1" ${item.answer === 1 ? "selected" : ""}>Option B</option>
-          <option value="2" ${item.answer === 2 ? "selected" : ""}>Option C</option>
-          <option value="3" ${item.answer === 3 ? "selected" : ""}>Option D</option>
+          <option value="0" ${item.answer === 0 ? "selected" : ""}>Option A</option><option value="1" ${item.answer === 1 ? "selected" : ""}>Option B</option>
+          <option value="2" ${item.answer === 2 ? "selected" : ""}>Option C</option><option value="3" ${item.answer === 3 ? "selected" : ""}>Option D</option>
         </select>
-      </div>
-    `).join("");
+      </div>`).join("");
   }
-
-  function addExamQuestion() {
-    examQuestions.push({ q: "", options: ["", "", "", ""], answer: 0 });
-    renderExamBuilder();
-  }
-
-  function removeExamQ(idx) {
-    examQuestions.splice(idx, 1);
-    renderExamBuilder();
-  }
-
+  function addExamQuestion() { examQuestions.push({ q: "", options: ["", "", "", ""], answer: 0 }); renderExamBuilder(); }
+  function removeExamQ(idx) { examQuestions.splice(idx, 1); renderExamBuilder(); }
   async function publishOnlineExam() {
     const msg = document.getElementById("exMsg");
-    const title = document.getElementById("exTitle").value.trim();
-    const subject = document.getElementById("exSub").value.trim();
-    const cls = document.getElementById("exClass").value;
-    const duration = Number(document.getElementById("exDur").value) || 20;
+    const title = document.getElementById("exTitle").value.trim(), subject = document.getElementById("exSub").value.trim();
+    const cls = document.getElementById("exClass").value, duration = Number(document.getElementById("exDur").value) || 20;
     const validQs = examQuestions.filter(x => x.q.trim() && x.options[0].trim() && x.options[1].trim());
-    if (!title || !subject || !validQs.length) {
-      msg.style.color = "#ef4444"; msg.textContent = "Enter exam title, subject & at least 1 complete question."; return;
-    }
-    await db.collection("online_exams").add({
-      schoolCode: teacher.schoolCode, title, subject, class: cls, duration,
-      questions: validQs, teacherName: teacher.name, active: true,
-      createdAt: firebase.firestore.FieldValue.serverTimestamp()
-    });
-    msg.style.color = "#10b981"; msg.textContent = "Online Exam published!";
-    document.getElementById("exTitle").value = "";
-    document.getElementById("exSub").value = "";
-    examQuestions = [{ q: "", options: ["", "", "", ""], answer: 0 }];
-    renderExamBuilder();
-    loadOnlineExams();
+    if (!title || !subject || !validQs.length) { msg.style.color = "#ef4444"; msg.textContent = "Enter exam title, subject & at least 1 question."; return; }
+    await db.collection("online_exams").add({ schoolCode: teacher.schoolCode, title, subject, class: cls, duration, questions: validQs, teacherName: teacher.name, active: true, createdAt: firebase.firestore.FieldValue.serverTimestamp() });
+    msg.style.color = "#13b981"; msg.textContent = "Online Exam published!";
+    document.getElementById("exTitle").value = ""; document.getElementById("exSub").value = "";
+    examQuestions = [{ q: "", options: ["", "", "", ""], answer: 0 }]; renderExamBuilder(); loadOnlineExams();
   }
-
   async function loadOnlineExams() {
     const snap = await db.collection("online_exams").where("schoolCode", "==", teacher.schoolCode).get();
     const list = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-    const box = document.getElementById("exList");
-    if (!list.length) { box.innerHTML = '<p class="empty">No online exams created yet.</p>'; return; }
-    box.innerHTML = list.map(ex => `
-      <div class="item">
-        <b>${ex.title}</b> (${ex.subject})<br/>
-        <small style="color:var(--muted);">${ex.class} • ${(ex.questions || []).length} Qs • ${ex.duration} min</small>
-        <div style="display:flex;gap:6px;margin-top:8px;">
-          <button class="btn-sm" style="background:var(--primary);color:#fff;" onclick="viewExamResults('${ex.id}', '${ex.title.replace(/'/g, "\\'")}')">View Results</button>
-          <button class="del-icon-btn" onclick="deleteOnlineExam('${ex.id}')">Delete</button>
-        </div>
-      </div>`).join("");
+    document.getElementById("exList").innerHTML = list.length
+      ? list.map(ex => `<div class="item"><b>${ex.title}</b> (${ex.subject})<br/><small style="color:var(--muted);">${ex.class} • ${(ex.questions || []).length} Qs • ${ex.duration} min</small><div style="display:flex;gap:6px;margin-top:8px;"><button class="btn-sm" style="background:var(--primary);color:#fff;" onclick="viewExamResults('${ex.id}', '${ex.title.replace(/'/g, "\\'")}')">View Results</button><button class="del-icon-btn" onclick="deleteOnlineExam('${ex.id}')">Delete</button></div></div>`).join("")
+      : '<p class="empty">No online exams created yet.</p>';
   }
-
   async function viewExamResults(examId, title) {
     document.getElementById("resModalTitle").textContent = `Results: ${title}`;
-    const body = document.getElementById("resModalBody");
-    body.innerHTML = '<p class="empty">Loading results...</p>';
+    const body = document.getElementById("resModalBody"); body.innerHTML = '<p class="empty">Loading...</p>';
     document.getElementById("resModal").classList.add("open");
     const snap = await db.collection("exam_results").where("schoolCode", "==", teacher.schoolCode).where("examId", "==", examId).get();
     const rows = snap.docs.map(d => d.data());
     body.innerHTML = rows.length
-      ? rows.map(r => `<div class="item" style="display:flex;justify-content:space-between;align-items:center;"><div><b>${r.studentName}</b><br/><small style="color:var(--muted);">Adm: ${r.admNo}</small></div><b style="color:var(--success);font-size:15px;">${r.score} / ${r.total}</b></div>`).join("")
+      ? rows.map(r => `<div class="item" style="display:flex;justify-content:space-between;align-items:center;"><div><b>${r.studentName}</b><br/><small style="color:var(--muted);">Adm: ${r.admNo}</small></div><b style="color:var(--emerald);font-size:15px;">${r.score} / ${r.total}</b></div>`).join("")
       : '<p class="empty">No student has submitted this exam yet.</p>';
   }
-
-  async function deleteOnlineExam(id) {
-    if (!confirm("Delete this exam?")) return;
-    await db.collection("online_exams").doc(id).delete();
-    loadOnlineExams();
-  }
+  async function deleteOnlineExam(id) { if (!confirm("Delete this exam?")) return; await db.collection("online_exams").doc(id).delete(); loadOnlineExams(); }
 
   // 5. TIMETABLE
   async function addTimetable() {
-    const day = document.getElementById("ttDay").value;
-    const time = document.getElementById("ttTime").value.trim();
-    const cls = document.getElementById("ttClass").value.trim();
-    const subject = document.getElementById("ttSub").value.trim();
+    const day = document.getElementById("ttDay").value, time = document.getElementById("ttTime").value.trim();
+    const cls = document.getElementById("ttClass").value.trim(), subject = document.getElementById("ttSub").value.trim();
     if (!time || !subject) return;
     await db.collection("timetable").add({ schoolCode: teacher.schoolCode, teacherName: teacher.name, day, time, class: cls, subject });
     document.getElementById("ttTime").value = ""; document.getElementById("ttSub").value = "";
-    loadTimetable();
+    await loadTimetable(); renderTodayDashSchedule();
   }
-
   async function loadTimetable() {
     const snap = await db.collection("timetable").where("schoolCode", "==", teacher.schoolCode).get();
-    const list = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-    const box = document.getElementById("ttList");
-    if (!list.length) { box.innerHTML = '<p class="empty">No timetable added yet.</p>'; return; }
-    box.innerHTML = list.map(t => `<div class="item"><b>${t.day} • ${t.time}</b><br/>${t.subject} (${t.class || "All"})</div>`).join("");
+    ttCache = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    document.getElementById("ttList").innerHTML = ttCache.length
+      ? ttCache.map(t => `<div class="item"><b>${t.day} • ${t.time}</b><br/>${t.subject} (${t.class || "All"})</div>`).join("")
+      : '<p class="empty">No timetable added yet.</p>';
   }
 
-  // 6. STUDENTS DIRECTORY
+  // 6. STUDENTS
   function renderStudentsDir() {
     const q = document.getElementById("stSearch").value.trim().toLowerCase();
     const list = allStudents.filter(s => (s.name || "").toLowerCase().includes(q) || (s.admNo || "").toLowerCase().includes(q));
-    const box = document.getElementById("stDirList");
-    if (!list.length) { box.innerHTML = '<p class="empty">No students found.</p>'; return; }
-    box.innerHTML = list.map(s => {
-      const pEmail = (s.parentEmail || s.email || "").trim();
-      return `
-        <div class="item" style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-          <div>
-            <b>${s.name}</b> (${s.class}-${s.section})<br/>
-            <small style="color:var(--muted);">Adm: ${s.admNo} • Father: ${s.father || "-"} • Ph: ${s.phone || "-"}</small>
-            ${pEmail ? `<br/><small style="color:var(--primary);">Email: ${pEmail}</small>` : ""}
-          </div>
-          <button onclick="resetParentPassword('${pEmail}', '${(s.name || "").replace(/'/g, "\\'")}')"
-                  style="background:#f59e0b;color:#fff;border:none;padding:7px 10px;border-radius:8px;font-size:11px;font-weight:700;cursor:pointer;flex-shrink:0;">
-            Reset Pass
-          </button>
-        </div>`;
-    }).join("");
+    document.getElementById("stDirList").innerHTML = list.length
+      ? list.map(s => {
+          const pEmail = (s.parentEmail || s.email || "").trim();
+          return `<div class="item" style="display:flex;justify-content:space-between;align-items:center;gap:8px;"><div><b>${s.name}</b> (${s.class}-${s.section})<br/><small style="color:var(--muted);">Adm: ${s.admNo} • Father: ${s.father || "-"} • Ph: ${s.phone || "-"}</small>${pEmail ? `<br/><small style="color:var(--primary);">Email: ${pEmail}</small>` : ""}</div><button onclick="resetParentPassword('${pEmail}', '${(s.name || "").replace(/'/g, "\\'")}')" style="background:#f59e0b;color:#fff;border:none;padding:7px 10px;border-radius:8px;font-size:11px;font-weight:700;cursor:pointer;flex-shrink:0;">Reset Pass</button></div>`;
+        }).join("")
+      : '<p class="empty">No students found.</p>';
   }
-
   async function resetParentPassword(parentEmail, studentName) {
-    if (!parentEmail || !parentEmail.includes("@")) {
-      alert(`${studentName} ke record mein Parent Email ID saved nahi hai. Pehle Admin panel se Email add karein.`);
-      return;
-    }
+    if (!parentEmail || !parentEmail.includes("@")) { alert(`${studentName} ke record mein Parent Email ID saved nahi hai.`); return; }
     if (!confirm(`${studentName} ke parent (${parentEmail}) ko password reset link bhejna hai?`)) return;
-    try {
-      await auth.sendPasswordResetEmail(parentEmail);
-      alert(`Success! Reset link ${parentEmail} par bhej diya gaya hai. Parent apna Inbox/Spam check karein.`);
-    } catch (err) {
-      alert("Error: " + err.message);
-    }
+    try { await auth.sendPasswordResetEmail(parentEmail); alert(`Success! Reset link ${parentEmail} par bhej diya gaya hai.`); }
+    catch (err) { alert("Error: " + err.message); }
   }
-
   async function changeMyPassword() {
-    const newPass = prompt("Enter new password (min 6 characters):");
-    if (!newPass) return;
-    if (newPass.length < 6) {
-      alert("Password must be at least 6 characters long.");
-      return;
-    }
-    try {
-      const user = auth.currentUser;
-      if (!user) { alert("Please login again."); return; }
-      await user.updatePassword(newPass);
-      alert("Password changed successfully!");
-    } catch (err) {
-      if (err.code === "auth/requires-recent-login") {
-        alert("Security check: Please Logout, Login again, and then change your password.");
-      } else {
-        alert("Error: " + err.message);
-      }
-    }
+    const newPass = prompt("Enter new password (min 6 characters):"); if (!newPass) return;
+    if (newPass.length < 6) { alert("Password must be at least 6 characters."); return; }
+    try { await auth.currentUser.updatePassword(newPass); alert("Password changed successfully!"); }
+    catch (err) { alert(err.code === "auth/requires-recent-login" ? "Please Logout, Login again, and retry." : err.message); }
   }
-
   function logout() { auth.signOut().then(() => window.location.href = "index.html"); }
 </script>
 </body>

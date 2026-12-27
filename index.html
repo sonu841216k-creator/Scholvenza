@@ -8,25 +8,25 @@
   <meta name="theme-color" content="#1e3a8a" />
   <meta name="google-site-verification" content="kG-nkdbcqd-kh_LKcGDtf63nRQbDSsfATRlsJDpNilk" />
   <!-- Primary SEO Meta Tags -->
-<meta name="title" content="Scholvenza | All-in-One Cloud School Management ERP" />
-<meta name="description" content="Scholvenza is a unified cloud-based School ERP platform built for modern institutions. Streamline administration, attendance, fee management, report cards, ID cards, and real-time parent-teacher communication from a single secure portal." />
-<meta name="keywords" content="Scholvenza, School Management System, School ERP Software, Cloud School Portal, Parent Teacher App, Student Attendance, Fee Receipt Management, Digital Report Card, Smart School India" />
-<meta name="author" content="Scholvenza" />
-<meta name="robots" content="index, follow" />
+  <meta name="title" content="Scholvenza | All-in-One Cloud School Management ERP" />
+  <meta name="description" content="Scholvenza is a unified cloud-based School ERP platform built for modern institutions. Streamline administration, attendance, fee management, report cards, ID cards, and real-time parent-teacher communication from a single secure portal." />
+  <meta name="keywords" content="Scholvenza, School Management System, School ERP Software, Cloud School Portal, Parent Teacher App, Student Attendance, Fee Receipt Management, Digital Report Card, Smart School India" />
+  <meta name="author" content="Scholvenza" />
+  <meta name="robots" content="index, follow" />
 
-<!-- Open Graph / WhatsApp / LinkedIn Preview -->
-<meta property="og:type" content="website" />
-<meta property="og:site_name" content="Scholvenza" />
-<meta property="og:url" content="https://sonu841216k-creator.github.io/Scholvenza/" />
-<meta property="og:title" content="Scholvenza | All-in-One Cloud School Management ERP" />
-<meta property="og:description" content="Empower your school with smart administration. Unified portals for Super Admins, School Admins, Teachers, and Parents — accessible on web and mobile." />
-<meta property="og:image" content="https://sonu841216k-creator.github.io/Scholvenza/logo.png" />
+  <!-- Open Graph / WhatsApp / LinkedIn Preview -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Scholvenza" />
+  <meta property="og:url" content="https://sonu841216k-creator.github.io/Scholvenza/" />
+  <meta property="og:title" content="Scholvenza | All-in-One Cloud School Management ERP" />
+  <meta property="og:description" content="Empower your school with smart administration. Unified portals for Super Admins, School Admins, Teachers, and Parents — accessible on web and mobile." />
+  <meta property="og:image" content="https://sonu841216k-creator.github.io/Scholvenza/logo.png" />
 
-<!-- Twitter / X Card Preview -->
-<meta name="twitter:card" content="summary" />
-<meta name="twitter:title" content="Scholvenza | All-in-One Cloud School Management ERP" />
-<meta name="twitter:description" content="Unified cloud-based School ERP for modern institutions. Manage fees, ID cards, report cards, and parent-teacher communication seamlessly." />
-<meta name="twitter:image" content="https://sonu841216k-creator.github.io/Scholvenza/logo.png" />
+  <!-- Twitter / X Card Preview -->
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Scholvenza | All-in-One Cloud School Management ERP" />
+  <meta name="twitter:description" content="Unified cloud-based School ERP for modern institutions. Manage fees, ID cards, report cards, and parent-teacher communication seamlessly." />
+  <meta name="twitter:image" content="https://sonu841216k-creator.github.io/Scholvenza/logo.png" />
   <style>
     :root {
       --bg: #f1f5f9;
@@ -177,7 +177,7 @@
     <form id="loginForm">
       <div class="form-group hidden" id="schoolCodeGroup">
         <label for="schoolCode" id="lblSchoolCode">School Code</label>
-        <input type="text" id="schoolCode" placeholder="e.g. CP1001" />
+        <input type="text" id="schoolCode" placeholder="e.g. CP1001" style="text-transform: uppercase;" />
       </div>
 
       <div class="form-group">
@@ -193,9 +193,9 @@
       <button type="submit" class="btn" id="btnLogin">Login</button>
       <p id="msg"></p>
     </form>
-<p style="text-align:center; margin-top:10px;">
-  <a href="#" id="forgotPassLink" style="color:#2563eb; font-size:14px; text-decoration:none;">Forgot Password?</a>
-</p>
+    <p style="text-align:center; margin-top:10px;">
+      <a href="#" id="forgotPassLink" style="color:#2563eb; font-size:14px; text-decoration:none;">Forgot Password?</a>
+    </p>
     <p class="note" id="noStudentNote">Note: No Student Login. Parents access child records via Parent Portal.</p>
   </div>
 
@@ -254,7 +254,7 @@
         btn.classList.add("active");
         selectedRole = btn.dataset.role;
 
-        if (selectedRole === "parent") {
+        if (selectedRole === "parent" || selectedRole === "teacher") {
           schoolCodeGroup.classList.remove("hidden");
           schoolCodeInput.required = true;
         } else {
@@ -284,9 +284,10 @@
 
       let email = identifierInput.value.trim();
       const password = document.getElementById("password").value;
+      const schoolCodeRaw = schoolCodeInput.value.trim();
 
       if (selectedRole === "parent") {
-        const code = schoolCodeInput.value.trim().toLowerCase();
+        const code = schoolCodeRaw.toLowerCase();
         const adm = email.toLowerCase();
         if (!code || !adm) {
           msg.style.color = "#ef4444";
@@ -295,46 +296,75 @@
         }
         // Unique multi-school email format for Parent Firebase Auth
         email = `${adm}.${code}@parent.scholvenza.app`;
+      } else if (selectedRole === "teacher") {
+        if (!schoolCodeRaw || !email) {
+          msg.style.color = "#ef4444";
+          msg.textContent = "Please enter School Code and Email Address.";
+          return;
+        }
+        email = email.toLowerCase();
       }
 
       try {
-        const cred = await auth.signInWithEmailAndPassword(email, password);
+        await auth.signInWithEmailAndPassword(email, password);
+
+        if (selectedRole === "teacher") {
+          const codeUpper = schoolCodeRaw.toUpperCase();
+          const tSnap = await db.collection("teachers")
+            .where("email", "==", email)
+            .where("schoolCode", "==", codeUpper)
+            .limit(1)
+            .get();
+
+          if (tSnap.empty) {
+            await auth.signOut();
+            msg.style.color = "#ef4444";
+            msg.textContent = "Invalid School Code or teacher account not found in this school.";
+            return;
+          }
+          localStorage.setItem("scholvenza_school_code", codeUpper);
+        }
+
         localStorage.setItem("scholvenza_role", selectedRole);
         window.location.href = `${selectedRole}.html`;
       } catch (err) {
         msg.style.color = "#ef4444";
         msg.textContent = err.message || "Login failed. Check credentials.";
       }
-    });// Auto-login: agar user pehle se logged in hai to seedha dashboard bhejo
-auth.onAuthStateChanged((user) => {
-  if (!user) return;
-  const savedRole = localStorage.getItem("scholvenza_role");
-  if (savedRole) {
-    window.location.href = `${savedRole}.html`;
-  }
-});// Forgot Password Logic
-document.getElementById("forgotPassLink")?.addEventListener("click", async (e) => {
-  e.preventDefault();
-    if (selectedRole === "parent") {
-    msg.style.color = "#ef4444";
-    msg.textContent = "Parents cannot reset password here. Please contact your class teacher.";
-    return;
-  }
-  const email = identifierInput.value.trim();
-  if (!email) {
-    msg.style.color = "#ef4444";
-    msg.textContent = "Please enter your email address first.";
-    return;
-  }
-  try {
-    await auth.sendPasswordResetEmail(email);
-    msg.style.color = "#16a34a";
-    msg.textContent = "Password reset link sent to your email!";
-  } catch (err) {
-    msg.style.color = "#ef4444";
-    msg.textContent = err.message || "Failed to send reset link.";
-  }
-});
+    });
+
+    // Auto-login: agar user pehle se logged in hai to seedha dashboard bhejo
+    auth.onAuthStateChanged((user) => {
+      if (!user) return;
+      const savedRole = localStorage.getItem("scholvenza_role");
+      if (savedRole) {
+        window.location.href = `${savedRole}.html`;
+      }
+    });
+
+    // Forgot Password Logic
+    document.getElementById("forgotPassLink")?.addEventListener("click", async (e) => {
+      e.preventDefault();
+      if (selectedRole === "parent") {
+        msg.style.color = "#ef4444";
+        msg.textContent = "Parents cannot reset password here. Please contact your class teacher.";
+        return;
+      }
+      const email = identifierInput.value.trim();
+      if (!email) {
+        msg.style.color = "#ef4444";
+        msg.textContent = "Please enter your email address first.";
+        return;
+      }
+      try {
+        await auth.sendPasswordResetEmail(email);
+        msg.style.color = "#16a34a";
+        msg.textContent = "Password reset link sent to your email!";
+      } catch (err) {
+        msg.style.color = "#ef4444";
+        msg.textContent = err.message || "Failed to send reset link.";
+      }
+    });
   </script>
 </body>
 </html>
