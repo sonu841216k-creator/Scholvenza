@@ -467,9 +467,12 @@
       <div style="margin-top:16px;">
         <div class="card-hdr" style="margin-bottom:6px;">
           <h3 style="font-size:13px;">Fee Defaulters (Class-Wise)</h3>
-          <select id="defClassFilter" onchange="renderFeeDefaulters()" style="width:auto;margin:0;padding:4px 8px;font-size:11px;border-radius:8px;">
-            <option value="All">All Classes</option>
-          </select>
+          <div style="display:flex;gap:6px;align-items:center;">
+            <select id="defClassFilter" onchange="renderFeeDefaulters()" style="width:auto;margin:0;padding:4px 8px;font-size:11px;border-radius:8px;">
+              <option value="All">All Classes</option>
+            </select>
+            <button class="mini-btn" onclick="exportDefaultersCSV()">⬇ Download List</button>
+          </div>
         </div>
         <div id="defaulterList"><p class="empty">No pending fee balances found.</p></div>
       </div>
@@ -1396,23 +1399,94 @@
     renderFullDashboard();
   }
 
+  function getFeeDefaultersList() {
+    const flt = document.getElementById("defClassFilter")?.value || "All";
+    const balMap = {};
+    const monthsMap = {};
+
+    allReceipts.forEach((r) => {
+      const bal = Number(r.balance) || 0;
+      if (bal > 0 && r.admNo) {
+        balMap[r.admNo] = (balMap[r.admNo] || 0) + bal;
+        const m = String(r.month || r.payDate || "").trim();
+        if (m) {
+          if (!monthsMap[r.admNo]) monthsMap[r.admNo] = new Set();
+          monthsMap[r.admNo].add(m);
+        }
+      }
+    });
+
+    return allStudents
+      .filter((s) => (balMap[s.admNo] || 0) > 0 && (flt === "All" || s.class === flt))
+      .map((s) => ({
+        name: s.name || "",
+        father: s.father || "",
+        class: s.class || "",
+        section: s.section || "",
+        rollNo: s.rollNo || "-",
+        admNo: s.admNo || "",
+        phone: s.phone || "",
+        dueMonths: monthsMap[s.admNo] ? Array.from(monthsMap[s.admNo]).join(" | ") : "-",
+        due: balMap[s.admNo] || 0
+      }))
+      .sort((a, b) => b.due - a.due);
+  }
+
+  function exportDefaultersCSV() {
+    const flt = document.getElementById("defClassFilter")?.value || "All";
+    const list = getFeeDefaultersList();
+    if (!list.length) {
+      alert("Is filter mein koi fee defaulter nahi mila.");
+      return;
+    }
+
+    const headers = [
+      "Admission No",
+      "Student Name",
+      "Father Name",
+      "Class",
+      "Section",
+      "Roll No",
+      "Due Months (Kab tak due hai)",
+      "Total Dues (INR)",
+      "Parent Phone"
+    ];
+
+    const rows = list.map((s) => [
+      s.admNo,
+      s.name,
+      s.father,
+      s.class,
+      s.section,
+      s.rollNo,
+      s.dueMonths,
+      s.due,
+      s.phone
+    ]);
+
+    const csv = [headers, ...rows]
+      .map((row) => row.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(","))
+      .join("\n");
+
+    const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    const safeClass = flt.replace(/\s+/g, "_");
+    a.href = url;
+    a.download = `${currentSchoolCode}_Fee_Defaulters_${safeClass}_${todayISO}.csv`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }
+
   function renderFeeDefaulters() {
     const box = document.getElementById("defaulterList");
     if (!box) return;
-    const flt = document.getElementById("defClassFilter")?.value || "All";
-    const balMap = {};
-    allReceipts.forEach(r => {
-      const bal = Number(r.balance) || 0;
-      if (bal > 0 && r.admNo) balMap[r.admNo] = (balMap[r.admNo] || 0) + bal;
-    });
-    const defaulters = allStudents
-      .filter(s => (balMap[s.admNo] || 0) > 0 && (flt === "All" || s.class === flt))
-      .map(s => ({ ...s, due: balMap[s.admNo] }))
-      .sort((a, b) => b.due - a.due)
-      .slice(0, 6);
+    const defaulters = getFeeDefaultersList().slice(0, 6);
 
     box.innerHTML = defaulters.length
-      ? defaulters.map(s => `<div class="act-item"><div class="act-dot" style="background:#fef3c7;">⚠️</div><div class="act-body"><b>${esc(s.name)} (${esc(s.class)}-${esc(s.section)})</b><span>Adm: ${esc(s.admNo)} • Ph: ${esc(s.phone || "-")}</span></div><div class="act-meta" style="color:#f06445;font-weight:800;">₹${s.due.toLocaleString("en-IN")}</div></div>`).join("")
+      ? defaulters.map(s => `<div class="act-item"><div class="act-dot" style="background:#fef3c7;">⚠️</div><div class="act-body"><b>${esc(s.name)} (${esc(s.class)}-${esc(s.section)})</b><span>Adm: ${esc(s.admNo)} • Roll: ${esc(s.rollNo)} • Due: ${esc(s.dueMonths)}</span></div><div class="act-meta" style="color:#f06445;font-weight:800;">₹${s.due.toLocaleString("en-IN")}</div></div>`).join("")
       : '<p class="empty">No pending fee balances found.</p>';
   }
 

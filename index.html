@@ -54,117 +54,131 @@
     body {
       background: var(--bg);
       color: var(--text);
-      min-height: 100vh;
+      min-height: 100dvh;
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: flex-start;
+      justify-content: center;
       padding: 20px 16px 32px;
       transition: background 0.2s, color 0.2s;
     }
 
-    /* Intro Screen */
+    /* Full-Screen Intro */
     .sch-intro {
-      width: 100%;
+      width: 100vw;
+      height: 100dvh;
       min-height: 100dvh;
-      display: grid;
-      place-items: center;
-      padding: 18px;
-      background: linear-gradient(135deg, #5146E5 0%, #0B1120 48%, #1688E8 78%, #13B981 100%);
-      color: #fff;
       position: fixed;
       inset: 0;
       z-index: 50;
       overflow-y: auto;
+      background: linear-gradient(135deg, #5146E5 0%, #0B1120 48%, #1688E8 78%, #13B981 100%);
+      color: #fff;
     }
     .sch-intro-card {
       width: 100%;
-      max-width: 420px;
-      padding: 22px 20px;
-      border-radius: 22px;
-      background: rgba(11, 17, 32, 0.65);
-      backdrop-filter: blur(14px);
-      border: 1px solid rgba(255, 255, 255, 0.2);
+      min-height: 100dvh;
+      padding: 28px 20px 32px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
       text-align: center;
-      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+      background: rgba(11, 17, 32, 0.28);
+      backdrop-filter: blur(6px);
+    }
+    .sch-intro-inner {
+      width: 100%;
+      max-width: 460px;
+      margin: auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
     }
     .sch-topbar {
+      width: 100%;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      margin-bottom: 14px;
+      margin-bottom: 22px;
     }
     .sch-badge {
-      font-size: 11.5px;
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: rgba(19, 185, 129, 0.22);
-      border: 1px solid rgba(19, 185, 129, 0.55);
-      font-weight: 600;
-    }
-    .sch-lang-btn {
+      font-size: 12px;
       padding: 5px 12px;
       border-radius: 999px;
-      border: 1px solid rgba(255, 255, 255, 0.3);
-      background: rgba(255, 255, 255, 0.12);
+      background: rgba(19, 185, 129, 0.24);
+      border: 1px solid rgba(19, 185, 129, 0.6);
+      font-weight: 700;
+    }
+    .sch-lang-btn {
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      background: rgba(255, 255, 255, 0.14);
       color: #fff;
-      font-size: 12px;
-      font-weight: 600;
+      font-size: 12.5px;
+      font-weight: 700;
       cursor: pointer;
     }
     .sch-intro-logo {
-      width: 82px;
-      height: 82px;
+      width: 102px;
+      height: 102px;
       border-radius: 50%;
       object-fit: contain;
       background: #fff;
-      padding: 4px;
-      margin: 0 auto 10px;
+      padding: 5px;
+      margin: 0 auto 14px;
       display: block;
-      border: 2px solid rgba(255, 255, 255, 0.4);
+      border: 3px solid rgba(255, 255, 255, 0.45);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.28);
     }
-    .sch-intro h1 { font-size: 27px; font-weight: 800; letter-spacing: 0.3px; }
-    .sch-sub { margin: 4px 0 16px; opacity: 0.92; font-size: 13.5px; }
-    .sch-carousel { position: relative; min-height: 126px; touch-action: pan-y; }
+    .sch-intro h1 { font-size: 32px; font-weight: 800; letter-spacing: 0.3px; }
+    .sch-sub { margin: 6px 0 24px; opacity: 0.94; font-size: 14.5px; }
+    .sch-carousel {
+      width: 100%;
+      position: relative;
+      min-height: 148px;
+      touch-action: pan-y;
+    }
     .sch-slide {
       display: none;
-      padding: 16px;
-      border-radius: 16px;
-      background: rgba(255, 255, 255, 0.1);
-      border: 1px solid rgba(255, 255, 255, 0.16);
+      padding: 20px 18px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.2);
       text-align: left;
     }
     .sch-slide.is-active { display: block; }
-    .sch-slide h2 { font-size: 17px; margin-bottom: 6px; color: #6EE7B7; }
-    .sch-slide p { font-size: 13.5px; line-height: 1.5; color: rgba(255, 255, 255, 0.94); }
-    .sch-dots { display: flex; justify-content: center; gap: 8px; margin: 14px 0 16px; }
+    .sch-slide h2 { font-size: 19px; margin-bottom: 8px; color: #6EE7B7; }
+    .sch-slide p { font-size: 14px; line-height: 1.55; color: rgba(255, 255, 255, 0.96); }
+    .sch-dots { display: flex; justify-content: center; gap: 8px; margin: 18px 0 22px; }
     .sch-dot {
       width: 9px; height: 9px; border-radius: 999px; border: 0;
-      background: rgba(255, 255, 255, 0.32); cursor: pointer;
+      background: rgba(255, 255, 255, 0.35); cursor: pointer;
     }
-    .sch-dot.is-active { width: 24px; background: #13B981; }
+    .sch-dot.is-active { width: 26px; background: #13B981; }
     .sch-cta {
-      width: 100%; padding: 13px 16px; border: 0; border-radius: 12px;
-      font-weight: 700; font-size: 15px; color: #0B1120; background: #13B981; cursor: pointer;
+      width: 100%; padding: 14px 16px; border: 0; border-radius: 14px;
+      font-weight: 800; font-size: 15.5px; color: #0B1120; background: #13B981; cursor: pointer;
     }
     .sch-secondary-btn {
-      width: 100%; margin-top: 9px; padding: 11px 14px; border-radius: 12px;
-      border: 1px solid rgba(255, 255, 255, 0.25); background: rgba(255, 255, 255, 0.08);
-      color: #fff; font-size: 13.5px; font-weight: 600; cursor: pointer;
+      width: 100%; margin-top: 10px; padding: 12px 14px; border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.3); background: rgba(255, 255, 255, 0.1);
+      color: #fff; font-size: 14px; font-weight: 600; cursor: pointer;
     }
     .sch-ghost {
-      margin-top: 10px; background: none; border: 0;
-      color: rgba(255, 255, 255, 0.8); font-size: 12.5px; cursor: pointer; text-decoration: underline;
+      margin-top: 14px; background: none; border: 0;
+      color: rgba(255, 255, 255, 0.85); font-size: 13px; cursor: pointer; text-decoration: underline;
     }
 
-    /* Login & Enquiry View */
+    /* Login View */
     #loginView {
       width: 100%;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 14px;
+      gap: 12px;
     }
     .topbar {
       width: 100%;
@@ -195,7 +209,6 @@
     }
     .brand { text-align: center; margin-bottom: 20px; }
     .brand h1 { font-size: 24px; color: var(--navy); letter-spacing: 0.3px; }
-    .brand h2 { font-size: 18px; color: var(--navy); letter-spacing: 0.2px; }
     .brand p { font-size: 13px; color: var(--muted); margin-top: 3px; }
     .roles {
       display: grid;
@@ -245,54 +258,54 @@
       margin-top: 4px;
     }
     .btn:active { background: var(--primary-hover); }
-    .btn-wa { background: #16a34a; }
-    .btn-wa:active { background: #15803d; }
-    #msg, #enqMsg { text-align: center; font-size: 13px; margin-top: 11px; min-height: 18px; font-weight: 500; }
+    #msg { text-align: center; font-size: 13px; margin-top: 11px; min-height: 18px; font-weight: 500; }
     .hidden { display: none !important; }
     .note { font-size: 11px; color: var(--muted); text-align: center; margin-top: 14px; }
   </style>
 </head>
 <body>
-  <!-- Intro Screen (3-slide swipe + Hindi/EN + Don't show again) -->
+  <!-- Full-Screen Intro -->
   <section id="introScreen" class="sch-intro hidden" aria-label="Welcome to Scholvenza">
     <div class="sch-intro-card">
-      <div class="sch-topbar">
-        <span class="sch-badge" data-i18n="badge">All-in-One Cloud ERP</span>
-        <button type="button" id="introLangBtn" class="sch-lang-btn">हिन्दी</button>
-      </div>
-
-      <img src="logo.png" alt="Scholvenza Logo" class="sch-intro-logo" />
-      <h1 data-i18n="title">Scholvenza</h1>
-      <p class="sch-sub" data-i18n="tagline">Smart School Management</p>
-
-      <div class="sch-carousel" id="introCarousel">
-        <div class="sch-slide is-active" data-slide="0">
-          <h2 data-i18n="s0_title">School Admin Portal</h2>
-          <p data-i18n="s0_desc">Student &amp; staff admissions, fee &amp; expense analytics, ID/admit/report cards, notices, and full CSV/JSON backups.</p>
+      <div class="sch-intro-inner">
+        <div class="sch-topbar">
+          <span class="sch-badge" data-i18n="badge">All-in-One Cloud ERP</span>
+          <button type="button" id="introLangBtn" class="sch-lang-btn">हिन्दी</button>
         </div>
-        <div class="sch-slide" data-slide="1">
-          <h2 data-i18n="s1_title">Teacher Portal</h2>
-          <p data-i18n="s1_desc">One-tap daily attendance, homework diary with photos, live classes, online MCQ exams, and real-time leave alerts.</p>
-        </div>
-        <div class="sch-slide" data-slide="2">
-          <h2 data-i18n="s2_title">Parent Portal</h2>
-          <p data-i18n="s2_desc">Live attendance ring, digital student ID card, PDF fee receipts, exam results, and instant leave status.</p>
-        </div>
-      </div>
 
-      <div class="sch-dots" role="tablist" aria-label="Intro slides">
-        <button type="button" class="sch-dot is-active" data-dot="0" aria-label="Slide 1"></button>
-        <button type="button" class="sch-dot" data-dot="1" aria-label="Slide 2"></button>
-        <button type="button" class="sch-dot" data-dot="2" aria-label="Slide 3"></button>
-      </div>
+        <img src="logo.png" alt="Scholvenza Logo" class="sch-intro-logo" />
+        <h1 data-i18n="title">Scholvenza</h1>
+        <p class="sch-sub" data-i18n="tagline">Smart School Management</p>
 
-      <button type="button" id="nextOrLoginBtn" class="sch-cta" data-i18n="next">Next</button>
-      <button type="button" id="enterLoginBtn" class="sch-secondary-btn" data-i18n="skip_to_login">Continue to Login</button>
-      <button type="button" id="skipForeverBtn" class="sch-ghost" data-i18n="dont_show">Don't show again</button>
+        <div class="sch-carousel" id="introCarousel">
+          <div class="sch-slide is-active" data-slide="0">
+            <h2 data-i18n="s0_title">School Admin Portal</h2>
+            <p data-i18n="s0_desc">Student &amp; staff admissions, fee &amp; expense analytics, ID/admit/report cards, notices, and full CSV/JSON backups.</p>
+          </div>
+          <div class="sch-slide" data-slide="1">
+            <h2 data-i18n="s1_title">Teacher Portal</h2>
+            <p data-i18n="s1_desc">One-tap daily attendance, homework diary with photos, live classes, online MCQ exams, and real-time leave alerts.</p>
+          </div>
+          <div class="sch-slide" data-slide="2">
+            <h2 data-i18n="s2_title">Parent Portal</h2>
+            <p data-i18n="s2_desc">Live attendance ring, digital student ID card, PDF fee receipts, exam results, and instant leave status.</p>
+          </div>
+        </div>
+
+        <div class="sch-dots" role="tablist" aria-label="Intro slides">
+          <button type="button" class="sch-dot is-active" data-dot="0" aria-label="Slide 1"></button>
+          <button type="button" class="sch-dot" data-dot="1" aria-label="Slide 2"></button>
+          <button type="button" class="sch-dot" data-dot="2" aria-label="Slide 3"></button>
+        </div>
+
+        <button type="button" id="nextOrLoginBtn" class="sch-cta" data-i18n="next">Next</button>
+        <button type="button" id="enterLoginBtn" class="sch-secondary-btn" data-i18n="skip_to_login">Continue to Login</button>
+        <button type="button" id="skipForeverBtn" class="sch-ghost" data-i18n="dont_show">Don't show again</button>
+      </div>
     </div>
   </section>
 
-  <!-- Login & Enquiry View -->
+  <!-- Login View -->
   <div id="loginView">
     <div class="topbar">
       <button type="button" class="chip-btn" id="openIntroBtn">Intro</button>
@@ -340,40 +353,6 @@
       </p>
       <p class="note" id="noStudentNote">Note: No Student Login. Parents access child records via Parent Portal.</p>
     </div>
-
-    <!-- Admission Enquiry Card (Firestore + School Info & Website + Free WhatsApp Confirmation) -->
-    <section id="enquiryCard" class="card" aria-label="Admission Enquiry">
-      <div class="brand" style="margin-bottom:14px;">
-        <h2 id="enqTitle">Admission Enquiry</h2>
-        <p id="enqSub">Save details &amp; open WhatsApp confirmation</p>
-      </div>
-
-      <form id="enquiryForm">
-        <div class="form-group">
-          <label for="enqSchoolCode" id="lblEnqCode">School Code</label>
-          <input type="text" id="enqSchoolCode" placeholder="e.g. CP1001" style="text-transform: uppercase;" required />
-        </div>
-        <div class="form-group">
-          <label for="enqParentName" id="lblEnqParent">Parent Name</label>
-          <input type="text" id="enqParentName" placeholder="Enter parent name" required />
-        </div>
-        <div class="form-group">
-          <label for="enqStudentName" id="lblEnqStudent">Student Name &amp; Class</label>
-          <input type="text" id="enqStudentName" placeholder="e.g. Aarav Kumar - Class 1" required />
-        </div>
-        <div class="form-group">
-          <label for="enqPhone" id="lblEnqPhone">WhatsApp Number (10 digits)</label>
-          <input type="tel" id="enqPhone" placeholder="e.g. 9876543210" pattern="[0-9]{10}" required />
-        </div>
-        <button type="submit" class="btn btn-wa" id="btnEnqSubmit">Save &amp; Send WhatsApp</button>
-        <p id="enqMsg"></p>
-        <p id="enqWaFallback" style="text-align:center;margin-top:8px;display:none;">
-          <a id="enqWaLink" href="#" target="_blank" rel="noopener noreferrer" style="color:#16a34a;font-weight:700;text-decoration:underline;">
-            Open WhatsApp Manually
-          </a>
-        </p>
-      </form>
-    </section>
   </div>
 
   <!-- Firebase Compat SDKs -->
@@ -383,7 +362,6 @@
   <script src="firebase-config.js"></script>
 
   <script>
-    const DEFAULT_SCHOOL_WEBSITE = "https://sonu841216k-creator.github.io/Scholvenza/";
     let selectedRole = "admin";
     let lang = localStorage.getItem("scholvenza_lang") === "hi" ? "hi" : "en";
     const INTRO_HIDE_KEY = "scholvenza_intro_hidden";
@@ -407,14 +385,7 @@
         s1_title: "Teacher Portal",
         s1_desc: "One-tap daily attendance, homework diary with photos, live classes, online MCQ exams, and real-time leave alerts.",
         s2_title: "Parent Portal",
-        s2_desc: "Live attendance ring, digital student ID card, PDF fee receipts, exam results, and instant leave status.",
-        enqTitle: "Admission Enquiry",
-        enqSub: "Save details & open WhatsApp confirmation",
-        enqParent: "Parent Name",
-        enqStudent: "Student Name & Class",
-        enqPhone: "WhatsApp Number (10 digits)",
-        enqBtn: "Save & Send WhatsApp",
-        enqManual: "Open WhatsApp Manually"
+        s2_desc: "Live attendance ring, digital student ID card, PDF fee receipts, exam results, and instant leave status."
       },
       hi: {
         badge: "ऑल-इन-वन क्लाउड ERP",
@@ -434,14 +405,7 @@
         s1_title: "टीचर पोर्टल",
         s1_desc: "वन-टैप अटेंडेंस, फोटो के साथ होमवर्क डायरी, लाइव क्लास, MCQ टेस्ट और तुरंत लीव अलर्ट।",
         s2_title: "पैरेंट पोर्टल",
-        s2_desc: "लाइव अटेंडेंस, डिजिटल ID कार्ड, PDF फीस रसीद, रिजल्ट और लीव स्टेटस तुरंत देखें।",
-        enqTitle: "एडमिशन पूछताछ",
-        enqSub: "विवरण सेव करें और WhatsApp कन्फर्मेशन खोलें",
-        enqParent: "पैरेंट का नाम",
-        enqStudent: "बच्चे का नाम और कक्षा",
-        enqPhone: "WhatsApp नंबर (10 अंक)",
-        enqBtn: "सेव करें और WhatsApp भेजें",
-        enqManual: "WhatsApp मैन्युअल खोलें"
+        s2_desc: "लाइव अटेंडेंस, डिजिटल ID कार्ड, PDF फीस रसीद, रिजल्ट और लीव स्टेटस तुरंत देखें।"
       }
     };
 
@@ -457,12 +421,6 @@
     const nextOrLoginBtn = document.getElementById("nextOrLoginBtn");
     const carousel = document.getElementById("introCarousel");
     let slideIdx = 0;
-
-    function normalizeWebsite(raw) {
-      const val = String(raw || "").trim();
-      if (!val) return DEFAULT_SCHOOL_WEBSITE;
-      return /^https?:\/\//i.test(val) ? val : `https://${val}`;
-    }
 
     function updateTexts() {
       const s = t[lang];
@@ -484,15 +442,6 @@
       document.getElementById("btnLogin").textContent = s.login;
       document.getElementById("noStudentNote").textContent = s.note;
       document.getElementById("openIntroBtn").textContent = s.introBtn;
-
-      document.getElementById("enqTitle").textContent = s.enqTitle;
-      document.getElementById("enqSub").textContent = s.enqSub;
-      document.getElementById("lblEnqCode").textContent = s.schoolCode;
-      document.getElementById("lblEnqParent").textContent = s.enqParent;
-      document.getElementById("lblEnqStudent").textContent = s.enqStudent;
-      document.getElementById("lblEnqPhone").textContent = s.enqPhone;
-      document.getElementById("btnEnqSubmit").textContent = s.enqBtn;
-      document.getElementById("enqWaLink").textContent = s.enqManual;
 
       const toggleLabel = lang === "en" ? "हिन्दी" : "English";
       document.getElementById("langToggle").textContent = toggleLabel;
@@ -653,111 +602,6 @@
       } catch (err) {
         msg.style.color = "#ef4444";
         msg.textContent = err.message || "Failed to send reset link.";
-      }
-    });
-
-    async function getSchoolInfoForEnquiry(schoolCode) {
-      const fallback = {
-        name: schoolCode,
-        code: schoolCode,
-        address: "",
-        phone: "",
-        website: DEFAULT_SCHOOL_WEBSITE
-      };
-      if (typeof db === "undefined") return fallback;
-      try {
-        const snap = await db.collection("schools").where("code", "==", schoolCode).limit(1).get();
-        if (snap.empty) return fallback;
-        const d = snap.docs[0].data() || {};
-        return {
-          name: String(d.name || schoolCode).trim(),
-          code: schoolCode,
-          address: String(d.address || "").trim(),
-          phone: String(d.phone || "").trim(),
-          website: normalizeWebsite(d.website)
-        };
-      } catch (_) {
-        return fallback;
-      }
-    }
-
-    // Admission Enquiry Submit (Firestore + School Info & Website + Free WhatsApp Link)
-    document.getElementById("enquiryForm")?.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const enqMsg = document.getElementById("enqMsg");
-      const fallbackBox = document.getElementById("enqWaFallback");
-      const fallbackLink = document.getElementById("enqWaLink");
-
-      const schoolCode = document.getElementById("enqSchoolCode").value.trim().toUpperCase();
-      const parentName = document.getElementById("enqParentName").value.trim();
-      const studentName = document.getElementById("enqStudentName").value.trim();
-      const phone10 = document.getElementById("enqPhone").value.trim().replace(/\D/g, "").slice(-10);
-
-      if (!schoolCode || phone10.length !== 10) {
-        enqMsg.style.color = "#ef4444";
-        enqMsg.textContent = lang === "hi"
-          ? "सही स्कूल कोड और 10 अंकों का WhatsApp नंबर डालें।"
-          : "Please enter a valid School Code and 10-digit WhatsApp number.";
-        return;
-      }
-
-      enqMsg.style.color = "#2563eb";
-      enqMsg.textContent = lang === "hi" ? "पूछताछ सेव हो रही है..." : "Saving enquiry...";
-
-      try {
-        const schoolInfo = await getSchoolInfoForEnquiry(schoolCode);
-        const todayISO = new Date().toISOString().split("T")[0];
-
-        await db.collection("enquiries").add({
-          schoolCode,
-          schoolName: schoolInfo.name,
-          schoolWebsite: schoolInfo.website,
-          parentName,
-          studentName,
-          phone: "91" + phone10,
-          status: "new",
-          source: "web_pwa",
-          date: todayISO,
-          createdAt: firebase.firestore.FieldValue.serverTimestamp()
-        });
-
-        const lines = lang === "hi"
-          ? [
-              `नमस्ते ${parentName},`,
-              `${schoolInfo.name} (${schoolInfo.code}) के लिए ${studentName} की एडमिशन पूछताछ दर्ज हो गई है।`,
-              schoolInfo.address ? `पता: ${schoolInfo.address}` : "",
-              schoolInfo.phone ? `संपर्क: ${schoolInfo.phone}` : "",
-              `वेबसाइट: ${schoolInfo.website}`,
-              `हमारी टीम जल्द संपर्क करेगी।`
-            ]
-          : [
-              `Namaste ${parentName},`,
-              `Admission enquiry for ${studentName} at ${schoolInfo.name} (${schoolInfo.code}) is confirmed.`,
-              schoolInfo.address ? `Address: ${schoolInfo.address}` : "",
-              schoolInfo.phone ? `Contact: ${schoolInfo.phone}` : "",
-              `Website: ${schoolInfo.website}`,
-              `Our team will contact you shortly.`
-            ];
-
-        const waUrl = `https://wa.me/91${phone10}?text=${encodeURIComponent(lines.filter(Boolean).join("\n"))}`;
-
-        fallbackLink.href = waUrl;
-        fallbackBox.style.display = "block";
-        enqMsg.style.color = "#16a34a";
-        enqMsg.textContent = lang === "hi"
-          ? "पूछताछ सेव हो गई! WhatsApp खुल रहा है..."
-          : "Enquiry saved! Opening WhatsApp...";
-
-        const win = window.open(waUrl, "_blank", "noopener,noreferrer");
-        if (!win) {
-          enqMsg.textContent = lang === "hi"
-            ? "पूछताछ सेव हो गई! नीचे 'WhatsApp मैन्युअल खोलें' पर टैप करें।"
-            : "Enquiry saved! Tap 'Open WhatsApp Manually' below.";
-        }
-        e.target.reset();
-      } catch (err) {
-        enqMsg.style.color = "#ef4444";
-        enqMsg.textContent = err.message || "Failed to save enquiry.";
       }
     });
 

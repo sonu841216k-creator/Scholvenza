@@ -34,7 +34,7 @@
     label { display: block; font-size: 11px; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
     input, textarea {
       width: 100%; padding: 10px; margin-bottom: 12px; border-radius: 8px;
-      border: 1px solid var(--border); background: var(--input-bg); font-size: 13px;
+      border: 1px solid var(--border); background: var(--input-bg); color: var(--text); font-size: 13px;
     }
     textarea { resize: vertical; min-height: 60px; }
     .img-preview {
@@ -87,12 +87,20 @@
       </div>
     </div>
 
-    <label>Principal Name</label>
-    <input type="text" id="sPrincipal" placeholder="Principal's Full Name" />
+    <div class="grid-2">
+      <div>
+        <label>Principal Name</label>
+        <input type="text" id="sPrincipal" placeholder="Principal's Full Name" />
+      </div>
+      <div>
+        <label>Website URL</label>
+        <input type="url" id="sWebsite" placeholder="https://www.scholvenza.com" />
+      </div>
+    </div>
   </div>
 
   <div class="card">
-    <h3>Logo & Signatures</h3>
+    <h3>Logo &amp; Signatures</h3>
     <div class="grid-3">
       <div>
         <label>School Logo</label>
@@ -119,33 +127,67 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <script src="firebase-config.js"></script>
   <script>
+    const DEFAULT_SCHOOL_WEBSITE = "https://sonu841216k-creator.github.io/Scholvenza/";
     let currentDocId = null;
-    let currentSchoolCode = localStorage.getItem("scholvenza_school_code") || "CP1001";
+    let currentSchoolCode = (localStorage.getItem("scholvenza_school_code") || "CP1001").toUpperCase();
     let logoData = "", signData = "", accSignData = "";
+    let _profileAuthInit = false;
 
-    auth.onAuthStateChanged(async (user) => {
-      if (!user) { window.location.href = "index.html"; return; }
-      const snap = await db.collection("schools").where("email", "==", user.email).limit(1).get();
-      if (!snap.empty) {
-        currentDocId = snap.docs[0].id;
-        const s = snap.docs[0].data();
-        currentSchoolCode = s.code || currentSchoolCode;
-        localStorage.setItem("scholvenza_school_code", currentSchoolCode);
+    function normalizeWebsite(raw) {
+      const val = String(raw || "").trim();
+      if (!val) return "";
+      return /^https?:\/\//i.test(val) ? val : `https://${val}`;
+    }
 
-        document.getElementById("sName").value = s.name || "";
-        document.getElementById("sAddress").value = s.address || "";
-        document.getElementById("sPhone").value = s.phone || "";
-        document.getElementById("sSession").value = s.session || "2026-27";
-        document.getElementById("sEmail").value = s.contactEmail || s.email || "";
-        document.getElementById("sUdise").value = s.udise || "";
-        document.getElementById("sPrincipal").value = s.principal || "";
-
-        if (s.logo) { logoData = s.logo; document.getElementById("logoPreview").src = s.logo; }
-        if (s.sign) { signData = s.sign; document.getElementById("signPreview").src = s.sign; }
-        if (s.accSign) { accSignData = s.accSign; document.getElementById("accSignPreview").src = s.accSign; }
+    function setPreviewSafe(id, dataUrl) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      if (!dataUrl) {
+        el.removeAttribute("src");
+        return;
       }
-      document.getElementById("schoolCodeBadge").textContent = "School Code: " + currentSchoolCode;
-    });
+      el.onerror = () => { el.removeAttribute("src"); };
+      el.src = dataUrl;
+    }
+
+    if (typeof auth !== "undefined") {
+      auth.onAuthStateChanged(async (user) => {
+        if (!user) {
+          _profileAuthInit = false;
+          window.location.href = "index.html";
+          return;
+        }
+        if (_profileAuthInit) return;
+        _profileAuthInit = true;
+
+        try {
+          const snap = await db.collection("schools").where("email", "==", user.email).limit(1).get();
+          if (!snap.empty) {
+            currentDocId = snap.docs[0].id;
+            const s = snap.docs[0].data() || {};
+            currentSchoolCode = String(s.code || currentSchoolCode).toUpperCase();
+            localStorage.setItem("scholvenza_school_code", currentSchoolCode);
+
+            document.getElementById("sName").value = s.name || "";
+            document.getElementById("sAddress").value = s.address || "";
+            document.getElementById("sPhone").value = s.phone || "";
+            document.getElementById("sSession").value = s.session || "2026-27";
+            document.getElementById("sEmail").value = s.contactEmail || s.email || "";
+            document.getElementById("sUdise").value = s.udise || "";
+            document.getElementById("sPrincipal").value = s.principal || "";
+            document.getElementById("sWebsite").value = s.website || DEFAULT_SCHOOL_WEBSITE;
+
+            if (s.logo) { logoData = s.logo; setPreviewSafe("logoPreview", s.logo); }
+            if (s.sign) { signData = s.sign; setPreviewSafe("signPreview", s.sign); }
+            if (s.accSign) { accSignData = s.accSign; setPreviewSafe("accSignPreview", s.accSign); }
+          }
+        } catch (err) {
+          document.getElementById("statusMsg").style.color = "#ef4444";
+          document.getElementById("statusMsg").textContent = "Failed to load profile: " + err.message;
+        }
+        document.getElementById("schoolCodeBadge").textContent = "School Code: " + currentSchoolCode;
+      });
+    }
 
     function uploadPreview(e, type) {
       const file = e.target.files[0];
@@ -163,13 +205,13 @@
           const compressed = canvas.toDataURL("image/png", 0.8);
           if (type === "logo") {
             logoData = compressed;
-            document.getElementById("logoPreview").src = compressed;
+            setPreviewSafe("logoPreview", compressed);
           } else if (type === "sign") {
             signData = compressed;
-            document.getElementById("signPreview").src = compressed;
+            setPreviewSafe("signPreview", compressed);
           } else if (type === "accSign") {
             accSignData = compressed;
-            document.getElementById("accSignPreview").src = compressed;
+            setPreviewSafe("accSignPreview", compressed);
           }
         };
         img.src = reader.result;
@@ -188,14 +230,16 @@
       msg.style.color = "#2563eb";
       msg.textContent = "Saving school information...";
 
+      const website = normalizeWebsite(document.getElementById("sWebsite").value) || DEFAULT_SCHOOL_WEBSITE;
       const payload = {
         name,
         address: document.getElementById("sAddress").value.trim(),
         phone: document.getElementById("sPhone").value.trim(),
-        session: document.getElementById("sSession").value.trim(),
+        session: document.getElementById("sSession").value.trim() || "2026-27",
         contactEmail: document.getElementById("sEmail").value.trim(),
         udise: document.getElementById("sUdise").value.trim(),
         principal: document.getElementById("sPrincipal").value.trim(),
+        website,
         logo: logoData,
         sign: signData,
         accSign: accSignData,
@@ -211,8 +255,9 @@
             code: currentSchoolCode
           }, { merge: true });
         }
+        document.getElementById("sWebsite").value = website;
         msg.style.color = "#10b981";
-        msg.textContent = "Saved! School information & signatures updated.";
+        msg.textContent = "Saved! School information, website & signatures updated.";
       } catch (err) {
         msg.style.color = "#ef4444";
         msg.textContent = "Error: " + err.message;
