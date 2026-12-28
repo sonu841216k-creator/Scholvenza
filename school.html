@@ -1235,8 +1235,34 @@
         db.collection("admission_enquiries").where("schoolCode", "==", currentSchoolCode).get(),
         db.collection("enquiries").where("schoolCode", "==", currentSchoolCode).get()
       ]);
-      const m1 = s1.docs.map(d => ({ id: d.id, _col: "admission_enquiries", ...d.data() }));
-      const m2 = s2.docs.map(d => ({ id: d.id, _col: "enquiries", name: d.data().parentName, classSeeking: d.data().studentName, note: "Web Form", ...d.data() }));
+      const m1 = s1.docs.map(d => {
+        const data = d.data() || {};
+        return {
+          id: d.id,
+          _col: "admission_enquiries",
+          parentName: data.parentName || data.note || "",
+          studentName: data.studentName || data.name || "",
+          classSeeking: data.classSeeking || data.class || "",
+          phone: data.phone || "",
+          note: data.note || "",
+          status: data.status || "new",
+          date: data.date || ""
+        };
+      });
+      const m2 = s2.docs.map(d => {
+        const data = d.data() || {};
+        return {
+          id: d.id,
+          _col: "enquiries",
+          parentName: data.parentName || "",
+          studentName: data.studentName || "",
+          classSeeking: data.classSeeking || data.class || "",
+          phone: data.phone || "",
+          note: data.note || "Web Form",
+          status: data.status || "new",
+          date: data.date || ""
+        };
+      });
       allEnquiries = [...m1, ...m2].sort((a, b) => (b.date || "").localeCompare(a.date || ""));
     } catch (e) { allEnquiries = []; }
   }
@@ -1410,13 +1436,16 @@
     enqBox.innerHTML = rows.slice(0, 8).map(e => {
       const st = (e.status || "new").toLowerCase();
       const ph10 = normPhone10(e.phone);
-      const waText = buildEnquiryWaMessage(e.parentName || e.name, e.studentName || e.name, e.classSeeking, e.phone);
+      const studentLabel = e.studentName || e.name || "-";
+      const classLabel = e.classSeeking || e.class || "-";
+      const parentLabel = e.parentName || e.note || e.name || "Parent";
+      const waText = buildEnquiryWaMessage(parentLabel, studentLabel, classLabel, e.phone);
       return `
         <div class="enq-card">
           <div class="enq-top">
             <div>
-              <b>${esc(e.name || "-")}</b> <small style="color:var(--muted);">(${esc(e.classSeeking || "-")})</small>
-              <div style="font-size:11.5px;color:var(--muted);">Ph: ${esc(e.phone || "-")} • ${esc(e.note || "")}</div>
+              <b>${esc(studentLabel)}</b> <small style="color:var(--muted);">(${esc(classLabel)})</small>
+              <div style="font-size:11.5px;color:var(--muted);">Parent: ${esc(parentLabel)} • Ph: ${esc(e.phone || "-")}</div>
             </div>
             <span class="enq-badge st-${esc(st)}">${esc(st)}</span>
           </div>
@@ -1539,19 +1568,30 @@
   function renderEnquiriesModal() {
     const box = document.getElementById("enqModalList");
     box.innerHTML = allEnquiries.length
-      ? allEnquiries.map(e => `<div class="item" style="display:flex;justify-content:space-between;align-items:center;gap:8px;"><div><b>${esc(e.name)}</b> (${esc(e.classSeeking)})<br/><small style="color:var(--muted);">${esc(e.phone)} • ${esc(e.status || "new")}</small></div><button onclick="deleteEnquiry('${esc(e.id)}','${esc(e._col || "admission_enquiries")}')" style="background:none;border:none;color:#ef4444;font-weight:700;font-size:11px;cursor:pointer;">Delete</button></div>`).join("")
+      ? allEnquiries.map(e => `<div class="item" style="display:flex;justify-content:space-between;align-items:center;gap:8px;"><div><b>${esc(e.studentName || e.name)}</b> (${esc(e.classSeeking || "-")})<br/><small style="color:var(--muted);">${esc(e.phone)} • ${esc(e.status || "new")}</small></div><button onclick="deleteEnquiry('${esc(e.id)}','${esc(e._col || "admission_enquiries")}')" style="background:none;border:none;color:#ef4444;font-weight:700;font-size:11px;cursor:pointer;">Delete</button></div>`).join("")
       : '<p class="empty">No enquiries saved yet.</p>';
   }
   async function saveAdmissionEnquiry() {
-    const name = document.getElementById("enqName").value.trim();
+    const studentName = document.getElementById("enqName").value.trim();
     const classSeeking = document.getElementById("enqClass").value.trim();
     const phone = document.getElementById("enqPhone").value.trim();
-    const note = document.getElementById("enqNote").value.trim();
-    if (!name || !classSeeking || !phone) { alert("Fill student name, class & phone."); return; }
-    await db.collection("admission_enquiries").add({ schoolCode: currentSchoolCode, name, classSeeking, phone, note, status: "new", date: todayISO, createdAt: firebase.firestore.FieldValue.serverTimestamp() });
+    const parentName = document.getElementById("enqNote").value.trim();
+    if (!studentName || !classSeeking || !phone) { alert("Fill student name, class & phone."); return; }
+    await db.collection("admission_enquiries").add({
+      schoolCode: currentSchoolCode,
+      name: studentName,
+      studentName,
+      parentName,
+      classSeeking,
+      phone,
+      note: parentName,
+      status: "new",
+      date: todayISO,
+      createdAt: firebase.firestore.FieldValue.serverTimestamp()
+    });
     const ph10 = normPhone10(phone);
     if (ph10.length === 10) {
-      window.open(`https://wa.me/91${ph10}?text=${buildEnquiryWaMessage(note || name, name, classSeeking, phone)}`, "_blank", "noopener,noreferrer");
+      window.open(`https://wa.me/91${ph10}?text=${buildEnquiryWaMessage(parentName || "Parent", studentName, classSeeking, phone)}`, "_blank", "noopener,noreferrer");
     }
     document.getElementById("enqName").value = ""; document.getElementById("enqClass").value = ""; document.getElementById("enqPhone").value = ""; document.getElementById("enqNote").value = "";
     await loadEnquiriesDash(); renderEnquiriesModal(); renderFullDashboard();
