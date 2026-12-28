@@ -101,7 +101,8 @@
     .hero-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
     .hero-avatar {
       width: 48px; height: 48px; border-radius: 14px; background: rgba(255,255,255,0.22);
-      display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 800; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 800;
+      flex-shrink: 0; overflow: hidden;
     }
     .hero h3 { font-size: 15px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .hero p { font-size: 11.5px; opacity: 0.92; margin-top: 2px; }
@@ -109,6 +110,16 @@
       background: rgba(255,255,255,0.22); padding: 5px 10px; border-radius: 99px;
       font-size: 10.5px; font-weight: 800; flex-shrink: 0;
     }
+
+    /* School Info Strip */
+    .info-strip {
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+      padding: 12px 14px; margin-bottom: 14px; box-shadow: var(--shadow);
+      display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+    }
+    .info-strip b { display: block; font-size: 13px; color: var(--navy); }
+    .info-strip small { display: block; font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+    .info-strip a.site-link { display: inline-block; font-size: 11.5px; color: var(--primary); font-weight: 700; text-decoration: none; margin-top: 3px; word-break: break-all; }
 
     /* 8 Colorful KPI Cards */
     .kpi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
@@ -148,11 +159,11 @@
       background: var(--card); padding: 16px; border-radius: 18px;
       border: 1px solid var(--border); box-shadow: var(--shadow); margin-bottom: 14px;
     }
-    .card-hdr { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 8px; }
+    .card-hdr { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 8px; flex-wrap: wrap; }
     .card-hdr h3 { font-size: 14.5px; font-weight: 800; color: var(--navy); }
     .mini-btn {
       background: var(--primary-soft); color: var(--primary); border: none;
-      padding: 6px 10px; border-radius: 8px; font-size: 11px; font-weight: 700; cursor: pointer;
+      padding: 6px 10px; border-radius: 8px; font-size: 11px; font-weight: 700; cursor: pointer; text-decoration: none;
     }
 
     /* Donut Chart */
@@ -215,6 +226,21 @@
     .act-body span { font-size: 11px; color: var(--muted); }
     .act-meta { font-size: 10.5px; color: var(--muted); font-weight: 600; flex-shrink: 0; }
 
+    /* Enquiry Status Badge & Controls */
+    .enq-card {
+      background: var(--input-bg); border: 1px solid var(--border); border-radius: 12px;
+      padding: 11px 12px; margin-top: 8px;
+    }
+    .enq-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .enq-badge {
+      font-size: 10px; font-weight: 800; text-transform: uppercase;
+      padding: 3px 8px; border-radius: 99px;
+    }
+    .st-new { background: #dbeafe; color: #1d4ed8; }
+    .st-contacted { background: #fef3c7; color: #92400e; }
+    .st-admitted { background: #dcfce7; color: #15803d; }
+    .st-closed { background: #fee2e2; color: #b91c1c; }
+
     /* 18 Modules Grid */
     .mod-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px 8px; }
     .mod-tile {
@@ -249,9 +275,9 @@
       border: 1px solid var(--border); margin-top: 10px;
     }
     .item-meta { font-size: 12px; color: var(--muted); margin-top: 4px; line-height: 1.5; }
-    .share-row { display: flex; gap: 6px; margin-top: 10px; }
+    .share-row { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
     .wa-btn, .sms-btn, .del-btn, .view-btn {
-      flex: 1; padding: 7px; border-radius: 8px; border: none;
+      flex: 1; min-width: 68px; padding: 7px; border-radius: 8px; border: none;
       font-size: 11.5px; font-weight: 700; cursor: pointer; text-align: center; text-decoration: none;
     }
     .wa-btn { background: var(--wa); color: #fff; }
@@ -328,12 +354,28 @@
     <button class="tab-btn" id="tabEvents" onclick="switchTab('events')">Events</button>
   </div>
 
-  <!-- TAB 1: COMPLETE DASHBOARD (ALL 10 SECTIONS IN EXACT ORDER) -->
+  <!-- TAB 1: COMPLETE DASHBOARD -->
   <div id="dashSection">
     <div id="schoolExpiryBanner" style="display:none;margin-bottom:12px;padding:12px 14px;border-radius:14px;font-size:12.5px;font-weight:700;line-height:1.45;"></div>
+
+    <!-- School Info & Website Strip -->
+    <div class="info-strip" id="schoolInfoStrip">
+      <div style="min-width:0;">
+        <b id="schoolInfoName">SCHOLVENZA</b>
+        <small id="schoolInfoMeta">Loading school address &amp; contact...</small>
+        <a id="schoolInfoWebsiteLink" class="site-link" href="https://sonu841216k-creator.github.io/Scholvenza/" target="_blank" rel="noopener noreferrer">
+          https://sonu841216k-creator.github.io/Scholvenza/
+        </a>
+      </div>
+      <a href="school-profile.html" class="mini-btn">Edit Info</a>
+    </div>
+
     <div class="hero">
       <div class="hero-left">
-        <div class="hero-avatar" id="heroInit">A</div>
+        <div class="hero-avatar" id="heroAvatarBox">
+          <img id="heroSchoolLogo" alt="School Logo" style="display:none;width:100%;height:100%;object-fit:contain;border-radius:12px;background:#fff;padding:2px;" />
+          <span id="heroInit">S</span>
+        </div>
         <div>
           <h3 id="heroSchoolName">School Admin</h3>
           <p id="heroSub">SCHOLVENZA ERP • Session 2026-27</p>
@@ -349,7 +391,7 @@
         <div class="kpi-ico" style="background:#e0f2fe;color:#1688e8;">🎓</div>
       </div>
       <div class="kpi c-purple" onclick="switchTab('teachers')">
-        <div><span>Total Staff</span><h3 id="kpiStaff">0</h3><small>Teachers & staff</small></div>
+        <div><span>Total Staff</span><h3 id="kpiStaff">0</h3><small>Teachers &amp; staff</small></div>
         <div class="kpi-ico" style="background:#ede9fe;color:#5146e5;">👨‍🏫</div>
       </div>
       <div class="kpi c-green" onclick="document.getElementById('attAnalyticsCard').scrollIntoView({behavior:'smooth'})">
@@ -373,12 +415,12 @@
         <div class="kpi-ico" style="background:#fce7f3;color:#ec4899;">🆕</div>
       </div>
       <div class="kpi c-cyan" onclick="switchTab('events')">
-        <div><span>Notices & Events</span><h3 id="kpiEvents">0</h3><small>Published items</small></div>
+        <div><span>Notices &amp; Events</span><h3 id="kpiEvents">0</h3><small>Published items</small></div>
         <div class="kpi-ico" style="background:#cffafe;color:#06b6d4;">🔔</div>
       </div>
     </div>
 
-    <!-- 3. QUICK ACTIONS (8 BUTTONS) -->
+    <!-- 3. QUICK ACTIONS -->
     <div class="card">
       <div class="card-hdr"><h3>Quick Actions</h3></div>
       <div class="qa-grid">
@@ -436,12 +478,10 @@
     <!-- 5. TODAY'S ATTENDANCE & ATTENDANCE ANALYTICS -->
     <div class="card" id="attAnalyticsCard">
       <div class="card-hdr">
-        <h3>Today's Attendance & Analytics</h3>
+        <h3>Today's Attendance &amp; Analytics</h3>
         <span style="font-size:11px;color:var(--muted);font-weight:700;" id="attDateLabel">Today</span>
       </div>
-      <div id="attAnalyticsBody">
-        <p class="empty">No attendance marked today yet.</p>
-      </div>
+      <div id="attAnalyticsBody"><p class="empty">No attendance marked today yet.</p></div>
 
       <div style="margin-top:14px;">
         <h3 style="font-size:13px;color:var(--navy);margin-bottom:6px;">Class-Wise Attendance Summary</h3>
@@ -455,11 +495,20 @@
       </div>
     </div>
 
-    <!-- 6. ADMISSION & ACADEMIC PERFORMANCE -->
-    <div class="card">
+    <!-- 6. ADMISSION ENQUIRIES & ACADEMIC PERFORMANCE -->
+    <div class="card" id="enquiryStatusCard">
       <div class="card-hdr">
-        <h3>Admission & Academic Performance</h3>
-        <button class="mini-btn" onclick="openEnquiryModal()">+ Enquiry</button>
+        <h3>Admission Enquiries &amp; Status</h3>
+        <div style="display:flex;gap:6px;align-items:center;">
+          <select id="enqStatusFilter" onchange="renderEnquiriesDash()" style="width:auto;margin:0;padding:5px 8px;font-size:11px;border-radius:8px;">
+            <option value="all">All</option>
+            <option value="new">New</option>
+            <option value="contacted">Contacted</option>
+            <option value="admitted">Admitted</option>
+            <option value="closed">Closed</option>
+          </select>
+          <button class="mini-btn" onclick="openEnquiryModal()">+ Enquiry</button>
+        </div>
       </div>
       <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;text-align:center;margin-bottom:12px;">
         <div class="att-chip"><b style="color:var(--pink);" id="enqCountTxt">0</b><span>Enquiries</span></div>
@@ -467,14 +516,13 @@
         <div class="att-chip"><b style="color:var(--emerald);" id="passPctTxt">0%</b><span>Exam Avg</span></div>
       </div>
 
-      <h3 style="font-size:13px;color:var(--navy);margin-bottom:6px;">Recent Admission Enquiries</h3>
       <div id="enquiryDashList"><p class="empty">No admission enquiries yet.</p></div>
 
-      <h3 style="font-size:13px;color:var(--navy);margin:12px 0 6px;">Top-Performing Students</h3>
+      <h3 style="font-size:13px;color:var(--navy);margin:14px 0 6px;">Top-Performing Students</h3>
       <div id="toppersList"><p class="empty">No online exam results submitted yet.</p></div>
     </div>
 
-    <!-- 7. TODAY'S TIMETABLE / SCHEDULE -->
+    <!-- 7. TODAY'S TIMETABLE -->
     <div class="card">
       <div class="card-hdr">
         <h3>Today's School Schedule</h3>
@@ -486,7 +534,7 @@
     <!-- 8. UPCOMING EVENTS & NOTICES -->
     <div class="card">
       <div class="card-hdr">
-        <h3>Upcoming Events & Notices</h3>
+        <h3>Upcoming Events &amp; Notices</h3>
         <button class="mini-btn" onclick="switchTab('events')">+ Post</button>
       </div>
       <div id="dashEventsList"><p class="empty">No notices or events posted yet.</p></div>
@@ -498,7 +546,7 @@
       <div id="recentActivities"><p class="empty">No recent activity yet.</p></div>
     </div>
 
-    <!-- 10. ALL SCHOOL MODULES (18 MODULES) -->
+    <!-- 10. ALL SCHOOL MODULES -->
     <div class="card">
       <div class="card-hdr">
         <h3>All School Modules</h3>
@@ -563,7 +611,7 @@
       <input type="text" id="parentPassword" value="Parent@123" />
 
       <div class="sub-box">
-        <div class="sub-box-title">1. Student Academic & Identity (Matches Parent Portal)</div>
+        <div class="sub-box-title">1. Student Academic &amp; Identity (Matches Parent Portal)</div>
         <div class="grid-2">
           <div><label>Roll No.</label><input type="text" id="rollNo" placeholder="e.g. 20" /></div>
           <div><label>Date of Admission</label><input type="date" id="admDate" /></div>
@@ -610,7 +658,7 @@
       </div>
 
       <div class="sub-box">
-        <div class="sub-box-title">2. Parent's Details (Father & Mother)</div>
+        <div class="sub-box-title">2. Parent's Details (Father &amp; Mother)</div>
         <div class="grid-2">
           <div><label>Father Qualification</label><input type="text" id="fatherQual" placeholder="e.g. Graduate" /></div>
           <div><label>Father Occupation</label><input type="text" id="fatherOcc" placeholder="e.g. Business" /></div>
@@ -643,7 +691,7 @@
         <input type="text" id="guardianAddress" placeholder="Full address" />
       </div>
 
-      <button class="btn" id="studentSubmitBtn" onclick="admitStudent()">Save Admission & Create Parent Login</button>
+      <button class="btn" id="studentSubmitBtn" onclick="admitStudent()">Save Admission &amp; Create Parent Login</button>
       <p id="statusMsg" class="msg"></p>
       <div id="credBox" class="cred-box"></div>
     </div>
@@ -693,10 +741,10 @@
       <input type="email" id="tEmail" placeholder="teacher@school.com" />
       <label>Temporary Password * (min 6 chars)</label>
       <input type="text" id="tPassword" value="Teacher@123" />
-      <label>Teacher Signature (PNG / JPG — for Result & Admit Card)</label>
+      <label>Teacher Signature (PNG / JPG — for Result &amp; Admit Card)</label>
       <img id="tSignPreview" style="height:40px;display:none;border:1px dashed var(--border);border-radius:6px;margin-bottom:6px;padding:2px;background:#fff;" />
       <input type="file" accept="image/*" onchange="readTeacherSign(event)" />
-      <button class="btn" id="teacherSubmitBtn" onclick="addTeacher()">Save Staff & Create Login</button>
+      <button class="btn" id="teacherSubmitBtn" onclick="addTeacher()">Save Staff &amp; Create Login</button>
       <p id="tStatusMsg" class="msg"></p>
       <div id="tCredBox" class="cred-box"></div>
     </div>
@@ -777,7 +825,7 @@
     </div>
 
     <div class="card">
-      <div class="card-hdr"><h3>Published Notices & Events</h3></div>
+      <div class="card-hdr"><h3>Published Notices &amp; Events</h3></div>
       <div id="eventList"><p class="item-meta">Loading...</p></div>
     </div>
   </div>
@@ -802,7 +850,7 @@
     <div class="modal-top">
       <button class="modal-close" onclick="closeEnquiryModal()">✕</button>
       <h3>New Admission Enquiry</h3>
-      <p style="font-size:12px;opacity:0.9;">Track prospective students & leads</p>
+      <p style="font-size:12px;opacity:0.9;">Track prospective students &amp; leads</p>
     </div>
     <div class="modal-body">
       <label>Student Name *</label>
@@ -811,7 +859,7 @@
         <div><label>Class Seeking *</label><input type="text" id="enqClass" placeholder="e.g. Class 5" /></div>
         <div><label>Parent Phone *</label><input type="tel" id="enqPhone" placeholder="10-digit number" /></div>
       </div>
-      <label>Parent Name & Remarks</label>
+      <label>Parent Name &amp; Remarks</label>
       <input type="text" id="enqNote" placeholder="e.g. Father: Rajesh Kumar • Demo done" />
       <button class="btn" onclick="saveAdmissionEnquiry()">Save Enquiry</button>
       <div id="enqModalList" style="margin-top:12px;"></div>
@@ -843,10 +891,14 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="firebase-config.js"></script>
 <script>
+  const DEFAULT_SCHOOL_WEBSITE = "https://sonu841216k-creator.github.io/Scholvenza/";
+
+  let _schoolAuthInitialized = false;
   let allStudents = [], allTeachers = [], allReceipts = [], allTx = [], allEvents = [];
   let recentAttDocs = [], todayAttDocs = [], allTimetable = [], allExamResults = [], allOnlineExams = [], allEnquiries = [];
   let editStudentId = null, editTeacherId = null, currentStoreType = "Library";
-  let currentSchoolCode = localStorage.getItem("scholvenza_school_code") || "CP1001";
+  let currentSchoolCode = (localStorage.getItem("scholvenza_school_code") || "CP1001").toUpperCase();
+  let currentSchoolInfo = { name: "SCHOLVENZA", code: currentSchoolCode, address: "", phone: "", email: "", website: DEFAULT_SCHOOL_WEBSITE };
   let evPhotoData = "", tSignData = "", stPhotoData = "";
 
   const todayISO = new Date().toISOString().split("T")[0];
@@ -862,6 +914,84 @@
   const secondaryApp = firebase.apps.find(a => a.name === "Secondary") || firebase.initializeApp(firebaseConfig, "Secondary");
   const secondaryAuth = secondaryApp.auth();
 
+  function esc(v) {
+    return String(v ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function normPhone10(raw) {
+    return String(raw || "").replace(/\D/g, "").slice(-10);
+  }
+
+  function normalizeWebsite(raw) {
+    const val = String(raw || "").trim();
+    if (!val) return DEFAULT_SCHOOL_WEBSITE;
+    return /^https?:\/\//i.test(val) ? val : `https://${val}`;
+  }
+
+  function buildEnquiryWaMessage(parentName, studentName) {
+    const lines = [
+      `Namaste ${parentName || "Parent"},`,
+      `Admission enquiry for ${studentName || "student"} at ${currentSchoolInfo.name} (${currentSchoolCode}) is confirmed.`,
+      currentSchoolInfo.address ? `Address: ${currentSchoolInfo.address}` : "",
+      currentSchoolInfo.phone ? `Contact: ${currentSchoolInfo.phone}` : "",
+      `Website: ${currentSchoolInfo.website}`,
+      `Our team will contact you shortly.`
+    ];
+    return encodeURIComponent(lines.filter(Boolean).join("\n"));
+  }
+
+  function renderHeroSchoolLogo(s = {}) {
+    const img = document.getElementById("heroSchoolLogo");
+    const init = document.getElementById("heroInit");
+    const schoolInitial = (s.name || "S").trim().charAt(0).toUpperCase() || "S";
+    const logoUrl = String(s.logo || s.logoUrl || s.photo || s.schoolLogo || "").trim();
+
+    if (init) init.textContent = schoolInitial;
+    if (!img) return;
+
+    const showFallbackInitial = () => {
+      img.onload = null;
+      img.onerror = null;
+      img.removeAttribute("src");
+      img.style.display = "none";
+      if (init) init.style.display = "";
+    };
+
+    if (logoUrl) {
+      img.onload = () => {
+        img.style.display = "block";
+        if (init) init.style.display = "none";
+      };
+      img.onerror = showFallbackInitial;
+      img.src = logoUrl;
+    } else {
+      showFallbackInitial();
+    }
+  }
+
+  function renderSchoolInfoStrip(s = {}) {
+    currentSchoolInfo = {
+      name: String(s.name || "SCHOLVENZA").trim(),
+      code: String(s.code || currentSchoolCode).toUpperCase(),
+      address: String(s.address || "").trim(),
+      phone: String(s.phone || "").trim(),
+      email: String(s.email || "").trim(),
+      website: normalizeWebsite(s.website)
+    };
+    document.getElementById("schoolInfoName").textContent = `${currentSchoolInfo.name} (${currentSchoolInfo.code})`;
+    document.getElementById("schoolInfoMeta").textContent =
+      [currentSchoolInfo.address, currentSchoolInfo.phone, currentSchoolInfo.email].filter(Boolean).join(" • ") ||
+      "Update address, phone & website in School Info";
+    const link = document.getElementById("schoolInfoWebsiteLink");
+    link.href = currentSchoolInfo.website;
+    link.textContent = currentSchoolInfo.website;
+  }
+
   document.getElementById("themeToggle").addEventListener("click", (e) => {
     const isDark = document.documentElement.getAttribute("data-theme") === "dark";
     document.documentElement.setAttribute("data-theme", isDark ? "light" : "dark");
@@ -875,11 +1005,11 @@
     if (!q) { box.classList.remove("open"); return; }
     const hits = [];
     allStudents.filter(s => (s.name||"").toLowerCase().includes(q) || (s.admNo||"").toLowerCase().includes(q))
-      .slice(0, 4).forEach(s => hits.push({ label: `🎓 ${s.name} (${s.class}-${s.section})`, sub: `Adm: ${s.admNo}`, act: () => { switchTab("students"); startEditStudent(s.id); } }));
+      .slice(0, 4).forEach(s => hits.push({ label: `🎓 ${esc(s.name)} (${esc(s.class)}-${esc(s.section)})`, sub: `Adm: ${esc(s.admNo)}`, act: () => { switchTab("students"); startEditStudent(s.id); } }));
     allTeachers.filter(t => (t.name||"").toLowerCase().includes(q) || (t.empId||"").toLowerCase().includes(q))
-      .slice(0, 3).forEach(t => hits.push({ label: `👨‍🏫 ${t.name} (${t.subject})`, sub: `ID: ${t.empId}`, act: () => openStaffModal(t.id) }));
+      .slice(0, 3).forEach(t => hits.push({ label: `👨‍🏫 ${esc(t.name)} (${esc(t.subject)})`, sub: `ID: ${esc(t.empId)}`, act: () => openStaffModal(t.id) }));
     allReceipts.filter(r => (r.receiptNo||"").toLowerCase().includes(q) || (r.admNo||"").toLowerCase().includes(q))
-      .slice(0, 3).forEach(r => hits.push({ label: `💰 Receipt ${r.receiptNo} – ₹${r.paidAmount}`, sub: `Adm: ${r.admNo} • ${r.payDate}`, act: () => switchTab("finance") }));
+      .slice(0, 3).forEach(r => hits.push({ label: `💰 Receipt ${esc(r.receiptNo)} – ₹${esc(r.paidAmount)}`, sub: `Adm: ${esc(r.admNo)} • ${esc(r.payDate)}`, act: () => switchTab("finance") }));
 
     box.innerHTML = hits.length
       ? hits.map((h, i) => `<div class="g-res-item" onclick="triggerGlobalHit(${i})"><b>${h.label}</b><br/><small style="color:var(--muted);">${h.sub}</small></div>`).join("")
@@ -892,6 +1022,12 @@
     document.getElementById("globalSearch").value = "";
     if (window._gHits && window._gHits[i]) window._gHits[i].act();
   }
+
+  document.addEventListener("click", (e) => {
+    const wrap = document.querySelector(".g-search-wrap");
+    const box = document.getElementById("globalResults");
+    if (wrap && box && !wrap.contains(e.target)) box.classList.remove("open");
+  });
 
   function readStudentPhoto(e) {
     const file = e.target.files[0]; if (!file) { stPhotoData = ""; return; }
@@ -977,22 +1113,43 @@
     });
   }
 
-  auth.onAuthStateChanged(async (user) => {
-    if (!user) { window.location.href = "index.html"; return; }
-    const snap = await db.collection("schools").where("email", "==", user.email).limit(1).get();
-    if (!snap.empty) {
-      const s = snap.docs[0].data();
-      currentSchoolCode = s.code;
-      document.getElementById("schoolTitle").textContent = s.name;
-      document.getElementById("heroSchoolName").textContent = s.name;
-      document.getElementById("heroInit").textContent = (s.name || "A").charAt(0).toUpperCase();
-      applyFeatureLocks(s.features || {});
-      checkSchoolExpiry(s);
-    }
-    document.getElementById("schoolCode").value = currentSchoolCode;
-    document.getElementById("schoolCodeBadge").textContent = "Code: " + currentSchoolCode;
-    loadAllDashboard();
-  });
+  if (typeof auth !== "undefined") {
+    auth.onAuthStateChanged(async (user) => {
+      if (!user) {
+        _schoolAuthInitialized = false;
+        window.location.href = "index.html";
+        return;
+      }
+
+      if (_schoolAuthInitialized) return;
+      _schoolAuthInitialized = true;
+
+      try {
+        const snap = await db.collection("schools").where("email", "==", user.email).limit(1).get();
+        if (!snap.empty) {
+          const s = snap.docs[0].data();
+          currentSchoolCode = String(s.code || currentSchoolCode).toUpperCase();
+          localStorage.setItem("scholvenza_school_code", currentSchoolCode);
+          document.getElementById("schoolTitle").textContent = s.name || "SCHOLVENZA";
+          document.getElementById("heroSchoolName").textContent = s.name || "School Admin";
+          renderHeroSchoolLogo(s);
+          renderSchoolInfoStrip(s);
+          applyFeatureLocks(s.features || {});
+          checkSchoolExpiry(s);
+        } else {
+          renderHeroSchoolLogo({ name: currentSchoolCode });
+          renderSchoolInfoStrip({ code: currentSchoolCode });
+        }
+      } catch (e) {
+        renderHeroSchoolLogo({ name: currentSchoolCode });
+        renderSchoolInfoStrip({ code: currentSchoolCode });
+      }
+
+      document.getElementById("schoolCode").value = currentSchoolCode;
+      document.getElementById("schoolCodeBadge").textContent = "Code: " + currentSchoolCode;
+      await loadAllDashboard();
+    });
+  }
 
   async function loadAllDashboard() {
     await Promise.all([
@@ -1031,13 +1188,17 @@
 
   async function loadEnquiriesDash() {
     try {
-      const snap = await db.collection("admission_enquiries").where("schoolCode", "==", currentSchoolCode).get();
-      allEnquiries = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      const [s1, s2] = await Promise.all([
+        db.collection("admission_enquiries").where("schoolCode", "==", currentSchoolCode).get(),
+        db.collection("enquiries").where("schoolCode", "==", currentSchoolCode).get()
+      ]);
+      const m1 = s1.docs.map(d => ({ id: d.id, _col: "admission_enquiries", ...d.data() }));
+      const m2 = s2.docs.map(d => ({ id: d.id, _col: "enquiries", name: d.data().parentName, classSeeking: d.data().studentName, note: "Web Form", ...d.data() }));
+      allEnquiries = [...m1, ...m2].sort((a, b) => (b.date || "").localeCompare(a.date || ""));
     } catch (e) { allEnquiries = []; }
   }
 
   function renderFullDashboard() {
-    // Financials
     const feeIncome = allReceipts.reduce((s, r) => s + (Number(r.paidAmount) || 0), 0);
     const pendingFees = allReceipts.reduce((s, r) => s + (Number(r.balance) || 0), 0);
     const todayFee = allReceipts.filter(r => r.payDate === todayISO).reduce((s, r) => s + (Number(r.paidAmount) || 0), 0);
@@ -1047,7 +1208,6 @@
     const net = totalInc - expenses;
     const newAdmCount = allStudents.filter(s => (s.admDate || "").startsWith(currentMonthPrefix)).length;
 
-    // Attendance Today
     let p = 0, a = 0, lt = 0, hd = 0;
     todayAttDocs.forEach(doc => {
       Object.values(doc.records || {}).forEach(st => {
@@ -1060,7 +1220,6 @@
     const attTotal = p + a + lt + hd;
     const attPct = attTotal > 0 ? Math.round(((p + lt + hd * 0.5) / attTotal) * 100) : 0;
 
-    // Section 2: 8 KPI Cards
     document.getElementById("kpiStudents").textContent = allStudents.length;
     document.getElementById("kpiStaff").textContent = allTeachers.length;
     document.getElementById("kpiAttPct").textContent = attPct + "%";
@@ -1072,7 +1231,6 @@
     document.getElementById("kpiEvents").textContent = allEvents.length;
     document.getElementById("hdrNotifCnt").textContent = allEvents.length;
 
-    // Section 4: Financial Management Overview
     document.getElementById("totIncTxt").textContent = "₹" + totalInc.toLocaleString("en-IN");
     document.getElementById("totExpTxt").textContent = "₹" + expenses.toLocaleString("en-IN");
     document.getElementById("todayFeeTxt").textContent = "₹" + todayFee.toLocaleString("en-IN");
@@ -1081,7 +1239,6 @@
     const incPct = sum > 0 ? Math.round((totalInc / sum) * 100) : 100;
     document.getElementById("incExpDonut").style.background = `conic-gradient(#13b981 0% ${incPct}%, #f06445 ${incPct}% 100%)`;
 
-    // 7-Day Fee Bar Chart
     const barsEl = document.getElementById("bar7Days");
     const lblsEl = document.getElementById("bar7Labels");
     const days = [];
@@ -1098,17 +1255,15 @@
     }).join("");
     lblsEl.innerHTML = days.map(d => `<span>${d.label}</span>`).join("");
 
-    // Fee Defaulters Filter & List
     const clsSet = new Set(allStudents.map(s => s.class).filter(Boolean));
     const sel = document.getElementById("defClassFilter");
     if (sel) {
       const prev = sel.value || "All";
-      sel.innerHTML = '<option value="All">All Classes</option>' + Array.from(clsSet).sort().map(c => `<option value="${c}">${c}</option>`).join("");
+      sel.innerHTML = '<option value="All">All Classes</option>' + Array.from(clsSet).sort().map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join("");
       sel.value = prev;
     }
     renderFeeDefaulters();
 
-    // Section 5: Attendance Analytics + Class-Wise + 7-Day Trend
     const attBody = document.getElementById("attAnalyticsBody");
     if (attTotal > 0) {
       const pW = Math.round((p / attTotal) * 100);
@@ -1139,11 +1294,10 @@
           const cp = recs.filter(x => x === "P" || x === "LT").length;
           const ca = recs.filter(x => x === "A").length;
           const cpct = recs.length ? Math.round((cp / recs.length) * 100) : 0;
-          return `<div class="act-item"><div class="act-dot" style="background:#dcfce7;">📋</div><div class="act-body"><b>${doc.class || "Class"} - ${doc.section || "A"}</b><span>Present: ${cp} • Absent: ${ca}</span></div><div class="act-meta" style="color:#13b981;font-weight:800;">${cpct}%</div></div>`;
+          return `<div class="act-item"><div class="act-dot" style="background:#dcfce7;">📋</div><div class="act-body"><b>${esc(doc.class || "Class")} - ${esc(doc.section || "A")}</b><span>Present: ${cp} • Absent: ${ca}</span></div><div class="act-meta" style="color:#13b981;font-weight:800;">${cpct}%</div></div>`;
         }).join("")
       : '<p class="empty">No class attendance marked today.</p>';
 
-    // 7-Day Attendance Trend Bars
     const tBars = document.getElementById("attTrendBars");
     const tLbls = document.getElementById("attTrendLabels");
     const trendDays = [];
@@ -1161,7 +1315,6 @@
     }).join("");
     tLbls.innerHTML = trendDays.map(d => `<span>${d.label}</span>`).join("");
 
-    // Section 6: Admission & Academic Performance
     document.getElementById("enqCountTxt").textContent = allEnquiries.length;
     document.getElementById("examCountTxt").textContent = allOnlineExams.length;
     const avgPct = allExamResults.length
@@ -1169,44 +1322,78 @@
       : 0;
     document.getElementById("passPctTxt").textContent = avgPct + "%";
 
-    const enqBox = document.getElementById("enquiryDashList");
-    enqBox.innerHTML = allEnquiries.length
-      ? allEnquiries.slice(0, 3).map(e => `<div class="act-item"><div class="act-dot" style="background:#fce7f3;">📝</div><div class="act-body"><b>${e.name} (${e.classSeeking})</b><span>${e.phone} • ${e.note || "Enquiry"}</span></div><div class="act-meta">${e.date || ""}</div></div>`).join("")
-      : '<p class="empty">No admission enquiries yet.</p>';
+    renderEnquiriesDash();
 
     const topBox = document.getElementById("toppersList");
     if (allExamResults.length) {
       const ranked = [...allExamResults].map(r => ({ ...r, pct: r.total > 0 ? Math.round((r.score / r.total) * 100) : 0 })).sort((a, b) => b.pct - a.pct).slice(0, 5);
-      topBox.innerHTML = ranked.map((r, i) => `<div class="act-item"><div class="act-dot" style="background:#ede9fe;font-weight:800;color:#5146e5;">#${i + 1}</div><div class="act-body"><b>${r.studentName} (${r.class || "-"})</b><span>${r.examTitle || "Online Exam"} • ${r.score}/${r.total}</span></div><div class="act-meta" style="color:#5146e5;font-weight:800;">${r.pct}%</div></div>`).join("");
+      topBox.innerHTML = ranked.map((r, i) => `<div class="act-item"><div class="act-dot" style="background:#ede9fe;font-weight:800;color:#5146e5;">#${i + 1}</div><div class="act-body"><b>${esc(r.studentName)} (${esc(r.class || "-")})</b><span>${esc(r.examTitle || "Online Exam")} • ${r.score}/${r.total}</span></div><div class="act-meta" style="color:#5146e5;font-weight:800;">${r.pct}%</div></div>`).join("");
     } else {
       topBox.innerHTML = '<p class="empty">No online exam results submitted yet.</p>';
     }
 
-    // Section 7: Today's Timetable
     const dayNames = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
     const todayDay = dayNames[new Date().getDay()];
     document.getElementById("todayDayLabel").textContent = todayDay;
     const ttList = allTimetable.filter(t => (t.day || "").toLowerCase() === todayDay.toLowerCase());
     document.getElementById("todayTimetableList").innerHTML = ttList.length
-      ? ttList.slice(0, 6).map(t => `<div class="act-item"><div class="act-dot" style="background:#e0e7ff;">⏰</div><div class="act-body"><b>${t.subject || "Subject"} (${t.class || "All"})</b><span>By ${t.teacherName || "Teacher"}</span></div><div class="act-meta">${t.time || ""}</div></div>`).join("")
-      : `<p class="empty">No timetable scheduled for ${todayDay}.</p>`;
+      ? ttList.slice(0, 6).map(t => `<div class="act-item"><div class="act-dot" style="background:#e0e7ff;">⏰</div><div class="act-body"><b>${esc(t.subject || "Subject")} (${esc(t.class || "All")})</b><span>By ${esc(t.teacherName || "Teacher")}</span></div><div class="act-meta">${esc(t.time || "")}</div></div>`).join("")
+      : `<p class="empty">No timetable scheduled for ${esc(todayDay)}.</p>`;
 
-    // Section 8: Upcoming Events & Notices
     document.getElementById("dashEventsList").innerHTML = allEvents.length
-      ? allEvents.slice(0, 4).map(ev => `<div class="act-item"><div class="act-dot" style="background:#cffafe;">🔔</div><div class="act-body"><b>${ev.title} (${ev.type})</b><span>${ev.desc || ""}</span></div><div class="act-meta">${ev.date || ""}</div></div>`).join("")
+      ? allEvents.slice(0, 4).map(ev => `<div class="act-item"><div class="act-dot" style="background:#cffafe;">🔔</div><div class="act-body"><b>${esc(ev.title)} (${esc(ev.type)})</b><span>${esc(ev.desc || "")}</span></div><div class="act-meta">${esc(ev.date || "")}</div></div>`).join("")
       : '<p class="empty">No notices or events posted yet.</p>';
 
-    // Section 9: Recent Activities
     const acts = [];
-    allStudents.slice(0, 2).forEach(s => acts.push({ icon: "🎓", bg: "#dbeafe", title: `Student Added: ${s.name}`, sub: `Adm ${s.admNo} • ${s.class}-${s.section}`, date: s.admDate || "" }));
-    allReceipts.slice(0, 2).forEach(r => acts.push({ icon: "💰", bg: "#dcfce7", title: `Fee Payment: ₹${r.paidAmount}`, sub: `${r.receiptNo || "Receipt"} • Adm ${r.admNo}`, date: r.payDate || "" }));
-    allTeachers.slice(0, 1).forEach(t => acts.push({ icon: "👨‍🏫", bg: "#ede9fe", title: `Staff Added: ${t.name}`, sub: `${t.subject || "Teacher"}`, date: "" }));
-    allEvents.slice(0, 1).forEach(ev => acts.push({ icon: "📢", bg: "#fef3c7", title: `${ev.type}: ${ev.title}`, sub: ev.desc || "", date: ev.date || "" }));
+    allStudents.slice(0, 2).forEach(s => acts.push({ icon: "🎓", bg: "#dbeafe", title: `Student Added: ${esc(s.name)}`, sub: `Adm ${esc(s.admNo)} • ${esc(s.class)}-${esc(s.section)}`, date: s.admDate || "" }));
+    allReceipts.slice(0, 2).forEach(r => acts.push({ icon: "💰", bg: "#dcfce7", title: `Fee Payment: ₹${esc(r.paidAmount)}`, sub: `${esc(r.receiptNo || "Receipt")} • Adm ${esc(r.admNo)}`, date: r.payDate || "" }));
+    allTeachers.slice(0, 1).forEach(t => acts.push({ icon: "👨‍🏫", bg: "#ede9fe", title: `Staff Added: ${esc(t.name)}`, sub: `${esc(t.subject || "Teacher")}`, date: "" }));
+    allEvents.slice(0, 1).forEach(ev => acts.push({ icon: "📢", bg: "#fef3c7", title: `${esc(ev.type)}: ${esc(ev.title)}`, sub: esc(ev.desc || ""), date: ev.date || "" }));
     document.getElementById("recentActivities").innerHTML = acts.length
-      ? acts.slice(0, 5).map(it => `<div class="act-item"><div class="act-dot" style="background:${it.bg};">${it.icon}</div><div class="act-body"><b>${it.title}</b><span>${it.sub}</span></div><div class="act-meta">${it.date}</div></div>`).join("")
+      ? acts.slice(0, 5).map(it => `<div class="act-item"><div class="act-dot" style="background:${it.bg};">${it.icon}</div><div class="act-body"><b>${it.title}</b><span>${it.sub}</span></div><div class="act-meta">${esc(it.date)}</div></div>`).join("")
       : '<p class="empty">No recent activity yet.</p>';
 
     filterFeeRevenue();
+  }
+
+  function renderEnquiriesDash() {
+    const enqBox = document.getElementById("enquiryDashList");
+    const flt = document.getElementById("enqStatusFilter")?.value || "all";
+    const rows = allEnquiries.filter(e => flt === "all" || (e.status || "new") === flt);
+    if (!rows.length) {
+      enqBox.innerHTML = '<p class="empty">No admission enquiries matching this filter.</p>';
+      return;
+    }
+    enqBox.innerHTML = rows.slice(0, 8).map(e => {
+      const st = (e.status || "new").toLowerCase();
+      const ph10 = normPhone10(e.phone);
+      const waText = buildEnquiryWaMessage(e.name, e.classSeeking);
+      return `
+        <div class="enq-card">
+          <div class="enq-top">
+            <div>
+              <b>${esc(e.name || "-")}</b> <small style="color:var(--muted);">(${esc(e.classSeeking || "-")})</small>
+              <div style="font-size:11.5px;color:var(--muted);">Ph: ${esc(e.phone || "-")} • ${esc(e.note || "")}</div>
+            </div>
+            <span class="enq-badge st-${esc(st)}">${esc(st)}</span>
+          </div>
+          <div class="share-row">
+            ${ph10.length === 10 ? `<a class="sms-btn" href="tel:+91${ph10}">Call</a><a class="wa-btn" href="https://wa.me/91${ph10}?text=${waText}" target="_blank" rel="noopener noreferrer">WhatsApp</a>` : ""}
+            <select style="flex:1;margin:0;padding:6px;font-size:11.5px;border-radius:8px;" onchange="updateEnquiryStatus('${esc(e.id)}','${esc(e._col || "admission_enquiries")}',this.value)">
+              <option value="new" ${st === "new" ? "selected" : ""}>New</option>
+              <option value="contacted" ${st === "contacted" ? "selected" : ""}>Contacted</option>
+              <option value="admitted" ${st === "admitted" ? "selected" : ""}>Admitted</option>
+              <option value="closed" ${st === "closed" ? "selected" : ""}>Closed</option>
+            </select>
+          </div>
+        </div>`;
+    }).join("");
+  }
+
+  async function updateEnquiryStatus(id, col, status) {
+    await db.collection(col || "admission_enquiries").doc(id).update({ status });
+    await loadEnquiriesDash();
+    renderFullDashboard();
   }
 
   function renderFeeDefaulters() {
@@ -1225,7 +1412,7 @@
       .slice(0, 6);
 
     box.innerHTML = defaulters.length
-      ? defaulters.map(s => `<div class="act-item"><div class="act-dot" style="background:#fef3c7;">⚠️</div><div class="act-body"><b>${s.name} (${s.class}-${s.section})</b><span>Adm: ${s.admNo} • Ph: ${s.phone || "-"}</span></div><div class="act-meta" style="color:#f06445;font-weight:800;">₹${s.due.toLocaleString("en-IN")}</div></div>`).join("")
+      ? defaulters.map(s => `<div class="act-item"><div class="act-dot" style="background:#fef3c7;">⚠️</div><div class="act-body"><b>${esc(s.name)} (${esc(s.class)}-${esc(s.section)})</b><span>Adm: ${esc(s.admNo)} • Ph: ${esc(s.phone || "-")}</span></div><div class="act-meta" style="color:#f06445;font-weight:800;">₹${s.due.toLocaleString("en-IN")}</div></div>`).join("")
       : '<p class="empty">No pending fee balances found.</p>';
   }
 
@@ -1238,7 +1425,7 @@
   function renderEnquiriesModal() {
     const box = document.getElementById("enqModalList");
     box.innerHTML = allEnquiries.length
-      ? allEnquiries.map(e => `<div class="item" style="display:flex;justify-content:space-between;align-items:center;"><div><b>${e.name}</b> (${e.classSeeking})<br/><small style="color:var(--muted);">${e.phone} • ${e.note || ""}</small></div><button onclick="deleteEnquiry('${e.id}')" style="background:none;border:none;color:#ef4444;font-weight:700;font-size:11px;cursor:pointer;">Delete</button></div>`).join("")
+      ? allEnquiries.map(e => `<div class="item" style="display:flex;justify-content:space-between;align-items:center;gap:8px;"><div><b>${esc(e.name)}</b> (${esc(e.classSeeking)})<br/><small style="color:var(--muted);">${esc(e.phone)} • ${esc(e.status || "new")}</small></div><button onclick="deleteEnquiry('${esc(e.id)}','${esc(e._col || "admission_enquiries")}')" style="background:none;border:none;color:#ef4444;font-weight:700;font-size:11px;cursor:pointer;">Delete</button></div>`).join("")
       : '<p class="empty">No enquiries saved yet.</p>';
   }
   async function saveAdmissionEnquiry() {
@@ -1247,12 +1434,16 @@
     const phone = document.getElementById("enqPhone").value.trim();
     const note = document.getElementById("enqNote").value.trim();
     if (!name || !classSeeking || !phone) { alert("Fill student name, class & phone."); return; }
-    await db.collection("admission_enquiries").add({ schoolCode: currentSchoolCode, name, classSeeking, phone, note, date: todayISO, createdAt: firebase.firestore.FieldValue.serverTimestamp() });
+    await db.collection("admission_enquiries").add({ schoolCode: currentSchoolCode, name, classSeeking, phone, note, status: "new", date: todayISO, createdAt: firebase.firestore.FieldValue.serverTimestamp() });
+    const ph10 = normPhone10(phone);
+    if (ph10.length === 10) {
+      window.open(`https://wa.me/91${ph10}?text=${buildEnquiryWaMessage(note || name, `${name} (${classSeeking})`)}`, "_blank", "noopener,noreferrer");
+    }
     document.getElementById("enqName").value = ""; document.getElementById("enqClass").value = ""; document.getElementById("enqPhone").value = ""; document.getElementById("enqNote").value = "";
     await loadEnquiriesDash(); renderEnquiriesModal(); renderFullDashboard();
   }
-  async function deleteEnquiry(id) {
-    await db.collection("admission_enquiries").doc(id).delete();
+  async function deleteEnquiry(id, col) {
+    await db.collection(col || "admission_enquiries").doc(id).delete();
     await loadEnquiriesDash(); renderEnquiriesModal(); renderFullDashboard();
   }
 
@@ -1279,7 +1470,7 @@
     const snap = await db.collection("school_registers").where("schoolCode", "==", currentSchoolCode).where("type", "==", currentStoreType).get();
     const rows = snap.docs.map(d => ({ id: d.id, ...d.data() }));
     document.getElementById("storeModalList").innerHTML = rows.length
-      ? rows.map(r => `<div class="item" style="display:flex;justify-content:space-between;align-items:center;"><div><b>${r.f1}</b><br/><small style="color:var(--muted);">${r.f2} • ${r.date}</small></div><button onclick="deleteStoreRecord('${r.id}')" style="background:none;border:none;color:#ef4444;font-weight:700;font-size:11px;cursor:pointer;">Delete</button></div>`).join("")
+      ? rows.map(r => `<div class="item" style="display:flex;justify-content:space-between;align-items:center;"><div><b>${esc(r.f1)}</b><br/><small style="color:var(--muted);">${esc(r.f2)} • ${esc(r.date)}</small></div><button onclick="deleteStoreRecord('${esc(r.id)}')" style="background:none;border:none;color:#ef4444;font-weight:700;font-size:11px;cursor:pointer;">Delete</button></div>`).join("")
       : '<p class="empty">No records added yet.</p>';
   }
   async function deleteStoreRecord(id) {
@@ -1289,8 +1480,10 @@
 
   // Receipts, Fees CSV & Full Backup
   async function loadReceipts() {
-    const snap = await db.collection("fee_receipts").where("schoolCode", "==", currentSchoolCode).get();
-    allReceipts = snap.docs.map(d => d.data()).sort((a, b) => (b.payDate || "").localeCompare(a.payDate || ""));
+    try {
+      const snap = await db.collection("fee_receipts").where("schoolCode", "==", currentSchoolCode).get();
+      allReceipts = snap.docs.map(d => d.data()).sort((a, b) => (b.payDate || "").localeCompare(a.payDate || ""));
+    } catch (e) { allReceipts = []; }
   }
 
   function exportFeesCSV() {
@@ -1304,7 +1497,7 @@
   }
 
   function exportFullSchoolBackup() {
-    const data = { schoolCode: currentSchoolCode, exportedAt: new Date().toISOString(), students: allStudents, teachers: allTeachers, receipts: allReceipts, transactions: allTx, events: allEvents, enquiries: allEnquiries };
+    const data = { schoolCode: currentSchoolCode, schoolInfo: currentSchoolInfo, exportedAt: new Date().toISOString(), students: allStudents, teachers: allTeachers, receipts: allReceipts, transactions: allTx, events: allEvents, enquiries: allEnquiries };
     const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
     const url = URL.createObjectURL(blob); const a = document.createElement("a");
     a.href = url; a.download = `${currentSchoolCode}_Full_ERP_Backup_${todayISO}.json`; a.click(); URL.revokeObjectURL(url);
@@ -1320,16 +1513,18 @@
   }
 
   async function loadTransactions() {
-    const snap = await db.collection("transactions").where("schoolCode", "==", currentSchoolCode).get();
-    allTx = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+    try {
+      const snap = await db.collection("transactions").where("schoolCode", "==", currentSchoolCode).get();
+      allTx = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+    } catch (e) { allTx = []; }
     const box = document.getElementById("txList");
     if (!allTx.length) { box.innerHTML = '<p class="item-meta">No entries yet.</p>'; return; }
     box.innerHTML = allTx.map(t => `
       <div class="item" style="display:flex;justify-content:space-between;align-items:center;">
-        <div><strong>${t.title}</strong><br/><small style="color:var(--muted);">${t.date} • ${t.type.toUpperCase()}</small></div>
+        <div><strong>${esc(t.title)}</strong><br/><small style="color:var(--muted);">${esc(t.date)} • ${esc((t.type || "").toUpperCase())}</small></div>
         <div style="text-align:right;">
-          <b style="color:${t.type === 'income' ? '#13b981' : '#f06445'};">${t.type === 'income' ? '+' : '-'}₹${t.amount}</b><br/>
-          <button onclick="deleteTx('${t.id}')" style="background:none;border:none;color:#ef4444;font-size:11px;cursor:pointer;font-weight:700;">Delete</button>
+          <b style="color:${t.type === 'income' ? '#13b981' : '#f06445'};">${t.type === 'income' ? '+' : '-'}₹${Number(t.amount || 0)}</b><br/>
+          <button onclick="deleteTx('${esc(t.id)}')" style="background:none;border:none;color:#ef4444;font-size:11px;cursor:pointer;font-weight:700;">Delete</button>
         </div>
       </div>`).join("");
   }
@@ -1437,10 +1632,11 @@
         await db.collection("students").add({ schoolCode, admNo, name, class: cls, section, father, phone, parentEmail, parentAuthEmail, parentActive: true, ...extraData, createdAt: firebase.firestore.FieldValue.serverTimestamp() });
         msg.style.color = "#13b981"; msg.textContent = "Admission saved!";
         const shareText = `Welcome to SCHOLVENZA!\nStudent: ${name} (${cls}-${section})\nSchool Code: ${schoolCode}\nParent Login ID: ${admNo}\nTemp Password: ${pass}`;
-        credBox.innerHTML = `<strong>Parent Login Ready!</strong><br/>ID: <b>${admNo}</b> | Pass: <b>${pass}</b>
+        const ph10 = normPhone10(phone);
+        credBox.innerHTML = `<strong>Parent Login Ready!</strong><br/>ID: <b>${esc(admNo)}</b> | Pass: <b>${esc(pass)}</b>
           <div class="share-row">
-            <a class="wa-btn" href="https://wa.me/91${phone.replace(/\D/g, "")}?text=${encodeURIComponent(shareText)}" target="_blank">WhatsApp</a>
-            <a class="sms-btn" href="sms:${phone}?body=${encodeURIComponent(shareText)}">SMS</a>
+            <a class="wa-btn" href="https://wa.me/91${ph10}?text=${encodeURIComponent(shareText)}" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+            <a class="sms-btn" href="sms:${esc(phone)}?body=${encodeURIComponent(shareText)}">SMS</a>
           </div>`;
         credBox.style.display = "block";
       }
@@ -1449,8 +1645,10 @@
   }
 
   async function loadStudents() {
-    const snap = await db.collection("students").orderBy("createdAt", "desc").get();
-    allStudents = snap.docs.map(d => ({ id: d.id, ...d.data() })).filter(s => !currentSchoolCode || s.schoolCode === currentSchoolCode);
+    try {
+      const snap = await db.collection("students").where("schoolCode", "==", currentSchoolCode).get();
+      allStudents = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    } catch (e) { allStudents = []; }
     renderStudents();
   }
 
@@ -1459,16 +1657,20 @@
     const list = allStudents.filter(s => (s.name || "").toLowerCase().includes(q) || (s.admNo || "").toLowerCase().includes(q) || (s.class || "").toLowerCase().includes(q));
     const el = document.getElementById("studentList");
     if (!list.length) { el.innerHTML = '<p class="item-meta">No students yet.</p>'; return; }
-    el.innerHTML = list.map(s => `
+    el.innerHTML = list.map(s => {
+      const ph10 = normPhone10(s.phone);
+      const waMsg = encodeURIComponent(`SCHOLVENZA Parent Login\nCode: ${s.schoolCode}\nID: ${s.admNo}`);
+      return `
       <div class="item">
-        <strong>${s.name}</strong> <small style="color:var(--primary);font-weight:700;">(${s.class}-${s.section})</small>
-        <div class="item-meta">Adm No: <b>${s.admNo}</b> • Father: ${s.father} • ${s.phone}</div>
+        <strong>${esc(s.name)}</strong> <small style="color:var(--primary);font-weight:700;">(${esc(s.class)}-${esc(s.section)})</small>
+        <div class="item-meta">Adm No: <b>${esc(s.admNo)}</b> • Father: ${esc(s.father)} • ${esc(s.phone)}</div>
         <div class="share-row">
-          <a class="wa-btn" href="https://wa.me/91${(s.phone || '').replace(/\D/g, '')}?text=${encodeURIComponent(`SCHOLVENZA Parent Login\nCode: ${s.schoolCode}\nID: ${s.admNo}`)}" target="_blank">WhatsApp</a>
-          <button class="view-btn" onclick="startEditStudent('${s.id}')">✏️ Edit</button>
-          <button class="del-btn" onclick="deleteStudent('${s.id}')">Delete</button>
+          <a class="wa-btn" href="https://wa.me/91${ph10}?text=${waMsg}" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+          <button class="view-btn" onclick="startEditStudent('${esc(s.id)}')">✏️ Edit</button>
+          <button class="del-btn" onclick="deleteStudent('${esc(s.id)}')">Delete</button>
         </div>
-      </div>`).join("");
+      </div>`;
+    }).join("");
   }
 
   async function deleteStudent(id) {
@@ -1544,10 +1746,11 @@
         await db.collection("teachers").add({ schoolCode: currentSchoolCode, empId, name, subject, qualification, phone, assignedClass, assignedSection, email, signature: tSignData || "", active: true, createdAt: firebase.firestore.FieldValue.serverTimestamp() });
         msg.style.color = "#13b981"; msg.textContent = "Staff added!";
         const shareText = `Welcome to SCHOLVENZA!\nEmp ID: ${empId}\nEmail: ${email}\nPassword: ${pass}`;
-        credBox.innerHTML = `<strong>Staff Login Ready!</strong><br/>${email} | ${pass}
+        const ph10 = normPhone10(phone);
+        credBox.innerHTML = `<strong>Staff Login Ready!</strong><br/>${esc(email)} | ${esc(pass)}
           <div class="share-row">
-            <a class="wa-btn" href="https://wa.me/91${phone.replace(/\D/g, "")}?text=${encodeURIComponent(shareText)}" target="_blank">WhatsApp</a>
-            <a class="sms-btn" href="sms:${phone}?body=${encodeURIComponent(shareText)}">SMS</a>
+            <a class="wa-btn" href="https://wa.me/91${ph10}?text=${encodeURIComponent(shareText)}" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+            <a class="sms-btn" href="sms:${esc(phone)}?body=${encodeURIComponent(shareText)}">SMS</a>
           </div>`;
         credBox.style.display = "block";
       }
@@ -1556,8 +1759,10 @@
   }
 
   async function loadTeachers() {
-    const snap = await db.collection("teachers").orderBy("createdAt", "desc").get();
-    allTeachers = snap.docs.map(d => ({ id: d.id, ...d.data() })).filter(t => !currentSchoolCode || t.schoolCode === currentSchoolCode);
+    try {
+      const snap = await db.collection("teachers").where("schoolCode", "==", currentSchoolCode).get();
+      allTeachers = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    } catch (e) { allTeachers = []; }
     renderTeachers();
   }
 
@@ -1568,30 +1773,30 @@
     if (!list.length) { el.innerHTML = '<p class="item-meta">No staff added yet.</p>'; return; }
     el.innerHTML = list.map(t => `
       <div class="item">
-        <strong>${t.name}</strong> <small style="color:var(--primary);font-weight:700;">(${t.subject})</small>
-        <div class="item-meta">ID: <b>${t.empId}</b> • Class: ${t.assignedClass}-${t.assignedSection} • ${t.phone}</div>
+        <strong>${esc(t.name)}</strong> <small style="color:var(--primary);font-weight:700;">(${esc(t.subject)})</small>
+        <div class="item-meta">ID: <b>${esc(t.empId)}</b> • Class: ${esc(t.assignedClass)}-${esc(t.assignedSection)} • ${esc(t.phone)}</div>
         <div class="share-row">
-          <button class="view-btn" onclick="openStaffModal('${t.id}')">View</button>
-          <button class="view-btn" onclick="startEditTeacher('${t.id}')">✏️ Edit</button>
-          <a class="wa-btn" href="tel:${t.phone}">Call</a>
-          <button class="del-btn" onclick="deleteTeacher('${t.id}')">Delete</button>
+          <button class="view-btn" onclick="openStaffModal('${esc(t.id)}')">View</button>
+          <button class="view-btn" onclick="startEditTeacher('${esc(t.id)}')">✏️ Edit</button>
+          <a class="wa-btn" href="tel:${esc(t.phone)}">Call</a>
+          <button class="del-btn" onclick="deleteTeacher('${esc(t.id)}')">Delete</button>
         </div>
       </div>`).join("");
   }
 
   function openStaffModal(id) {
     const t = allTeachers.find(item => item.id === id); if (!t) return;
-    document.getElementById("mdName").textContent = t.name;
-    document.getElementById("mdSub").textContent = `Emp ID: ${t.empId} • ${t.phone}`;
+    document.getElementById("mdName").textContent = t.name || "Teacher";
+    document.getElementById("mdSub").textContent = `Emp ID: ${t.empId || "-"} • ${t.phone || "-"}`;
     document.getElementById("mdBody").innerHTML = `
       <div class="detail-row"><span>Designation</span><b>Teacher</b></div>
-      <div class="detail-row"><span>Subject / Dept</span><b>${t.subject || '-'}</b></div>
-      <div class="detail-row"><span>Assigned Class</span><b>${t.assignedClass}-${t.assignedSection}</b></div>
-      <div class="detail-row"><span>Qualification</span><b>${t.qualification || '-'}</b></div>
-      <div class="detail-row"><span>Email ID</span><b>${t.email || '-'}</b></div>
+      <div class="detail-row"><span>Subject / Dept</span><b>${esc(t.subject || '-')}</b></div>
+      <div class="detail-row"><span>Assigned Class</span><b>${esc(t.assignedClass)}-${esc(t.assignedSection)}</b></div>
+      <div class="detail-row"><span>Qualification</span><b>${esc(t.qualification || '-')}</b></div>
+      <div class="detail-row"><span>Email ID</span><b>${esc(t.email || '-')}</b></div>
       ${t.signature ? `<div class="detail-row" style="align-items:center;"><span>Signature</span><img src="${t.signature}" style="height:30px;object-fit:contain;" /></div>` : ""}
       <div class="share-row" style="margin-top:14px;">
-        <a class="wa-btn" href="tel:${t.phone}">📞 Call Staff</a>
+        <a class="wa-btn" href="tel:${esc(t.phone)}">📞 Call Staff</a>
         <button class="view-btn" onclick="closeStaffModal()">Close</button>
       </div>`;
     document.getElementById("staffModal").classList.add("open");
@@ -1636,17 +1841,19 @@
   }
 
   async function loadEvents() {
-    const snap = await db.collection("events").orderBy("createdAt", "desc").get();
-    allEvents = snap.docs.map(d => ({ id: d.id, ...d.data() })).filter(ev => !currentSchoolCode || ev.schoolCode === currentSchoolCode);
+    try {
+      const snap = await db.collection("events").where("schoolCode", "==", currentSchoolCode).get();
+      allEvents = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+    } catch (e) { allEvents = []; }
     const box = document.getElementById("eventList");
     if (!allEvents.length) { box.innerHTML = '<p class="item-meta">No notices or events yet.</p>'; return; }
     box.innerHTML = allEvents.map(ev => `
       <div class="item">
-        <strong>${ev.title}</strong> <small style="color:var(--primary);font-weight:700;">(${ev.type})</small><br/>
-        <small style="color:var(--muted);">${ev.date}</small>
-        <p style="margin-top:5px;font-size:12.5px;">${ev.desc}</p>
+        <strong>${esc(ev.title)}</strong> <small style="color:var(--primary);font-weight:700;">(${esc(ev.type)})</small><br/>
+        <small style="color:var(--muted);">${esc(ev.date)}</small>
+        <p style="margin-top:5px;font-size:12.5px;">${esc(ev.desc)}</p>
         ${ev.photo ? `<img src="${ev.photo}" style="width:100%;max-height:190px;object-fit:cover;border-radius:10px;margin-top:8px;" />` : ""}
-        <div class="share-row"><button class="del-btn" onclick="deleteEvent('${ev.id}')">Delete</button></div>
+        <div class="share-row"><button class="del-btn" onclick="deleteEvent('${esc(ev.id)}')">Delete</button></div>
       </div>`).join("");
   }
 
@@ -1655,36 +1862,46 @@
     await db.collection("events").doc(id).delete();
     await loadEvents(); renderFullDashboard();
   }
-function checkSchoolExpiry(s) {
-  const banner = document.getElementById("schoolExpiryBanner");
-  if (!banner || !s.expiryDate) return;
 
-  const today = new Date(); today.setHours(0, 0, 0, 0);
-  const exp = new Date(s.expiryDate + "T00:00:00");
-  const days = Math.ceil((exp - today) / (1000 * 60 * 60 * 24));
+  function checkSchoolExpiry(s) {
+    const banner = document.getElementById("schoolExpiryBanner");
+    if (!banner || !s.expiryDate) return;
 
-  if (days <= 0) {
-    banner.style.display = "block";
-    banner.style.background = "#fee2e2";
-    banner.style.color = "#b91c1c";
-    banner.style.border = "1px solid #fca5a5";
-    banner.innerHTML = `⚠️ <b>Plan Expired!</b> Aapka Scholvenza subscription (${s.expiryDate}) expire ho chuka hai. Service continue rakhne ke liye App Admin se turant renewal karwayein.`;
-  } else if (days <= 7) {
-    banner.style.display = "block";
-    banner.style.background = "#ffedd5";
-    banner.style.color = "#c2410c";
-    banner.style.border = "1px solid #fdba74";
-    banner.innerHTML = `⏳ <b>Urgent Renewal Alert!</b> Aapka Scholvenza plan sirf <b>${days} din</b> mein expire hone wala hai (${s.expiryDate}).`;
-  } else if (days <= 30) {
-    banner.style.display = "block";
-    banner.style.background = "#fef3c7";
-    banner.style.color = "#92400e";
-    banner.style.border = "1px solid #fcd34d";
-    banner.innerHTML = `🔔 <b>Renewal Reminder:</b> Aapka Scholvenza ${s.plan || "Pro"} plan <b>${days} din</b> mein expire hoga (${s.expiryDate}).`;
+    const today = new Date(); today.setHours(0, 0, 0, 0);
+    const exp = new Date(s.expiryDate + "T00:00:00");
+    const days = Math.ceil((exp - today) / (1000 * 60 * 60 * 24));
+
+    if (days <= 0) {
+      banner.style.display = "block";
+      banner.style.background = "#fee2e2";
+      banner.style.color = "#b91c1c";
+      banner.style.border = "1px solid #fca5a5";
+      banner.innerHTML = `⚠️ <b>Plan Expired!</b> Aapka Scholvenza subscription (${esc(s.expiryDate)}) expire ho chuka hai. Service continue rakhne ke liye App Admin se turant renewal karwayein.`;
+    } else if (days <= 7) {
+      banner.style.display = "block";
+      banner.style.background = "#ffedd5";
+      banner.style.color = "#c2410c";
+      banner.style.border = "1px solid #fdba74";
+      banner.innerHTML = `⏳ <b>Urgent Renewal Alert!</b> Aapka Scholvenza plan sirf <b>${days} din</b> mein expire hone wala hai (${esc(s.expiryDate)}).`;
+    } else if (days <= 30) {
+      banner.style.display = "block";
+      banner.style.background = "#fef3c7";
+      banner.style.color = "#92400e";
+      banner.style.border = "1px solid #fcd34d";
+      banner.innerHTML = `🔔 <b>Renewal Reminder:</b> Aapka Scholvenza ${esc(s.plan || "Pro")} plan <b>${days} din</b> mein expire hoga (${esc(s.expiryDate)}).`;
+    }
   }
-}
 
-  function logout() { auth.signOut().then(() => window.location.href = "index.html"); }
+  function logout() {
+    if (typeof auth !== "undefined") {
+      auth.signOut().then(() => {
+        _schoolAuthInitialized = false;
+        window.location.href = "index.html";
+      });
+    } else {
+      window.location.href = "index.html";
+    }
+  }
 </script>
 </body>
 </html>
