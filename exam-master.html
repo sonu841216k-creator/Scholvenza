@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Scholvenza – Examination &amp; Marks Master</title>
+  <style>
+    :root {
+      --bg: #f4f6fb; --card: #ffffff; --text: #0f172a; --muted: #64748b;
+      --border: #e2e8f0; --input-bg: #f8fafc; --primary: #5146e5;
+      --primary-soft: #eef2ff; --emerald: #13b981; --danger: #ef4444; --navy: #0f172a;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding: 14px; }
+    .wrap { max-width: 720px; margin: 0 auto; }
+    header {
+      display: flex; justify-content: space-between; align-items: center;
+      background: var(--card); padding: 13px 16px; border-radius: 14px;
+      border: 1px solid var(--border); margin-bottom: 14px;
+    }
+    header h2 { font-size: 17px; color: var(--navy); }
+    header p { font-size: 11px; color: var(--muted); font-weight: 600; }
+    .btn-back {
+      text-decoration: none; background: var(--input-bg); color: var(--text);
+      border: 1px solid var(--border); padding: 7px 12px; border-radius: 9px;
+      font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 12px; }
+    .tab-btn {
+      padding: 9px 6px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--card); color: var(--text); font-size: 11.5px; font-weight: 700; cursor: pointer;
+    }
+    .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .card {
+      background: var(--card); padding: 16px; border-radius: 16px;
+      border: 1px solid var(--border); margin-bottom: 14px;
+    }
+    .card h3 { font-size: 14.5px; color: var(--navy); margin-bottom: 10px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+    label { display: block; font-size: 11px; color: var(--muted); margin-bottom: 4px; font-weight: 700; }
+    input, select, textarea {
+      width: 100%; padding: 9px 10px; margin-bottom: 10px; border-radius: 9px;
+      border: 1px solid var(--border); background: var(--input-bg); color: var(--text); font-size: 13px;
+    }
+    textarea { min-height: 60px; resize: vertical; }
+    .btn {
+      background: var(--primary); color: #fff; border: none; padding: 11px 14px;
+      border-radius: 10px; font-weight: 700; font-size: 13px; cursor: pointer; width: 100%;
+    }
+    .btn-green { background: var(--emerald); }
+    .btn-del {
+      background: var(--danger); color: #fff; border: none; padding: 5px 9px;
+      border-radius: 7px; font-size: 11px; font-weight: 700; cursor: pointer;
+    }
+    .item {
+      background: var(--input-bg); border: 1px solid var(--border);
+      border-radius: 11px; padding: 10px 12px; margin-top: 8px;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 12.5px;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 8px; }
+    th, td { border: 1px solid var(--border); padding: 7px 6px; text-align: center; }
+    th { background: var(--primary); color: #fff; font-size: 11px; }
+    td input { margin-bottom: 0; padding: 6px; text-align: center; font-size: 12px; }
+    .hidden { display: none !important; }
+    .msg { font-size: 12px; text-align: center; margin-top: 8px; font-weight: 700; min-height: 16px; }
+
+    /* Bulk Marksheet Print Cards */
+    .bulk-sheet {
+      border: 3px double #1e3a8a; border-radius: 8px; padding: 16px; margin-bottom: 18px;
+      background: #fff; color: #0f172a; page-break-after: always; break-after: page;
+    }
+    .bulk-sheet:last-child { page-break-after: auto; break-after: auto; }
+    .bs-hdr { text-align: center; border-bottom: 2px solid #1e3a8a; padding-bottom: 8px; margin-bottom: 10px; }
+    .bs-hdr h2 { font-size: 17px; color: #1e3a8a; text-transform: uppercase; }
+    .bs-info { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 12px; font-size: 12px; margin-bottom: 10px; }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #fff; padding: 0; }
+      .wrap { max-width: 100%; }
+      .card { border: none; padding: 0; margin: 0; }
+    }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header class="no-print">
+    <div>
+      <h2>Examination &amp; Marks Master</h2>
+      <p id="scBadge">School Code: Loading...</p>
+    </div>
+    <a href="school.html" class="btn-back">← Back</a>
+  </header>
+
+  <div class="tabs no-print">
+    <button class="tab-btn active" id="tSub" onclick="switchTab('sub')">1. Subjects</button>
+    <button class="tab-btn" id="tExam" onclick="switchTab('exam')">2. Exams</button>
+    <button class="tab-btn" id="tMarks" onclick="switchTab('marks')">3. Marks Entry</button>
+    <button class="tab-btn" id="tBulk" onclick="switchTab('bulk')">4. Bulk PDF</button>
+  </div>
+
+  <!-- TAB 1: SUBJECT MASTER -->
+  <div id="secSub" class="card no-print">
+    <h3>Subject Master (Class-wise)</h3>
+    <div class="grid-3">
+      <div><label>Class *</label><select id="subClass"></select></div>
+      <div><label>Subject Name *</label><input type="text" id="subName" placeholder="e.g. Mathematics" /></div>
+      <div><label>Max Marks</label><input type="number" id="subMax" value="100" /></div>
+    </div>
+    <button class="btn" onclick="addSubjectMaster()">+ Add Subject</button>
+    <div id="subList" style="margin-top:10px;"></div>
+  </div>
+
+  <!-- TAB 2: EXAMS & GRADE RULES -->
+  <div id="secExam" class="hidden no-print">
+    <div class="card">
+      <h3>Create / Manage Examination</h3>
+      <div class="grid-2">
+        <div><label>Exam Name *</label><input type="text" id="exName" placeholder="e.g. Annual Exam 2026-27" /></div>
+        <div><label>Session</label><input type="text" id="exSession" value="2026-27" /></div>
+      </div>
+      <div class="grid-2">
+        <div><label>Start Date</label><input type="date" id="exStart" /></div>
+        <div><label>End Date</label><input type="date" id="exEnd" /></div>
+      </div>
+      <label>Admit Card Instructions</label>
+      <textarea id="exRules">Bring Admit Card daily. Reach 15 minutes early. No electronic gadgets allowed.</textarea>
+      <button class="btn" onclick="saveExam()">Save Examination</button>
+      <div id="examList" style="margin-top:10px;"></div>
+    </div>
+
+    <div class="card">
+      <h3>Grade Rules Configuration</h3>
+      <div class="grid-3">
+        <div><label>A+ Min %</label><input type="number" id="gAplus" value="90" /></div>
+        <div><label>A Min %</label><input type="number" id="gA" value="80" /></div>
+        <div><label>B+ Min %</label><input type="number" id="gBplus" value="70" /></div>
+      </div>
+      <div class="grid-3">
+        <div><label>B Min %</label><input type="number" id="gB" value="60" /></div>
+        <div><label>C Min %</label><input type="number" id="gC" value="50" /></div>
+        <div><label>Pass / D Min %</label><input type="number" id="gD" value="33" /></div>
+      </div>
+      <button class="btn btn-green" onclick="saveGradeRules()">Save Grade Rules</button>
+      <p id="gradeMsg" class="msg"></p>
+    </div>
+  </div>
+
+  <!-- TAB 3: BULK MARKS ENTRY -->
+  <div id="secMarks" class="card hidden no-print">
+    <h3>Class-Wise Marks Entry</h3>
+    <div class="grid-3">
+      <div><label>Select Exam</label><select id="mExam"></select></div>
+      <div><label>Select Class</label><select id="mClass" onchange="loadMarksGrid()"></select></div>
+      <div><label>Select Subject</label><select id="mSubject" onchange="loadMarksGrid()"></select></div>
+    </div>
+    <div id="marksGridWrap"></div>
+    <button class="btn btn-green" style="margin-top:12px;" onclick="saveAllMarks()">💾 Save All Marks to Firestore</button>
+    <p id="marksMsg" class="msg"></p>
+  </div>
+
+  <!-- TAB 4: BULK MARKSHEET PDF -->
+  <div id="secBulk" class="hidden">
+    <div class="card no-print">
+      <h3>Bulk Marksheet PDF Generator</h3>
+      <div class="grid-2">
+        <div><label>Select Class</label><select id="bClass"></select></div>
+        <div><label>Select Exam Title</label><select id="bExam"></select></div>
+      </div>
+      <div class="grid-2">
+        <button class="btn" onclick="renderBulkMarksheets()">Generate Preview</button>
+        <button class="btn btn-green" onclick="window.print()">🖨️ Print / Save Bulk PDF</button>
+      </div>
+    </div>
+    <div id="bulkOutput"></div>
+  </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="firebase-config.js"></script>
+<script>
+  const CLASSES = ["Pre-Nursery","Nursery","LKG","UKG","Class 1","Class 2","Class 3","Class 4","Class 5","Class 6","Class 7","Class 8","Class 9","Class 10","Class 11","Class 12"];
+  let schoolCode = (localStorage.getItem("scholvenza_school_code") || "CP1001").toUpperCase();
+  let schoolInfo = { name: "SCHOLVENZA SCHOOL", address: "" };
+  let students = [], subjects = [], exams = [], reportCards = [];
+  let gradeRules = { Aplus: 90, A: 80, Bplus: 70, B: 60, C: 50, D: 33 };
+
+  function esc(v) { return String(v ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+
+  ["subClass","mClass","bClass"].forEach(id => {
+    document.getElementById(id).innerHTML = CLASSES.map(c => `<option value="${c}">${c}</option>`).join("");
+  });
+
+  function switchTab(t) {
+    const map = { sub: "secSub", exam: "secExam", marks: "secMarks", bulk: "secBulk" };
+    const btns = { sub: "tSub", exam: "tExam", marks: "tMarks", bulk: "tBulk" };
+    Object.keys(map).forEach(k => {
+      document.getElementById(map[k]).classList.toggle("hidden", k !== t);
+      document.getElementById(btns[k]).classList.toggle("active", k === t);
+    });
+    if (t === "marks") loadMarksGrid();
+  }
+
+  function getGrade(pct) {
+    if (pct >= gradeRules.Aplus) return "A+";
+    if (pct >= gradeRules.A) return "A";
+    if (pct >= gradeRules.Bplus) return "B+";
+    if (pct >= gradeRules.B) return "B";
+    if (pct >= gradeRules.C) return "C";
+    if (pct >= gradeRules.D) return "D";
+    return "F";
+  }
+
+  auth.onAuthStateChanged(async (user) => {
+    if (!user) { window.location.href = "index.html"; return; }
+    const sSnap = await db.collection("schools").where("email", "==", user.email).limit(1).get();
+    if (!sSnap.empty) {
+      const s = sSnap.docs[0].data();
+      schoolCode = String(s.code || schoolCode).toUpperCase();
+      schoolInfo = { name: s.name || schoolInfo.name, address: s.address || "" };
+    }
+    document.getElementById("scBadge").textContent = "School Code: " + schoolCode;
+    await Promise.all([loadStudents(), loadSubjects(), loadExams(), loadGradeRules(), loadReportCards()]);
+    loadMarksGrid();
+  });
+
+  async function loadStudents() {
+    const snap = await db.collection("students").where("schoolCode", "==", schoolCode).get();
+    students = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+  }
+  async function loadSubjects() {
+    const snap = await db.collection("subjects_master").where("schoolCode", "==", schoolCode).get();
+    subjects = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    document.getElementById("subList").innerHTML = subjects.length
+      ? subjects.map(s => `<div class="item"><span><b>${esc(s.name)}</b> (${esc(s.class)}) • Max: ${s.maxMarks}</span><button class="btn-del" onclick="delSubject('${s.id}')">Delete</button></div>`).join("")
+      : '<p style="font-size:12px;color:var(--muted);">No subjects added yet.</p>';
+    document.getElementById("mSubject").innerHTML = subjects.map(s => `<option value="${esc(s.name)}" data-max="${s.maxMarks}">${esc(s.name)} (${esc(s.class)})</option>`).join("") || '<option value="Hindi">Hindi</option>';
+  }
+  async function addSubjectMaster() {
+    const cls = document.getElementById("subClass").value;
+    const name = document.getElementById("subName").value.trim();
+    const maxMarks = Number(document.getElementById("subMax").value) || 100;
+    if (!name) return alert("Enter subject name.");
+    await db.collection("subjects_master").add({ schoolCode, class: cls, name, maxMarks });
+    document.getElementById("subName").value = "";
+    await loadSubjects();
+  }
+  async function delSubject(id) { await db.collection("subjects_master").doc(id).delete(); await loadSubjects(); }
+
+  async function loadExams() {
+    const snap = await db.collection("exam_master").where("schoolCode", "==", schoolCode).get();
+    exams = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    const opts = exams.length ? exams.map(e => `<option value="${esc(e.name)}">${esc(e.name)} (${esc(e.session)})</option>`).join("") : '<option value="Annual Examination 2026-27">Annual Examination 2026-27</option>';
+    document.getElementById("mExam").innerHTML = opts;
+    document.getElementById("bExam").innerHTML = opts;
+    document.getElementById("examList").innerHTML = exams.length
+      ? exams.map(e => `<div class="item"><div><b>${esc(e.name)}</b><br/><small style="color:var(--muted);">${esc(e.session)} • ${esc(e.startDate || "-")} to ${esc(e.endDate || "-")}</small></div><button class="btn-del" onclick="delExam('${e.id}')">Delete</button></div>`).join("")
+      : '<p style="font-size:12px;color:var(--muted);">No exams created yet.</p>';
+  }
+  async function saveExam() {
+    const name = document.getElementById("exName").value.trim();
+    if (!name) return alert("Enter exam name.");
+    await db.collection("exam_master").add({
+      schoolCode, name,
+      session: document.getElementById("exSession").value.trim() || "2026-27",
+      startDate: document.getElementById("exStart").value,
+      endDate: document.getElementById("exEnd").value,
+      rules: document.getElementById("exRules").value.trim(),
+      createdAt: firebase.firestore.FieldValue.serverTimestamp()
+    });
+    document.getElementById("exName").value = "";
+    await loadExams();
+  }
+  async function delExam(id) { await db.collection("exam_master").doc(id).delete(); await loadExams(); }
+
+  async function loadGradeRules() {
+    const doc = await db.collection("grade_rules").doc(schoolCode).get();
+    if (doc.exists) {
+      gradeRules = { ...gradeRules, ...doc.data() };
+      document.getElementById("gAplus").value = gradeRules.Aplus;
+      document.getElementById("gA").value = gradeRules.A;
+      document.getElementById("gBplus").value = gradeRules.Bplus;
+      document.getElementById("gB").value = gradeRules.B;
+      document.getElementById("gC").value = gradeRules.C;
+      document.getElementById("gD").value = gradeRules.D;
+    }
+  }
+  async function saveGradeRules() {
+    gradeRules = {
+      Aplus: Number(document.getElementById("gAplus").value) || 90,
+      A: Number(document.getElementById("gA").value) || 80,
+      Bplus: Number(document.getElementById("gBplus").value) || 70,
+      B: Number(document.getElementById("gB").value) || 60,
+      C: Number(document.getElementById("gC").value) || 50,
+      D: Number(document.getElementById("gD").value) || 33
+    };
+    await db.collection("grade_rules").doc(schoolCode).set(gradeRules);
+    document.getElementById("gradeMsg").style.color = "var(--emerald)";
+    document.getElementById("gradeMsg").textContent = "Grade rules saved!";
+  }
+
+  async function loadReportCards() {
+    const snap = await db.collection("report_cards").where("schoolCode", "==", schoolCode).get();
+    reportCards = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+  }
+
+  function loadMarksGrid() {
+    const cls = document.getElementById("mClass").value;
+    const subSel = document.getElementById("mSubject");
+    const subName = subSel.value || "Hindi";
+    const maxM = Number(subSel.options[subSel.selectedIndex]?.dataset?.max) || 100;
+    const rows = students.filter(s => s.class === cls);
+    if (!rows.length) {
+      document.getElementById("marksGridWrap").innerHTML = '<p style="font-size:12px;color:var(--muted);">No students found in this class.</p>';
+      return;
+    }
+    document.getElementById("marksGridWrap").innerHTML = `
+      <table>
+        <thead><tr><th>Adm No</th><th>Student Name</th><th>Max</th><th>Marks Obtained</th></tr></thead>
+        <tbody>${rows.map(s => {
+          const rc = reportCards.find(r => r.admNo === s.admNo);
+          const existing = rc?.subjects?.find(x => x.name === subName);
+          return `<tr>
+            <td>${esc(s.admNo)}</td>
+            <td style="text-align:left;"><b>${esc(s.name)}</b></td>
+            <td>${maxM}</td>
+            <td><input type="number" class="mk-inp" data-adm="${esc(s.admNo)}" data-name="${esc(s.name)}" data-father="${esc(s.father||"")}" data-cls="${esc(s.class)}" data-sec="${esc(s.section||"A")}" data-max="${maxM}" value="${existing ? existing.obt : ""}" placeholder="0" /></td>
+          </tr>`;
+        }).join("")}</tbody>
+      </table>`;
+  }
+
+  async function saveAllMarks() {
+    const msg = document.getElementById("marksMsg");
+    const examTitle = document.getElementById("mExam").value;
+    const subName = document.getElementById("mSubject").value;
+    const inputs = Array.from(document.querySelectorAll(".mk-inp"));
+    if (!inputs.length) return;
+    msg.style.color = "var(--primary)"; msg.textContent = "Saving marks...";
+    for (const inp of inputs) {
+      if (inp.value === "") continue;
+      const admNo = inp.dataset.adm;
+      const obt = Number(inp.value) || 0;
+      const max = Number(inp.dataset.max) || 100;
+      const docId = `${schoolCode}_${admNo}`;
+      const existingRc = reportCards.find(r => r.admNo === admNo);
+      const subs = existingRc && Array.isArray(existingRc.subjects) ? [...existingRc.subjects] : [];
+      const idx = subs.findIndex(x => x.name === subName);
+      if (idx >= 0) subs[idx] = { name: subName, max, obt };
+      else subs.push({ name: subName, max, obt });
+      const totalMax = subs.reduce((a, b) => a + (Number(b.max) || 0), 0);
+      const totalObt = subs.reduce((a, b) => a + (Number(b.obt) || 0), 0);
+      const pct = totalMax > 0 ? Number(((totalObt / totalMax) * 100).toFixed(2)) : 0;
+
+      await db.collection("report_cards").doc(docId).set({
+        schoolCode, admNo, studentName: inp.dataset.name,
+        class: `${inp.dataset.cls} - ${inp.dataset.sec}`, father: inp.dataset.father,
+        examTitle, subjects: subs, totalMax, totalObt, percentage: pct,
+        grade: getGrade(pct), status: pct >= gradeRules.D ? "PASS" : "FAIL",
+        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+      }, { merge: true });
+    }
+    await loadReportCards();
+    msg.style.color = "var(--emerald)"; msg.textContent = "All marks saved to Firestore!";
+  }
+
+  function renderBulkMarksheets() {
+    const cls = document.getElementById("bClass").value;
+    const exam = document.getElementById("bExam").value;
+    const list = reportCards.filter(r => (r.class || "").startsWith(cls));
+    if (!list.length) {
+      document.getElementById("bulkOutput").innerHTML = '<div class="card"><p style="font-size:12px;color:var(--muted);">No saved report cards found for this class. Save marks in Tab 3 first.</p></div>';
+      return;
+    }
+    document.getElementById("bulkOutput").innerHTML = list.map(r => `
+      <div class="bulk-sheet">
+        <div class="bs-hdr">
+          <h2>${esc(schoolInfo.name)}</h2>
+          <p style="font-size:11px;color:#475569;">${esc(schoolInfo.address)} • ${esc(exam)}</p>
+        </div>
+        <div class="bs-info">
+          <div>Student: <b>${esc(r.studentName)}</b></div><div>Adm No: <b>${esc(r.admNo)}</b></div>
+          <div>Class: <b>${esc(r.class)}</b></div><div>Father: <b>${esc(r.father || "-")}</b></div>
+        </div>
+        <table>
+          <thead><tr><th>Subject</th><th>Max Marks</th><th>Marks Obt.</th><th>Grade</th></tr></thead>
+          <tbody>
+            ${(r.subjects || []).map(sub => {
+              const sp = sub.max > 0 ? (sub.obt / sub.max) * 100 : 0;
+              return `<tr><td style="text-align:left;">${esc(sub.name)}</td><td>${sub.max}</td><td><b>${sub.obt}</b></td><td>${getGrade(sp)}</td></tr>`;
+            }).join("")}
+            <tr style="font-weight:800;background:#f1f5f9;"><td>TOTAL</td><td>${r.totalMax}</td><td>${r.totalObt}</td><td>${esc(r.grade)} (${r.percentage}%)</td></tr>
+          </tbody>
+        </table>
+        <div style="display:flex;justify-content:space-between;margin-top:34px;font-size:11px;font-weight:700;">
+          <span>Class Teacher</span><span>Result: ${esc(r.status)}</span><span>Principal</span>
+        </div>
+      </div>`).join("");
+  }
+</script>
+</body>
+</html>

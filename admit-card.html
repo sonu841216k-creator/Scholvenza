@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Scholvenza – Admit Card Studio</title>
+  <title>Scholvenza – Professional Admit Card Studio</title>
   <style>
     :root {
       --bg: #f1f5f9;
@@ -12,7 +12,7 @@
       --muted: #64748b;
       --border: #cbd5e1;
       --input-bg: #f8fafc;
-      --primary: #1d4ed8;
+      --primary: #1e3a8a;
       --navy: #0f172a;
       --success: #10b981;
       --danger: #ef4444;
@@ -24,7 +24,7 @@
       --muted: #94a3b8;
       --border: #334155;
       --input-bg: #0f172a;
-      --primary: #2563eb;
+      --primary: #3b82f6;
       --navy: #60a5fa;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
@@ -57,10 +57,11 @@
     .grid-3-s { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
     .tt-row { display: grid; grid-template-columns: 1.1fr 1fr 1.2fr auto; gap: 6px; margin-bottom: 8px; align-items: center; }
     label { display: block; font-size: 11px; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
-    input, select {
+    input, select, textarea {
       width: 100%; padding: 9px; margin-bottom: 10px; border-radius: 8px;
       border: 1px solid var(--border); background: var(--input-bg); color: var(--text); font-size: 13px;
     }
+    textarea { min-height: 70px; resize: vertical; }
     .tt-row input { margin-bottom: 0; padding: 8px; font-size: 12px; }
     input[type="color"] { height: 36px; padding: 3px; cursor: pointer; }
     input[type="range"] { padding: 0; margin-bottom: 6px; }
@@ -69,9 +70,10 @@
       border-radius: 10px; font-weight: 700; font-size: 13.5px; cursor: pointer; width: 100%;
     }
     .btn-green {
-      background: var(--success); color: #fff; border: none; padding: 11px;
-      border-radius: 10px; font-weight: 700; font-size: 13px; cursor: pointer; width: 100%;
+      background: var(--success); color: #fff; border: none; padding: 12px;
+      border-radius: 10px; font-weight: 700; font-size: 13.5px; cursor: pointer; width: 100%;
     }
+    .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
     .btn-outline {
       background: var(--input-bg); color: var(--text); border: 1px solid var(--border);
       padding: 9px; border-radius: 8px; font-weight: 600; font-size: 12px; cursor: pointer; width: 100%;
@@ -85,54 +87,105 @@
       font-size: 11.5px; color: var(--primary); background: rgba(29,78,216,0.08);
       padding: 8px 10px; border-radius: 8px; margin-bottom: 10px; font-weight: 600;
     }
-    #saveStatus { font-size: 12px; text-align: center; margin-top: 6px; font-weight: 600; min-height: 16px; }
+    #saveStatus, #admitSaveMsg { font-size: 12px; text-align: center; margin-top: 6px; font-weight: 600; min-height: 16px; }
 
-    /* Built-in Admit Card Sheet */
+    /* Professional Built-in Admit Card Sheet (No Student Sign + Graphics) */
     .admit-sheet {
-      background: #fff; color: #0f172a; border: 3px double var(--ac-primary, #1e3a8a);
-      border-radius: 8px; padding: 18px; margin-top: 8px;
+      position: relative;
+      background: #fff;
+      color: #0f172a;
+      border: 6px double var(--ac-primary, #1e3a8a);
+      border-radius: 10px;
+      padding: 20px 18px 16px;
+      margin-top: 8px;
+      overflow: hidden;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.08);
     }
-    .ac-hdr {
-      display: flex; align-items: center; justify-content: center; gap: 12px;
-      border-bottom: 2px solid var(--ac-primary, #1e3a8a); padding-bottom: 10px; margin-bottom: 12px;
-      text-align: center;
+    .admit-sheet::before {
+      content: "";
+      position: absolute;
+      inset: 7px;
+      border: 1px solid rgba(30, 58, 138, 0.2);
+      border-radius: 6px;
+      pointer-events: none;
     }
-    .ac-logo { width: 52px; height: 52px; object-fit: contain; border-radius: 8px; }
-    .ac-school { font-size: 19px; font-weight: 800; color: var(--ac-primary, #1e3a8a); text-transform: uppercase; }
-    .ac-addr { font-size: 11px; color: #475569; margin-top: 2px; }
+    .ac-watermark {
+      position: absolute;
+      top: 52%;
+      left: 50%;
+      transform: translate(-50%, -50%) rotate(-20deg);
+      font-size: 38px;
+      font-weight: 900;
+      letter-spacing: 3px;
+      color: rgba(30, 58, 138, 0.045);
+      text-transform: uppercase;
+      white-space: nowrap;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .ac-content { position: relative; z-index: 1; }
+    .ac-banner {
+      background: linear-gradient(135deg, var(--ac-primary, #1e3a8a) 0%, #0f172a 100%);
+      color: #fff;
+      padding: 13px 16px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .ac-banner-left { display: flex; align-items: center; gap: 12px; text-align: left; }
+    .ac-logo {
+      width: 54px; height: 54px; object-fit: contain; border-radius: 50%;
+      background: #fff; padding: 3px; border: 2px solid rgba(255,255,255,0.85); flex-shrink: 0;
+    }
+    .ac-school { font-size: 18px; font-weight: 900; letter-spacing: 0.4px; text-transform: uppercase; line-height: 1.15; }
+    .ac-addr { font-size: 10.5px; opacity: 0.92; margin-top: 2px; }
     .ac-badge {
-      display: inline-block; margin-top: 5px; background: var(--ac-primary, #1e3a8a);
-      color: #fff; font-size: 10.5px; font-weight: 700; padding: 3px 14px;
-      border-radius: 12px; text-transform: uppercase; letter-spacing: 0.4px;
+      display: inline-block; margin-top: 5px; background: #f59e0b;
+      color: #0f172a; font-size: 10px; font-weight: 800; padding: 3px 12px;
+      border-radius: 99px; text-transform: uppercase; letter-spacing: 0.5px;
     }
+    .ac-tag-right {
+      border: 2px solid #fbbf24; border-radius: 8px; padding: 6px 10px;
+      text-align: center; background: rgba(255,255,255,0.12); flex-shrink: 0;
+    }
+    .ac-tag-right b { display: block; font-size: 11px; color: #fde68a; letter-spacing: 0.5px; }
+    .ac-tag-right span { display: block; font-size: 9px; opacity: 0.9; margin-top: 2px; }
+
     .ac-top-grid {
-      display: grid; grid-template-columns: 1fr 86px; gap: 12px;
-      background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px;
-      padding: 10px 12px; margin-bottom: 12px; align-items: center;
+      display: grid; grid-template-columns: 1fr 88px; gap: 12px;
+      background: #f8fafc; border: 1px solid #cbd5e1; border-left: 4px solid var(--ac-primary, #1e3a8a);
+      border-radius: 8px; padding: 11px 13px; margin-bottom: 12px; align-items: center;
     }
-    .ac-info { display: grid; grid-template-columns: 1fr 1fr; gap: 5px 12px; font-size: 12px; }
+    .ac-info { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 12px; font-size: 12px; }
     .ac-photo {
-      width: 82px; height: 96px; border: 1px solid #94a3b8; border-radius: 6px;
+      width: 84px; height: 100px; border: 2px solid var(--ac-primary, #1e3a8a); border-radius: 6px;
       object-fit: cover; background: #fff; display: flex; align-items: center;
-      justify-content: center; font-size: 10px; color: #64748b; text-align: center;
+      justify-content: center; font-size: 10px; color: #64748b; text-align: center; font-weight: 700;
     }
     .ac-table { width: 100%; border-collapse: collapse; font-size: 12px; margin-bottom: 12px; }
     .ac-table th, .ac-table td { border: 1px solid #cbd5e1; padding: 6px 8px; text-align: center; }
-    .ac-table th { background: var(--ac-primary, #1e3a8a); color: #fff; font-size: 11px; }
+    .ac-table th { background: var(--ac-primary, #1e3a8a); color: #fff; font-size: 11px; text-transform: uppercase; letter-spacing: 0.3px; }
+    .ac-table tbody tr:nth-child(even) { background: #f8fafc; }
     .ac-table td:last-child, .ac-table th:last-child { text-align: left; }
+
     .ac-rules {
-      font-size: 10.5px; color: #334155; background: #f8fafc;
-      border: 1px solid #e2e8f0; border-radius: 6px; padding: 8px 10px;
-      margin-bottom: 22px; line-height: 1.5;
+      font-size: 10.5px; color: #334155; background: #fffbeb;
+      border: 1px solid #cbd5e1; border-left: 4px solid #f59e0b;
+      border-radius: 6px; padding: 8px 12px; margin-bottom: 24px; line-height: 1.55;
+      white-space: pre-wrap;
     }
+    /* Two-column signatures only: Class Teacher & Principal (Student Sign removed) */
     .ac-signs {
       display: flex; justify-content: space-between; align-items: flex-end;
-      text-align: center; font-size: 11px; padding-top: 6px;
+      text-align: center; font-size: 11px; padding: 6px 16px 0;
     }
-    .ac-sign-col { width: 32%; }
-    .ac-sign-img { height: 32px; max-width: 95px; object-fit: contain; display: block; margin: 0 auto 2px; }
-    .ac-sign-line { border-top: 1px solid #334155; padding-top: 3px; font-weight: 700; color: #0f172a; }
-    .ac-sign-sub { font-size: 9.5px; color: #64748b; }
+    .ac-sign-col { width: 38%; }
+    .ac-sign-img { height: 34px; max-width: 110px; object-fit: contain; display: block; margin: 0 auto 2px; }
+    .ac-sign-line { border-top: 1.5px solid #334155; padding-top: 4px; font-weight: 800; color: #0f172a; }
+    .ac-sign-sub { font-size: 9.5px; color: #64748b; font-weight: 600; }
 
     /* Custom Template Admit Card (Draggable) */
     .ac-custom {
@@ -171,7 +224,7 @@
       header, .no-print { display: none !important; }
       body { background: #fff; padding: 0; margin: 0; }
       #previewCard { border: none !important; padding: 0 !important; margin: 0 !important; }
-      .admit-sheet { border-width: 3px; margin: 0; }
+      .admit-sheet { border-width: 6px; margin: 0; box-shadow: none; }
       .ac-custom { border: none; border-radius: 0; width: 21cm; height: 14.8cm; }
       .draggable { border: none !important; }
       .ac-ov-info { background: transparent !important; }
@@ -182,7 +235,7 @@
   <header>
     <div>
       <h2>Admit Card Studio</h2>
-      <p id="schoolCodeBadge">School Code: Loading...</p>
+      <p id="schoolCodeBadge">Professional Graphics • Editable Admit Card</p>
     </div>
     <div class="hdr-actions">
       <a href="school.html" class="chip-btn">← Back</a>
@@ -193,7 +246,7 @@
   <div class="card no-print">
     <h3>Choose Design Type</h3>
     <div class="tabs">
-      <button class="tab-btn active" id="btnBuiltIn" onclick="switchDesign('builtin')">Built-in Design</button>
+      <button class="tab-btn active" id="btnBuiltIn" onclick="switchDesign('builtin')">Built-in Pro Design</button>
       <button class="tab-btn" id="btnCustom" onclick="switchDesign('custom')">Upload My Design</button>
     </div>
   </div>
@@ -220,7 +273,7 @@
   </div>
 
   <div class="card no-print" id="examDetailsCard">
-    <h3>Exam Details</h3>
+    <h3>Exam Details (Editable)</h3>
     <div class="grid-2">
       <div><label>Exam Title</label><input type="text" id="examTitle" value="Annual Examination 2026-27" oninput="renderAdmitCard()" /></div>
       <div><label>Theme Color</label><input type="color" id="acPrimary" value="#1e3a8a" oninput="renderAdmitCard()" /></div>
@@ -229,10 +282,14 @@
       <div><label>Exam Center / Venue</label><input type="text" id="examCenter" placeholder="e.g. School Campus" oninput="renderAdmitCard()" /></div>
       <div><label>Reporting Time</label><input type="text" id="reportingTime" value="08:30 AM" oninput="renderAdmitCard()" /></div>
     </div>
+    <label>Exam Instructions (Editable)</label>
+    <textarea id="examRules" oninput="renderAdmitCard()">1. Bring this Admit Card daily to the examination hall.
+2. Reach the exam center at least 15 minutes before the reporting time.
+3. Electronic gadgets, calculators, and unfair materials are strictly prohibited.</textarea>
   </div>
 
   <div class="card no-print">
-    <h3>Select Student (Auto-Fill)</h3>
+    <h3>Select Student (Auto-Fill &amp; Edit)</h3>
     <select id="studentSelect" onchange="fillStudent()">
       <option value="">-- Select Student --</option>
     </select>
@@ -247,7 +304,7 @@
   </div>
 
   <div class="card no-print">
-    <h3>Exam Timetable</h3>
+    <h3>Exam Timetable (Editable)</h3>
     <div id="timetableBox"></div>
     <button class="btn-outline" onclick="addPaper()">+ Add Exam Paper</button>
   </div>
@@ -255,7 +312,11 @@
   <div class="card" id="previewCard">
     <h3 class="no-print">Live Admit Card Preview</h3>
     <div id="admitContainer"></div>
-    <button class="btn no-print" style="margin-top:12px;" onclick="window.print()">🖨️ Print / Save Admit Card PDF</button>
+    <div class="btn-row no-print">
+      <button class="btn-green" onclick="saveAdmitCardData()">💾 Save Admit Card</button>
+      <button class="btn" onclick="window.print()">🖨️ Print / Save PDF</button>
+    </div>
+    <p id="admitSaveMsg" class="no-print"></p>
   </div>
 
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -269,6 +330,7 @@
     let allStudents = [];
     let allTeachers = [];
     let selectedPhoto = "";
+    let selectedAdmNo = "";
     let classTeacherName = "Class Teacher";
     let classTeacherSign = "";
     let customTemplateImg = "";
@@ -311,7 +373,7 @@
         const s = snap.docs[0].data();
         currentSchoolCode = s.code || currentSchoolCode;
         schoolProfile = { ...schoolProfile, ...s };
-        if (s.address && !document.getElementById("examCenter").value) {
+        if (!document.getElementById("examCenter").value) {
           document.getElementById("examCenter").value = s.name || "School Campus";
         }
       }
@@ -353,6 +415,41 @@
         });
         msg.style.color = "#10b981";
         msg.textContent = "Saved! Your layout will auto-fill next time.";
+      } catch (err) {
+        msg.style.color = "#ef4444";
+        msg.textContent = "Error: " + err.message;
+      }
+    }
+
+    async function saveAdmitCardData() {
+      const msg = document.getElementById("admitSaveMsg");
+      const sName = document.getElementById("sName").value.trim();
+      const sRoll = document.getElementById("sRoll").value.trim();
+      const docKey = (selectedAdmNo || sRoll || sName).replace(/[^\w-]/g, "_");
+      if (!sName || !docKey) {
+        msg.style.color = "#ef4444";
+        msg.textContent = "Select or enter Student Name & Roll/Adm No. first.";
+        return;
+      }
+      msg.style.color = "#2563eb";
+      msg.textContent = "Saving admit card...";
+      try {
+        await db.collection("admit_cards").doc(`${currentSchoolCode}_${docKey}`).set({
+          schoolCode: currentSchoolCode,
+          admNo: selectedAdmNo || sRoll,
+          studentName: sName,
+          roll: sRoll,
+          class: document.getElementById("sClass").value.trim(),
+          father: document.getElementById("sFather").value.trim(),
+          examTitle: document.getElementById("examTitle").value.trim(),
+          examCenter: document.getElementById("examCenter").value.trim(),
+          reportingTime: document.getElementById("reportingTime").value.trim(),
+          rules: document.getElementById("examRules").value.trim(),
+          papers,
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        }, { merge: true });
+        msg.style.color = "#10b981";
+        msg.textContent = "Admit Card saved to Firestore! You can edit anytime.";
       } catch (err) {
         msg.style.color = "#ef4444";
         msg.textContent = "Error: " + err.message;
@@ -403,16 +500,32 @@
         allStudents.map(s => `<option value="${s.id}">${s.name} (${s.class}-${s.section}) - ${s.admNo}</option>`).join("");
     }
 
-    function fillStudent() {
+    async function fillStudent() {
       const id = document.getElementById("studentSelect").value;
       const s = allStudents.find(x => x.id === id);
       if (!s) return;
 
+      selectedAdmNo = s.admNo || "";
       document.getElementById("sName").value = s.name || "";
       document.getElementById("sRoll").value = s.rollNo ? `${s.rollNo} / ${s.admNo}` : (s.admNo || "");
       document.getElementById("sClass").value = `${s.class || ""} - ${s.section || ""}`;
       document.getElementById("sFather").value = s.father || "";
       selectedPhoto = s.photo || "";
+
+      try {
+        const saved = await db.collection("admit_cards").doc(`${currentSchoolCode}_${s.admNo}`).get();
+        if (saved.exists) {
+          const d = saved.data();
+          if (d.examTitle) document.getElementById("examTitle").value = d.examTitle;
+          if (d.examCenter) document.getElementById("examCenter").value = d.examCenter;
+          if (d.reportingTime) document.getElementById("reportingTime").value = d.reportingTime;
+          if (d.rules) document.getElementById("examRules").value = d.rules;
+          if (Array.isArray(d.papers) && d.papers.length) {
+            papers = d.papers;
+            renderTimetable();
+          }
+        }
+      } catch (e) {}
 
       classTeacherName = "Class Teacher";
       classTeacherSign = "";
@@ -477,6 +590,7 @@
       const exam = document.getElementById("examTitle").value.trim() || "Annual Examination";
       const center = document.getElementById("examCenter").value.trim() || schoolProfile.name || "School Campus";
       const repTime = document.getElementById("reportingTime").value.trim() || "08:30 AM";
+      const rules = document.getElementById("examRules").value.trim();
 
       const sName = document.getElementById("sName").value.trim() || "Student Name";
       const sRoll = document.getElementById("sRoll").value.trim() || "-";
@@ -520,7 +634,7 @@
         const logoHtml = schoolProfile.logo ? `<img src="${schoolProfile.logo}" class="ac-logo" alt="Logo" />` : "";
         const photoHtml = selectedPhoto
           ? `<img src="${selectedPhoto}" class="ac-photo" alt="Photo" />`
-          : `<div class="ac-photo">Affix Photo</div>`;
+          : `<div class="ac-photo">Affix<br/>Photo</div>`;
         const pSignHtml = schoolProfile.sign ? `<img src="${schoolProfile.sign}" class="ac-sign-img" alt="Principal Sign" />` : "";
         const tSignHtml = classTeacherSign ? `<img src="${classTeacherSign}" class="ac-sign-img" alt="Class Teacher Sign" />` : "";
 
@@ -530,61 +644,61 @@
 
         cont.innerHTML = `
           <div class="admit-sheet" style="--ac-primary:${primary};">
-            <div class="ac-hdr">
-              ${logoHtml}
-              <div>
-                <div class="ac-school">${schoolProfile.name || "Scholvenza School"}</div>
-                <div class="ac-addr">${schoolProfile.address || ""} ${contactParts.length ? "• " + contactParts.join(" | ") : ""}</div>
-                <div class="ac-badge">Admit Card • ${exam}</div>
+            <div class="ac-watermark">${schoolProfile.name || "ADMIT CARD"}</div>
+            <div class="ac-content">
+              <div class="ac-banner">
+                <div class="ac-banner-left">
+                  ${logoHtml}
+                  <div>
+                    <div class="ac-school">${schoolProfile.name || "Scholvenza School"}</div>
+                    <div class="ac-addr">${schoolProfile.address || ""} ${contactParts.length ? "• " + contactParts.join(" | ") : ""}</div>
+                    <div class="ac-badge">Admit Card • ${exam}</div>
+                  </div>
+                </div>
+                <div class="ac-tag-right">
+                  <b>HALL TICKET</b>
+                  <span>${schoolProfile.session || "2026-27"}</span>
+                </div>
               </div>
-            </div>
 
-            <div class="ac-top-grid">
-              <div class="ac-info">
-                <div>Student: <b>${sName}</b></div>
-                <div>Roll / Adm No: <b>${sRoll}</b></div>
-                <div>Class: <b>${sClass}</b></div>
-                <div>Father: <b>${sFather}</b></div>
-                <div>Session: <b>${schoolProfile.session || "2026-27"}</b></div>
-                <div>Reporting: <b>${repTime}</b></div>
-                <div style="grid-column:1/-1;">Exam Center: <b>${center}</b></div>
+              <div class="ac-top-grid">
+                <div class="ac-info">
+                  <div>Student: <b>${sName}</b></div>
+                  <div>Roll / Adm No: <b>${sRoll}</b></div>
+                  <div>Class: <b>${sClass}</b></div>
+                  <div>Father: <b>${sFather}</b></div>
+                  <div>Session: <b>${schoolProfile.session || "2026-27"}</b></div>
+                  <div>Reporting: <b>${repTime}</b></div>
+                  <div style="grid-column:1/-1;">Exam Center: <b>${center}</b></div>
+                </div>
+                ${photoHtml}
               </div>
-              ${photoHtml}
-            </div>
 
-            <table class="ac-table">
-              <thead>
-                <tr>
-                  <th style="width:36px;">Sr.</th>
-                  <th style="width:92px;">Date</th>
-                  <th>Timing</th>
-                  <th>Subject</th>
-                </tr>
-              </thead>
-              <tbody>${rows}</tbody>
-            </table>
+              <table class="ac-table">
+                <thead>
+                  <tr>
+                    <th style="width:36px;">Sr.</th>
+                    <th style="width:94px;">Date</th>
+                    <th>Timing</th>
+                    <th>Subject</th>
+                  </tr>
+                </thead>
+                <tbody>${rows}</tbody>
+              </table>
 
-            <div class="ac-rules">
-              <b>Instructions:</b><br/>
-              1. Bring this Admit Card daily to the examination hall.<br/>
-              2. Reach the exam center at least 15 minutes before the reporting time.<br/>
-              3. Electronic gadgets, calculators, and unfair materials are strictly prohibited.
-            </div>
+              <div class="ac-rules"><b>Instructions:</b>\n${rules}</div>
 
-            <div class="ac-signs">
-              <div class="ac-sign-col">
-                ${tSignHtml}
-                <div class="ac-sign-line">${classTeacherName}</div>
-                <div class="ac-sign-sub">Class Teacher</div>
-              </div>
-              <div class="ac-sign-col">
-                <div class="ac-sign-line">Student Sign</div>
-                <div class="ac-sign-sub">&nbsp;</div>
-              </div>
-              <div class="ac-sign-col">
-                ${pSignHtml}
-                <div class="ac-sign-line">${schoolProfile.principal || "Principal"}</div>
-                <div class="ac-sign-sub">Principal</div>
+              <div class="ac-signs">
+                <div class="ac-sign-col">
+                  ${tSignHtml}
+                  <div class="ac-sign-line">${classTeacherName}</div>
+                  <div class="ac-sign-sub">Class Teacher</div>
+                </div>
+                <div class="ac-sign-col">
+                  ${pSignHtml}
+                  <div class="ac-sign-line">${schoolProfile.principal || "Principal"}</div>
+                  <div class="ac-sign-sub">Principal</div>
+                </div>
               </div>
             </div>
           </div>

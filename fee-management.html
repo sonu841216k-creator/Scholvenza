@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Scholvenza – Fee Management Extras</title>
+  <style>
+    :root {
+      --bg: #f4f6fb; --card: #ffffff; --text: #0f172a; --muted: #64748b;
+      --border: #e2e8f0; --input-bg: #f8fafc; --primary: #5146e5;
+      --primary-soft: #eef2ff; --emerald: #13b981; --amber: #f59e0b;
+      --danger: #ef4444; --navy: #0f172a;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding: 14px; }
+    .wrap { max-width: 680px; margin: 0 auto; }
+    header {
+      display: flex; justify-content: space-between; align-items: center;
+      background: var(--card); padding: 13px 16px; border-radius: 14px;
+      border: 1px solid var(--border); margin-bottom: 14px;
+    }
+    header h2 { font-size: 17px; color: var(--navy); }
+    header p { font-size: 11px; color: var(--muted); font-weight: 600; }
+    .btn-back {
+      text-decoration: none; background: var(--input-bg); color: var(--text);
+      border: 1px solid var(--border); padding: 7px 12px; border-radius: 9px;
+      font-size: 12px; font-weight: 700;
+    }
+    .card {
+      background: var(--card); padding: 16px; border-radius: 16px;
+      border: 1px solid var(--border); margin-bottom: 14px;
+    }
+    .card h3 { font-size: 14.5px; color: var(--navy); margin-bottom: 10px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+    label { display: block; font-size: 11px; color: var(--muted); margin-bottom: 4px; font-weight: 700; }
+    input, select {
+      width: 100%; padding: 9px 10px; margin-bottom: 10px; border-radius: 9px;
+      border: 1px solid var(--border); background: var(--input-bg); color: var(--text); font-size: 13px;
+    }
+    .btn {
+      background: var(--primary); color: #fff; border: none; padding: 11px 14px;
+      border-radius: 10px; font-weight: 700; font-size: 13px; cursor: pointer; width: 100%;
+    }
+    .btn-green { background: var(--emerald); }
+    .btn-amber { background: var(--amber); color: #0f172a; }
+    .summary-bar {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 12px;
+    }
+    .stat {
+      background: var(--input-bg); border: 1px solid var(--border);
+      border-radius: 11px; padding: 10px 8px; text-align: center;
+    }
+    .stat span { display: block; font-size: 10px; color: var(--muted); font-weight: 700; }
+    .stat b { display: block; font-size: 14px; margin-top: 2px; }
+    .item {
+      background: var(--input-bg); border: 1px solid var(--border);
+      border-radius: 11px; padding: 11px 12px; margin-top: 8px; font-size: 12.5px;
+    }
+    .row-flex { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .tag {
+      font-size: 10px; font-weight: 800; padding: 2px 8px; border-radius: 99px;
+      background: var(--primary-soft); color: var(--primary);
+    }
+    .msg { font-size: 12px; text-align: center; margin-top: 8px; font-weight: 700; min-height: 16px; }
+    @media print { .no-print { display: none !important; } body { background: #fff; padding: 0; } }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header class="no-print">
+    <div>
+      <h2>Fee Management Extras</h2>
+      <p id="scBadge">School Code: Loading...</p>
+    </div>
+    <a href="school.html" class="btn-back">← Back</a>
+  </header>
+
+  <!-- Student Selector & Sibling Group -->
+  <div class="card no-print">
+    <h3>Student &amp; Sibling / Family Linking</h3>
+    <div class="grid-2">
+      <div>
+        <label>Select Student *</label>
+        <select id="stSelect" onchange="onStudentChange()"><option value="">-- Select Student --</option></select>
+      </div>
+      <div>
+        <label>Family / Sibling Code (Phone / Key)</label>
+        <input type="text" id="siblingKey" placeholder="Auto from parent phone" oninput="renderSiblings()" />
+      </div>
+    </div>
+    <div id="siblingBox"><p style="font-size:12px;color:var(--muted);">Select a student to view linked siblings.</p></div>
+  </div>
+
+  <!-- Fee Heads Master -->
+  <div class="card no-print">
+    <h3>Fee Head Management</h3>
+    <div class="grid-3">
+      <div><label>Head Name *</label><input type="text" id="headName" placeholder="e.g. Tuition / Lab / Library" /></div>
+      <div><label>Default Amount (₹) *</label><input type="number" id="headAmt" placeholder="e.g. 800" /></div>
+      <div style="display:flex;align-items:flex-end;margin-bottom:10px;">
+        <button class="btn" onclick="saveFeeHead()">+ Add Head</button>
+      </div>
+    </div>
+    <div id="headsList"></div>
+  </div>
+
+  <!-- Collect Fee (Partial / Advance / Library Fine) -->
+  <div class="card no-print">
+    <h3>Collect Fee (Partial, Advance &amp; Library Fine)</h3>
+    <div class="summary-bar">
+      <div class="stat"><span>Total Paid</span><b id="stPaid" style="color:var(--emerald);">₹0</b></div>
+      <div class="stat"><span>Pending Due</span><b id="stDue" style="color:var(--danger);">₹0</b></div>
+      <div class="stat"><span>Advance Bal</span><b id="stAdv" style="color:var(--primary);">₹0</b></div>
+      <div class="stat"><span>Receipts</span><b id="stCnt">0</b></div>
+    </div>
+    <div class="grid-3">
+      <div><label>Fee Head</label><select id="payHead"></select></div>
+      <div><label>Month</label><input type="month" id="payMonth" /></div>
+      <div>
+        <label>Payment Mode</label>
+        <select id="payMode">
+          <option value="Cash">Cash</option>
+          <option value="UPI">UPI</option>
+          <option value="Bank Transfer">Bank Transfer</option>
+          <option value="Cheque">Cheque</option>
+        </select>
+      </div>
+    </div>
+    <div class="grid-3">
+      <div><label>Total Fee / Demand (₹)</label><input type="number" id="payDemand" value="0" /></div>
+      <div><label>Paid Now (₹) *</label><input type="number" id="payAmount" value="0" /></div>
+      <div><label>Library / Late Fine (₹)</label><input type="number" id="payFine" value="0" /></div>
+    </div>
+    <div class="grid-2">
+      <div><label>Transaction Ref / Notes</label><input type="text" id="payRef" placeholder="Optional UTR / remark" /></div>
+      <div><label>Advance Credit Used (₹)</label><input type="number" id="payAdvUsed" value="0" /></div>
+    </div>
+    <button class="btn btn-green" onclick="collectFeeEntry()">Save Receipt &amp; Update Ledger</button>
+    <p id="payMsg" class="msg"></p>
+  </div>
+
+  <!-- Fee Correction / Adjustment -->
+  <div class="card no-print">
+    <h3>Fee Correction / Adjustment</h3>
+    <div class="grid-3">
+      <div>
+        <label>Adjustment Type</label>
+        <select id="adjType">
+          <option value="waiver">Fee Waiver / Discount (-)</option>
+          <option value="correction_add">Fee Correction Add (+)</option>
+          <option value="advance_add">Add Advance Credit (+)</option>
+        </select>
+      </div>
+      <div><label>Amount (₹) *</label><input type="number" id="adjAmt" placeholder="e.g. 200" /></div>
+      <div><label>Reason *</label><input type="text" id="adjReason" placeholder="e.g. Scholarship / Error fix" /></div>
+    </div>
+    <button class="btn btn-amber" onclick="saveAdjustment()">Apply Fee Adjustment</button>
+    <p id="adjMsg" class="msg"></p>
+  </div>
+
+  <!-- Student Payment History -->
+  <div class="card">
+    <div class="row-flex no-print" style="margin-bottom:8px;">
+      <h3 style="margin:0;">Student Fee History &amp; Adjustments</h3>
+      <button class="btn-back" onclick="window.print()">🖨️ Print Ledger</button>
+    </div>
+    <div id="historyList"><p style="font-size:12px;color:var(--muted);">Select a student to view history.</p></div>
+  </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="firebase-config.js"></script>
+<script>
+  let schoolCode = (localStorage.getItem("scholvenza_school_code") || "CP1001").toUpperCase();
+  let students = [], heads = [], receipts = [], adjustments = [];
+  const todayISO = new Date().toISOString().split("T")[0];
+  document.getElementById("payMonth").value = todayISO.slice(0, 7);
+
+  function normPhone10(v) { return String(v || "").replace(/\D/g, "").slice(-10); }
+  function esc(v) {
+    return String(v ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+  }
+
+  auth.onAuthStateChanged(async (user) => {
+    if (!user) { window.location.href = "index.html"; return; }
+    const sSnap = await db.collection("schools").where("email", "==", user.email).limit(1).get();
+    if (!sSnap.empty) schoolCode = String(sSnap.docs[0].data().code || schoolCode).toUpperCase();
+    document.getElementById("scBadge").textContent = "School Code: " + schoolCode;
+    await Promise.all([loadStudents(), loadHeads(), loadReceipts(), loadAdjustments()]);
+  });
+
+  async function loadStudents() {
+    const snap = await db.collection("students").where("schoolCode", "==", schoolCode).get();
+    students = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    document.getElementById("stSelect").innerHTML = '<option value="">-- Select Student --</option>' +
+      students.map(s => `<option value="${s.id}">${esc(s.name)} (${esc(s.class)}-${esc(s.section)} • ${esc(s.admNo)})</option>`).join("");
+  }
+
+  async function loadHeads() {
+    const snap = await db.collection("fee_heads").where("schoolCode", "==", schoolCode).get();
+    heads = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    if (!heads.length) heads = [{ name: "Tuition Fee", amount: 500 }, { name: "Library Fine", amount: 0 }];
+    document.getElementById("payHead").innerHTML = heads.map(h => `<option value="${esc(h.name)}" data-amt="${Number(h.amount)||0}">${esc(h.name)} (₹${Number(h.amount)||0})</option>`).join("");
+    document.getElementById("headsList").innerHTML = heads.map(h => `<span class="tag" style="margin-right:6px;">${esc(h.name)}: ₹${Number(h.amount)||0}</span>`).join("");
+    const firstAmt = Number(heads[0]?.amount) || 0;
+    document.getElementById("payDemand").value = firstAmt;
+    document.getElementById("payAmount").value = firstAmt;
+  }
+
+  async function saveFeeHead() {
+    const name = document.getElementById("headName").value.trim();
+    const amount = Number(document.getElementById("headAmt").value) || 0;
+    if (!name) return alert("Enter fee head name.");
+    await db.collection("fee_heads").add({ schoolCode, name, amount });
+    document.getElementById("headName").value = ""; document.getElementById("headAmt").value = "";
+    await loadHeads();
+  }
+
+  async function loadReceipts() {
+    const snap = await db.collection("fee_receipts").where("schoolCode", "==", schoolCode).get();
+    receipts = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a,b) => (b.payDate||"").localeCompare(a.payDate||""));
+  }
+
+  async function loadAdjustments() {
+    const snap = await db.collection("fee_adjustments").where("schoolCode", "==", schoolCode).get();
+    adjustments = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a,b) => (b.date||"").localeCompare(a.date||""));
+  }
+
+  function getSelectedStudent() {
+    const id = document.getElementById("stSelect").value;
+    return students.find(s => s.id === id) || null;
+  }
+
+  function onStudentChange() {
+    const s = getSelectedStudent();
+    document.getElementById("siblingKey").value = s ? normPhone10(s.phone) : "";
+    renderSiblings();
+    renderStudentLedger();
+  }
+
+  function renderSiblings() {
+    const s = getSelectedStudent();
+    const key = normPhone10(document.getElementById("siblingKey").value);
+    const box = document.getElementById("siblingBox");
+    if (!s || !key) { box.innerHTML = '<p style="font-size:12px;color:var(--muted);">No siblings linked.</p>'; return; }
+    const sibs = students.filter(x => x.id !== s.id && normPhone10(x.phone) === key);
+    box.innerHTML = sibs.length
+      ? sibs.map(x => `<div class="item"><b>${esc(x.name)}</b> • ${esc(x.class)}-${esc(x.section)} • Adm: ${esc(x.admNo)}</div>`).join("")
+      : '<p style="font-size:12px;color:var(--muted);">No other students share this parent phone.</p>';
+  }
+
+  async function collectFeeEntry() {
+    const msg = document.getElementById("payMsg");
+    const s = getSelectedStudent();
+    if (!s) { msg.style.color = "var(--danger)"; msg.textContent = "Select a student first."; return; }
+
+    const category = document.getElementById("payHead").value;
+    const month = document.getElementById("payMonth").value;
+    const mode = document.getElementById("payMode").value;
+    const demand = Number(document.getElementById("payDemand").value) || 0;
+    const paidAmount = Number(document.getElementById("payAmount").value) || 0;
+    const fine = Number(document.getElementById("payFine").value) || 0;
+    const advUsed = Number(document.getElementById("payAdvUsed").value) || 0;
+    const ref = document.getElementById("payRef").value.trim();
+
+    const effectivePaid = paidAmount + advUsed;
+    const balance = Math.max(0, (demand + fine) - effectivePaid);
+    const receiptNo = "RCP" + Date.now().toString().slice(-6);
+
+    await db.collection("fee_receipts").add({
+      schoolCode, receiptNo, admNo: s.admNo, studentName: s.name,
+      class: s.class, section: s.section, category, month, mode,
+      demand, paidAmount, fine, advUsed, balance, ref,
+      payDate: todayISO, createdAt: firebase.firestore.FieldValue.serverTimestamp()
+    });
+
+    if (fine > 0) {
+      await db.collection("transactions").add({
+        schoolCode, type: "income", date: todayISO,
+        title: `Library/Late Fine (${s.name} - ${receiptNo})`, amount: fine
+      });
+    }
+
+    msg.style.color = "var(--emerald)";
+    msg.textContent = `Receipt ${receiptNo} saved! Balance: ₹${balance}`;
+    await Promise.all([loadReceipts(), renderStudentLedger()]);
+  }
+
+  async function saveAdjustment() {
+    const msg = document.getElementById("adjMsg");
+    const s = getSelectedStudent();
+    const type = document.getElementById("adjType").value;
+    const amount = Number(document.getElementById("adjAmt").value) || 0;
+    const reason = document.getElementById("adjReason").value.trim();
+    if (!s || amount <= 0 || !reason) { msg.style.color = "var(--danger)"; msg.textContent = "Select student, amount & reason."; return; }
+
+    await db.collection("fee_adjustments").add({
+      schoolCode, admNo: s.admNo, studentName: s.name, type, amount, reason,
+      date: todayISO, createdAt: firebase.firestore.FieldValue.serverTimestamp()
+    });
+    document.getElementById("adjAmt").value = ""; document.getElementById("adjReason").value = "";
+    msg.style.color = "var(--emerald)"; msg.textContent = "Adjustment recorded!";
+    await Promise.all([loadAdjustments(), renderStudentLedger()]);
+  }
+
+  function renderStudentLedger() {
+    const s = getSelectedStudent();
+    if (!s) return;
+    const myR = receipts.filter(r => r.admNo === s.admNo);
+    const myA = adjustments.filter(a => a.admNo === s.admNo);
+
+    const paidSum = myR.reduce((sum, r) => sum + (Number(r.paidAmount) || 0) + (Number(r.fine) || 0), 0);
+    const rawDue = myR.reduce((sum, r) => sum + (Number(r.balance) || 0), 0);
+    const waiverSum = myA.filter(a => a.type === "waiver").reduce((sum, a) => sum + (Number(a.amount) || 0), 0);
+    const corrAddSum = myA.filter(a => a.type === "correction_add").reduce((sum, a) => sum + (Number(a.amount) || 0), 0);
+    const advAddSum = myA.filter(a => a.type === "advance_add").reduce((sum, a) => sum + (Number(a.amount) || 0), 0);
+    const advUsedSum = myR.reduce((sum, r) => sum + (Number(r.advUsed) || 0), 0);
+
+    const netDue = Math.max(0, rawDue + corrAddSum - waiverSum);
+    const netAdv = Math.max(0, advAddSum - advUsedSum);
+
+    document.getElementById("stPaid").textContent = "₹" + paidSum.toLocaleString("en-IN");
+    document.getElementById("stDue").textContent = "₹" + netDue.toLocaleString("en-IN");
+    document.getElementById("stAdv").textContent = "₹" + netAdv.toLocaleString("en-IN");
+    document.getElementById("stCnt").textContent = myR.length;
+
+    const rHtml = myR.map(r => `
+      <div class="item">
+        <div class="row-flex"><b>${esc(r.receiptNo)} • ${esc(r.category)} (${esc(r.month)})</b><span class="tag">${esc(r.mode || "Cash")}</span></div>
+        <div style="color:var(--muted);margin-top:3px;">Paid: ₹${Number(r.paidAmount)||0} • Fine: ₹${Number(r.fine)||0} • Bal: ₹${Number(r.balance)||0} • ${esc(r.payDate)}</div>
+      </div>`).join("");
+
+    const aHtml = myA.map(a => `
+      <div class="item">
+        <div class="row-flex"><b>Adjustment: ${esc(a.type)}</b><span class="tag">₹${Number(a.amount)||0}</span></div>
+        <div style="color:var(--muted);margin-top:3px;">${esc(a.reason)} • ${esc(a.date)}</div>
+      </div>`).join("");
+
+    document.getElementById("historyList").innerHTML = (rHtml + aHtml) || '<p style="font-size:12px;color:var(--muted);">No fee records for this student yet.</p>';
+  }
+</script>
+</body>
+</html>

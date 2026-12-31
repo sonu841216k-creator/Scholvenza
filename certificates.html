@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Scholvenza – Certificate Generator</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: #f1f5f9; color: #0f172a; padding: 14px; }
+    .no-print { max-width: 680px; margin: 0 auto 14px; }
+    header { display: flex; justify-content: space-between; align-items: center; background: #fff; padding: 12px 14px; border-radius: 12px; border: 1px solid #cbd5e1; margin-bottom: 12px; }
+    .btn { background: #5146e5; color: #fff; border: none; padding: 10px 14px; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 13px; text-decoration: none; }
+    .card { background: #fff; padding: 14px; border-radius: 12px; border: 1px solid #cbd5e1; margin-bottom: 12px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    label { display: block; font-size: 11px; color: #64748b; margin-bottom: 4px; font-weight: 700; }
+    input, select, textarea { width: 100%; padding: 9px; margin-bottom: 10px; border-radius: 8px; border: 1px solid #cbd5e1; font-size: 13px; }
+    textarea { min-height: 110px; }
+    .cert-sheet {
+      max-width: 680px; margin: 0 auto; background: #fff; padding: 34px 30px;
+      border: 6px double #1e3a8a; border-radius: 8px; text-align: center;
+    }
+    .cert-sheet h1 { font-size: 24px; color: #1e3a8a; letter-spacing: 0.5px; }
+    .cert-sheet h2 { font-size: 16px; margin: 16px 0 12px; text-transform: uppercase; letter-spacing: 1px; color: #0f172a; border-bottom: 2px solid #cbd5e1; display: inline-block; padding-bottom: 4px; }
+    .cert-body { text-align: left; font-size: 14.5px; line-height: 1.9; margin: 18px 0 36px; white-space: pre-wrap; }
+    .cert-sign { display: flex; justify-content: space-between; margin-top: 48px; font-size: 13px; font-weight: 700; }
+    @media print {
+      body { background: #fff; padding: 0; }
+      .no-print { display: none !important; }
+      .cert-sheet { border: 6px double #1e3a8a; width: 100%; max-width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="no-print">
+    <header>
+      <div><h2>Certificate Management</h2><small id="scCodeTxt" style="color:#64748b;">Loading...</small></div>
+      <a href="school.html" class="btn" style="background:#334155;">← Back</a>
+    </header>
+
+    <div class="card">
+      <div class="grid-2">
+        <div>
+          <label>Select Certificate Type</label>
+          <select id="certType" onchange="loadTemplate()">
+            <option value="School Leaving Certificate (SLC)">School Leaving Certificate (SLC)</option>
+            <option value="Migration Certificate">Migration Certificate</option>
+            <option value="Provisional Certificate">Provisional Certificate</option>
+            <option value="Final / Character Certificate">Final / Character Certificate</option>
+          </select>
+        </div>
+        <div>
+          <label>Select Student (Auto-Fill)</label>
+          <select id="studentSelect" onchange="fillCertificate()"><option value="">-- Select Student --</option></select>
+        </div>
+      </div>
+      <label>Editable Certificate Text</label>
+      <textarea id="certText" oninput="renderPreview()"></textarea>
+      <div class="grid-2">
+        <button class="btn" onclick="resetTemplate()" style="background:#64748b;">Reset Template</button>
+        <button class="btn" onclick="window.print()">🖨 Print / Save PDF</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="cert-sheet">
+    <h1 id="cSchoolName">SCHOLVENZA PUBLIC SCHOOL</h1>
+    <p id="cSchoolMeta" style="font-size:12px;color:#475569;margin-top:4px;"></p>
+    <h2 id="cTitle">School Leaving Certificate (SLC)</h2>
+    <div style="display:flex;justify-content:space-between;font-size:12px;margin-top:12px;">
+      <span>Ref No: <b id="cRef">-</b></span>
+      <span>Date: <b id="cDate"></b></span>
+    </div>
+    <div class="cert-body" id="cBodyPreview">Select a student to preview the certificate.</div>
+    <div class="cert-sign">
+      <span>Class Teacher</span>
+      <span>Prepared By</span>
+      <span>Principal Signature</span>
+    </div>
+  </div>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="firebase-config.js"></script>
+  <script>
+    const TEMPLATES = {
+      "School Leaving Certificate (SLC)": "This is to certify that {NAME}, Son/Daughter of {FATHER}, bearing Admission No. {ADM}, was a bonafide student of Class {CLASS} ({SECTION}) in this institution during session {SESSION}. Their Date of Birth as per school record is {DOB}. They have paid all school dues and bear a good moral character.",
+      "Migration Certificate": "This is to certify that {NAME} (Adm No: {ADM}), Son/Daughter of {FATHER}, has successfully completed studies in Class {CLASS} during session {SESSION}. The institution has no objection to their migration to any other recognized school or board.",
+      "Provisional Certificate": "This is to certify that {NAME}, Son/Daughter of {FATHER}, Admission No. {ADM}, has appeared in Class {CLASS} examination for academic session {SESSION}. This provisional certificate is issued pending final documentation.",
+      "Final / Character Certificate": "This is to certify that {NAME}, Son/Daughter of {FATHER}, was a student of Class {CLASS} during session {SESSION}. During their stay, their conduct and character have been found satisfactory. We wish them a bright future."
+    };
+
+    let schoolCode = (localStorage.getItem("scholvenza_school_code") || "CP1001").toUpperCase();
+    let schoolInfo = { name: "SCHOLVENZA PUBLIC SCHOOL", address: "", session: "2026-27" };
+    let students = [];
+
+    document.getElementById("cDate").textContent = new Date().toISOString().split("T")[0];
+    document.getElementById("scCodeTxt").textContent = "School Code: " + schoolCode;
+
+    auth.onAuthStateChanged(async (user) => {
+      if (!user) { window.location.href = "index.html"; return; }
+      const sSnap = await db.collection("schools").where("email", "==", user.email).limit(1).get();
+      if (!sSnap.empty) {
+        const s = sSnap.docs[0].data();
+        schoolCode = String(s.code || schoolCode).toUpperCase();
+        schoolInfo = { name: s.name || schoolInfo.name, address: s.address || "", session: s.session || "2026-27" };
+        document.getElementById("cSchoolName").textContent = schoolInfo.name.toUpperCase();
+        document.getElementById("cSchoolMeta").textContent = schoolInfo.address;
+      }
+      const stSnap = await db.collection("students").where("schoolCode", "==", schoolCode).get();
+      students = stSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+      document.getElementById("studentSelect").innerHTML = '<option value="">-- Select Student --</option>' +
+        students.map(s => `<option value="${s.id}">${s.name} (${s.class}-${s.section} • ${s.admNo})</option>`).join("");
+      loadTemplate();
+    });
+
+    function loadTemplate() {
+      const type = document.getElementById("certType").value;
+      document.getElementById("cTitle").textContent = type;
+      document.getElementById("certText").value = TEMPLATES[type] || "";
+      fillCertificate();
+    }
+    function resetTemplate() { loadTemplate(); }
+
+    function fillCertificate() {
+      const id = document.getElementById("studentSelect").value;
+      const st = students.find(x => x.id === id);
+      const raw = document.getElementById("certText").value;
+      if (!st) { document.getElementById("cBodyPreview").textContent = raw; return; }
+      document.getElementById("cRef").textContent = `${schoolCode}/${new Date().getFullYear()}/${st.admNo}`;
+      const filled = raw
+        .replace(/\{NAME\}/g, st.name || "-")
+        .replace(/\{FATHER\}/g, st.father || "-")
+        .replace(/\{ADM\}/g, st.admNo || "-")
+        .replace(/\{CLASS\}/g, st.class || "-")
+        .replace(/\{SECTION\}/g, st.section || "A")
+        .replace(/\{DOB\}/g, st.dob || "-")
+        .replace(/\{SESSION\}/g, st.session || schoolInfo.session);
+      document.getElementById("cBodyPreview").textContent = filled;
+    }
+    function renderPreview() { fillCertificate(); }
+  </script>
+</body>
+</html>

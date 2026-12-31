@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Scholvenza – Homework &amp; Assignments</title>
+  <style>
+    :root {
+      --bg: #f4f6fb; --card: #ffffff; --text: #0f172a; --muted: #64748b;
+      --border: #e2e8f0; --input-bg: #f8fafc; --primary: #5146e5;
+      --primary-soft: #eef2ff; --emerald: #13b981; --amber: #f59e0b;
+      --danger: #ef4444; --navy: #0f172a;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding: 14px; }
+    .wrap { max-width: 720px; margin: 0 auto; }
+    header {
+      display: flex; justify-content: space-between; align-items: center;
+      background: var(--card); padding: 13px 16px; border-radius: 14px;
+      border: 1px solid var(--border); margin-bottom: 14px;
+    }
+    header h2 { font-size: 17px; color: var(--navy); }
+    header p { font-size: 11px; color: var(--muted); font-weight: 600; }
+    .btn-back {
+      text-decoration: none; background: var(--input-bg); color: var(--text);
+      border: 1px solid var(--border); padding: 7px 12px; border-radius: 9px;
+      font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .card {
+      background: var(--card); padding: 16px; border-radius: 16px;
+      border: 1px solid var(--border); margin-bottom: 14px;
+    }
+    .card h3 { font-size: 14.5px; color: var(--navy); margin-bottom: 10px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+    label { display: block; font-size: 11px; color: var(--muted); margin-bottom: 4px; font-weight: 700; }
+    input, select, textarea {
+      width: 100%; padding: 9px 10px; margin-bottom: 10px; border-radius: 9px;
+      border: 1px solid var(--border); background: var(--input-bg); color: var(--text); font-size: 13px;
+    }
+    textarea { min-height: 70px; resize: vertical; }
+    .btn {
+      background: var(--primary); color: #fff; border: none; padding: 11px 14px;
+      border-radius: 10px; font-weight: 700; font-size: 13px; cursor: pointer; width: 100%;
+    }
+    .btn-del {
+      background: var(--danger); color: #fff; border: none; padding: 5px 9px;
+      border-radius: 7px; font-size: 11px; font-weight: 700; cursor: pointer;
+    }
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+    .stat { background: var(--input-bg); border: 1px solid var(--border); border-radius: 11px; padding: 10px; text-align: center; }
+    .stat span { display: block; font-size: 10px; color: var(--muted); font-weight: 700; }
+    .stat b { display: block; font-size: 16px; margin-top: 2px; }
+    .item {
+      background: var(--input-bg); border: 1px solid var(--border);
+      border-radius: 12px; padding: 12px; margin-top: 9px; font-size: 12.5px;
+    }
+    .row-flex { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .badge {
+      font-size: 10px; font-weight: 800; padding: 3px 8px; border-radius: 99px;
+      background: var(--primary-soft); color: var(--primary);
+    }
+    .msg { font-size: 12px; text-align: center; margin-top: 8px; font-weight: 700; min-height: 16px; }
+    @media print { .no-print { display: none !important; } body { background: #fff; padding: 0; } }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header class="no-print">
+    <div>
+      <h2>Homework &amp; Assignments</h2>
+      <p id="scBadge">School Code: Loading...</p>
+    </div>
+    <div style="display:flex;gap:6px;">
+      <button class="btn-back" onclick="window.print()">🖨️ Diary</button>
+      <a href="school.html" class="btn-back">← Back</a>
+    </div>
+  </header>
+
+  <!-- Dashboard Summary -->
+  <div class="stats no-print">
+    <div class="stat"><span>Total Homework</span><b id="stTotal">0</b></div>
+    <div class="stat"><span>Submitted</span><b id="stSub" style="color:var(--emerald);">0</b></div>
+    <div class="stat"><span>Pending</span><b id="stPend" style="color:var(--danger);">0</b></div>
+  </div>
+
+  <!-- Add Homework -->
+  <div class="card no-print">
+    <h3>Assign New Homework</h3>
+    <div class="grid-3">
+      <div><label>Class *</label><select id="hwClass"></select></div>
+      <div><label>Subject *</label><input type="text" id="hwSubject" placeholder="e.g. Science" /></div>
+      <div><label>Due Date *</label><input type="date" id="hwDue" /></div>
+    </div>
+    <div class="grid-2">
+      <div><label>Homework Title *</label><input type="text" id="hwTitle" placeholder="e.g. Chapter 4 Exercises" /></div>
+      <div><label>Assigned Teacher</label><select id="hwTeacher"><option value="">-- Select Teacher --</option></select></div>
+    </div>
+    <label>Instructions &amp; Assignment Details *</label>
+    <textarea id="hwDesc" placeholder="Write clear instructions for students..."></textarea>
+    <button class="btn" onclick="saveHomework()">Publish Homework</button>
+    <p id="hwMsg" class="msg"></p>
+  </div>
+
+  <!-- Homework Register & Submission Tracking -->
+  <div class="card">
+    <div class="row-flex no-print" style="margin-bottom:8px;">
+      <h3 style="margin:0;">Homework Register &amp; Submissions</h3>
+      <select id="fltClass" onchange="renderHomework()" style="width:auto;margin:0;padding:5px 9px;font-size:12px;">
+        <option value="All">All Classes</option>
+      </select>
+    </div>
+    <div id="hwList"><p style="font-size:12px;color:var(--muted);">Loading homework...</p></div>
+  </div>
+
+  <!-- Student Submission Tracker Modal-like Card -->
+  <div class="card no-print" id="trackerCard" style="display:none;">
+    <div class="row-flex" style="margin-bottom:8px;">
+      <h3 id="trackerTitle" style="margin:0;">Submission Tracker</h3>
+      <button class="btn-back" onclick="document.getElementById('trackerCard').style.display='none'">Close</button>
+    </div>
+    <div id="trackerList"></div>
+  </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="firebase-config.js"></script>
+<script>
+  const CLASSES = ["Pre-Nursery","Nursery","LKG","UKG","Class 1","Class 2","Class 3","Class 4","Class 5","Class 6","Class 7","Class 8","Class 9","Class 10","Class 11","Class 12"];
+  let schoolCode = (localStorage.getItem("scholvenza_school_code") || "CP1001").toUpperCase();
+  let homeworks = [], students = [], teachers = [], submissions = [];
+  let activeHwId = null;
+
+  const todayISO = new Date().toISOString().split("T")[0];
+  document.getElementById("hwDue").value = todayISO;
+  document.getElementById("hwClass").innerHTML = CLASSES.map(c => `<option value="${c}">${c}</option>`).join("");
+  document.getElementById("fltClass").innerHTML = '<option value="All">All Classes</option>' + CLASSES.map(c => `<option value="${c}">${c}</option>`).join("");
+
+  function esc(v) { return String(v ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+
+  auth.onAuthStateChanged(async (user) => {
+    if (!user) { window.location.href = "index.html"; return; }
+    const sSnap = await db.collection("schools").where("email", "==", user.email).limit(1).get();
+    if (!sSnap.empty) schoolCode = String(sSnap.docs[0].data().code || schoolCode).toUpperCase();
+    document.getElementById("scBadge").textContent = "School Code: " + schoolCode;
+    await Promise.all([loadTeachers(), loadStudents(), loadHomework(), loadSubmissions()]);
+    renderHomework();
+  });
+
+  async function loadTeachers() {
+    const snap = await db.collection("teachers").where("schoolCode", "==", schoolCode).get();
+    teachers = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    document.getElementById("hwTeacher").innerHTML = '<option value="">-- Select Teacher --</option>' +
+      teachers.map(t => `<option value="${esc(t.name)}">${esc(t.name)} (${esc(t.subject || "Staff")})</option>`).join("");
+  }
+
+  async function loadStudents() {
+    const snap = await db.collection("students").where("schoolCode", "==", schoolCode).get();
+    students = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+  }
+
+  async function loadHomework() {
+    const snap = await db.collection("homework").where("schoolCode", "==", schoolCode).get();
+    homeworks = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a,b) => (b.dueDate||"").localeCompare(a.dueDate||""));
+  }
+
+  async function loadSubmissions() {
+    const snap = await db.collection("homework_submissions").where("schoolCode", "==", schoolCode).get();
+    submissions = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+  }
+
+  async function saveHomework() {
+    const msg = document.getElementById("hwMsg");
+    const cls = document.getElementById("hwClass").value;
+    const subject = document.getElementById("hwSubject").value.trim();
+    const dueDate = document.getElementById("hwDue").value;
+    const title = document.getElementById("hwTitle").value.trim();
+    const teacher = document.getElementById("hwTeacher").value;
+    const desc = document.getElementById("hwDesc").value.trim();
+    if (!subject || !title || !desc) { msg.style.color = "var(--danger)"; msg.textContent = "Fill subject, title & instructions."; return; }
+
+    await db.collection("homework").add({
+      schoolCode, class: cls, subject, dueDate, title, teacher, desc,
+      assignedDate: todayISO, createdAt: firebase.firestore.FieldValue.serverTimestamp()
+    });
+    document.getElementById("hwSubject").value = ""; document.getElementById("hwTitle").value = ""; document.getElementById("hwDesc").value = "";
+    msg.style.color = "var(--emerald)"; msg.textContent = "Homework published!";
+    await loadHomework(); renderHomework();
+  }
+
+  function renderHomework() {
+    const flt = document.getElementById("fltClass").value;
+    const rows = homeworks.filter(h => flt === "All" || h.class === flt);
+
+    const subCount = submissions.filter(s => s.status === "Submitted").length;
+    const totalExpected = homeworks.reduce((sum, h) => sum + students.filter(s => s.class === h.class).length, 0);
+    document.getElementById("stTotal").textContent = homeworks.length;
+    document.getElementById("stSub").textContent = subCount;
+    document.getElementById("stPend").textContent = Math.max(0, totalExpected - subCount);
+
+    document.getElementById("hwList").innerHTML = rows.length
+      ? rows.map(h => {
+          const hwSubs = submissions.filter(s => s.homeworkId === h.id && s.status === "Submitted").length;
+          const clsStCnt = students.filter(s => s.class === h.class).length;
+          return `
+            <div class="item">
+              <div class="row-flex">
+                <b>${esc(h.title)}</b>
+                <span class="badge">${esc(h.class)} • ${esc(h.subject)}</span>
+              </div>
+              <div style="color:var(--muted);margin-top:4px;">Due: <b>${esc(h.dueDate)}</b> • Teacher: ${esc(h.teacher || "-")} • Submitted: <b>${hwSubs}/${clsStCnt}</b></div>
+              <p style="margin-top:5px;">${esc(h.desc)}</p>
+              <div class="row-flex no-print" style="margin-top:8px;">
+                <button class="btn-back" onclick="openTracker('${esc(h.id)}')">Track Submissions</button>
+                <button class="btn-del" onclick="deleteHomework('${esc(h.id)}')">Delete</button>
+              </div>
+            </div>`;
+        }).join("")
+      : '<p style="font-size:12px;color:var(--muted);">No homework assigned yet.</p>';
+  }
+
+  function openTracker(hwId) {
+    activeHwId = hwId;
+    const hw = homeworks.find(h => h.id === hwId);
+    if (!hw) return;
+    const clsStudents = students.filter(s => s.class === hw.class);
+    document.getElementById("trackerTitle").textContent = `Submissions: ${hw.title} (${hw.class})`;
+    document.getElementById("trackerCard").style.display = "block";
+    document.getElementById("trackerList").innerHTML = clsStudents.length
+      ? clsStudents.map(s => {
+          const rec = submissions.find(x => x.homeworkId === hwId && x.admNo === s.admNo);
+          const st = rec?.status || "Pending";
+          return `
+            <div class="item row-flex">
+              <div><b>${esc(s.name)}</b> <small style="color:var(--muted);">(${esc(s.admNo)})</small></div>
+              <select style="width:auto;margin:0;padding:5px 8px;font-size:12px;" onchange="setSubmissionStatus('${esc(hwId)}','${esc(s.admNo)}','${esc(s.name)}',this.value)">
+                <option value="Pending" ${st==="Pending"?"selected":""}>Pending</option>
+                <option value="Submitted" ${st==="Submitted"?"selected":""}>Submitted</option>
+                <option value="Late" ${st==="Late"?"selected":""}>Late</option>
+              </select>
+            </div>`;
+        }).join("")
+      : '<p style="font-size:12px;color:var(--muted);">No students in this class.</p>';
+  }
+
+  async function setSubmissionStatus(homeworkId, admNo, studentName, status) {
+    const docId = `${schoolCode}_${homeworkId}_${admNo}`;
+    await db.collection("homework_submissions").doc(docId).set({
+      schoolCode, homeworkId, admNo, studentName, status, updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+    }, { merge: true });
+    await loadSubmissions();
+    renderHomework();
+  }
+
+  async function deleteHomework(id) {
+    if (!confirm("Delete this homework?")) return;
+    await db.collection("homework").doc(id).delete();
+    await loadHomework(); renderHomework();
+  }
+</script>
+</body>
+</html>

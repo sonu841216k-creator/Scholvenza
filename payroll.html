@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Scholvenza – Staff Payroll</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: #f1f5f9; color: #0f172a; padding: 14px; }
+    .wrap { max-width: 620px; margin: 0 auto; }
+    header { display: flex; justify-content: space-between; align-items: center; background: #fff; padding: 12px 14px; border-radius: 12px; border: 1px solid #cbd5e1; margin-bottom: 12px; }
+    .card { background: #fff; padding: 16px; border-radius: 14px; border: 1px solid #cbd5e1; margin-bottom: 12px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    label { display: block; font-size: 11px; color: #64748b; margin-bottom: 4px; font-weight: 700; }
+    input, select { width: 100%; padding: 10px; margin-bottom: 10px; border-radius: 8px; border: 1px solid #cbd5e1; font-size: 13px; }
+    .btn { background: #13b981; color: #fff; border: none; padding: 12px; border-radius: 10px; font-weight: 700; width: 100%; cursor: pointer; font-size: 14px; }
+    .summary { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px; margin-bottom: 10px; font-size: 13px; }
+    .summary div { display: flex; justify-content: space-between; padding: 4px 0; }
+    .item { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px 12px; margin-top: 8px; display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; }
+    @media print { .no-print { display: none !important; } }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header class="no-print">
+    <div><h2>Staff Salary &amp; Payroll</h2><small id="scCodeTxt" style="color:#64748b;">Loading...</small></div>
+    <a href="school.html" style="text-decoration:none;background:#334155;color:#fff;padding:7px 12px;border-radius:8px;font-size:12px;font-weight:700;">← Back</a>
+  </header>
+
+  <div class="card no-print">
+    <div class="grid-2">
+      <div><label>Select Staff *</label><select id="pStaff"></select></div>
+      <div><label>Salary Month *</label><input type="month" id="pMonth" /></div>
+    </div>
+    <div class="grid-2">
+      <div><label>Working Days</label><input type="number" id="pDays" value="26" oninput="calcSalary()" /></div>
+      <div><label>Basic Salary (₹) *</label><input type="number" id="pBasic" value="0" oninput="calcSalary()" /></div>
+    </div>
+    <div class="grid-2">
+      <div><label>HRA (₹)</label><input type="number" id="pHra" value="0" oninput="calcSalary()" /></div>
+      <div><label>Special / Transport Allowance (₹)</label><input type="number" id="pAllow" value="0" oninput="calcSalary()" /></div>
+    </div>
+    <div class="grid-2">
+      <div><label>Performance Incentive (₹)</label><input type="number" id="pInc" value="0" oninput="calcSalary()" /></div>
+      <div><label>Deductions (Leave / PF / Advance) (₹)</label><input type="number" id="pDed" value="0" oninput="calcSalary()" /></div>
+    </div>
+
+    <div class="summary">
+      <div><span>Gross Salary:</span><b id="gTxt">₹0</b></div>
+      <div><span>Total Deductions:</span><b id="dTxt" style="color:#ef4444;">₹0</b></div>
+      <div style="border-top:1px solid #cbd5e1;margin-top:4px;padding-top:6px;font-size:15px;"><span>Net Payable:</span><b id="nTxt" style="color:#13b981;">₹0</b></div>
+    </div>
+    <button class="btn" onclick="savePayroll()">Save Salary &amp; Record Expense</button>
+  </div>
+
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+      <h3 style="font-size:15px;">Salary History</h3>
+      <button onclick="window.print()" class="no-print" style="background:#eef2ff;color:#5146e5;border:none;padding:6px 10px;border-radius:8px;font-weight:700;cursor:pointer;font-size:11px;">🖨 Print</button>
+    </div>
+    <div id="payList"><p style="font-size:12px;color:#64748b;">Loading...</p></div>
+  </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="firebase-config.js"></script>
+<script>
+  let schoolCode = (localStorage.getItem("scholvenza_school_code") || "CP1001").toUpperCase();
+  let staffList = [];
+  document.getElementById("pMonth").value = new Date().toISOString().slice(0, 7);
+  document.getElementById("scCodeTxt").textContent = "School Code: " + schoolCode;
+
+  auth.onAuthStateChanged(async (user) => {
+    if (!user) { window.location.href = "index.html"; return; }
+    const sSnap = await db.collection("schools").where("email", "==", user.email).limit(1).get();
+    if (!sSnap.empty) schoolCode = String(sSnap.docs[0].data().code || schoolCode).toUpperCase();
+    const tSnap = await db.collection("teachers").where("schoolCode", "==", schoolCode).get();
+    staffList = tSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+    document.getElementById("pStaff").innerHTML = staffList.map(t => `<option value="${t.id}">${t.name} (${t.subject || "Staff"})</option>`).join("");
+    loadPayroll();
+  });
+
+  function calcSalary() {
+    const basic = Number(document.getElementById("pBasic").value) || 0;
+    const hra = Number(document.getElementById("pHra").value) || 0;
+    const allow = Number(document.getElementById("pAllow").value) || 0;
+    const inc = Number(document.getElementById("pInc").value) || 0;
+    const ded = Number(document.getElementById("pDed").value) || 0;
+    const gross = basic + hra + allow + inc;
+    const net = Math.max(0, gross - ded);
+    document.getElementById("gTxt").textContent = "₹" + gross.toLocaleString("en-IN");
+    document.getElementById("dTxt").textContent = "₹" + ded.toLocaleString("en-IN");
+    document.getElementById("nTxt").textContent = "₹" + net.toLocaleString("en-IN");
+    return { basic, hra, allow, inc, ded, gross, net };
+  }
+
+  async function savePayroll() {
+    const staffId = document.getElementById("pStaff").value;
+    const month = document.getElementById("pMonth").value;
+    const days = Number(document.getElementById("pDays").value) || 0;
+    const st = staffList.find(s => s.id === staffId);
+    const calc = calcSalary();
+    if (!st || !month || calc.net <= 0) { alert("Select staff, month and valid salary."); return; }
+
+    await db.collection("staff_payroll").add({
+      schoolCode, staffId, staffName: st.name, month, workingDays: days, ...calc,
+      createdAt: firebase.firestore.FieldValue.serverTimestamp()
+    });
+    // Auto-record in School Accounts Expenses
+    await db.collection("transactions").add({
+      schoolCode, type: "expense", date: new Date().toISOString().split("T")[0],
+      title: `Salary: ${st.name} (${month})`, amount: calc.net,
+      createdAt: firebase.firestore.FieldValue.serverTimestamp()
+    });
+    alert("Salary saved & added to Expenses!");
+    loadPayroll();
+  }
+
+  async function loadPayroll() {
+    const snap = await db.collection("staff_payroll").where("schoolCode", "==", schoolCode).get();
+    const rows = snap.docs.map(d => d.data()).sort((a, b) => (b.month || "").localeCompare(a.month || ""));
+    document.getElementById("payList").innerHTML = rows.length
+      ? rows.map(r => `<div class="item"><div><b>${r.staffName}</b><br/><small style="color:#64748b;">${r.month} • ${r.workingDays} days</small></div><b style="color:#13b981;">₹${Number(r.net).toLocaleString("en-IN")}</b></div>`).join("")
+      : '<p style="font-size:12px;color:#64748b;">No salary records yet.</p>';
+  }
+</script>
+</body>
+</html>

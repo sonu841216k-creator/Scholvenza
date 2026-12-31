@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Scholvenza – Certificate Studio &amp; History</title>
+  <style>
+    :root {
+      --bg: #f4f6fb; --card: #ffffff; --text: #0f172a; --muted: #64748b;
+      --border: #e2e8f0; --input-bg: #f8fafc; --primary: #5146e5;
+      --primary-soft: #eef2ff; --emerald: #13b981; --navy: #0f172a;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding: 14px; }
+    .wrap { max-width: 720px; margin: 0 auto; }
+    header {
+      display: flex; justify-content: space-between; align-items: center;
+      background: var(--card); padding: 13px 16px; border-radius: 14px;
+      border: 1px solid var(--border); margin-bottom: 14px;
+    }
+    header h2 { font-size: 17px; color: var(--navy); }
+    header p { font-size: 11px; color: var(--muted); font-weight: 600; }
+    .btn-back {
+      text-decoration: none; background: var(--input-bg); color: var(--text);
+      border: 1px solid var(--border); padding: 7px 12px; border-radius: 9px;
+      font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .card {
+      background: var(--card); padding: 16px; border-radius: 16px;
+      border: 1px solid var(--border); margin-bottom: 14px;
+    }
+    .card h3 { font-size: 14.5px; color: var(--navy); margin-bottom: 10px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+    label { display: block; font-size: 11px; color: var(--muted); margin-bottom: 4px; font-weight: 700; }
+    input, select, textarea {
+      width: 100%; padding: 9px 10px; margin-bottom: 10px; border-radius: 9px;
+      border: 1px solid var(--border); background: var(--input-bg); color: var(--text); font-size: 13px;
+    }
+    textarea { min-height: 110px; resize: vertical; }
+    .btn {
+      background: var(--primary); color: #fff; border: none; padding: 11px 14px;
+      border-radius: 10px; font-weight: 700; font-size: 13px; cursor: pointer; width: 100%;
+    }
+    .btn-green { background: var(--emerald); }
+    .btn-gray { background: #64748b; }
+    .cert-sheet {
+      background: #fff; color: #0f172a; padding: 28px 24px;
+      border: 6px double #1e3a8a; border-radius: 8px; text-align: center;
+      margin-bottom: 16px; page-break-after: always; break-after: page;
+    }
+    .cert-sheet:last-child { page-break-after: auto; break-after: auto; }
+    .cert-sheet h1 { font-size: 21px; color: #1e3a8a; text-transform: uppercase; }
+    .cert-sheet h2 {
+      font-size: 14.5px; margin: 14px 0 10px; text-transform: uppercase;
+      letter-spacing: 1px; border-bottom: 2px solid #cbd5e1; display: inline-block; padding-bottom: 3px;
+    }
+    .cert-body { text-align: left; font-size: 13.5px; line-height: 1.85; margin: 14px 0 28px; white-space: pre-wrap; }
+    .cert-sign { display: flex; justify-content: space-between; margin-top: 38px; font-size: 12px; font-weight: 700; }
+    .item {
+      background: var(--input-bg); border: 1px solid var(--border);
+      border-radius: 11px; padding: 10px 12px; margin-top: 8px;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 12.5px;
+    }
+    .msg { font-size: 12px; text-align: center; margin-top: 8px; font-weight: 700; min-height: 16px; }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #fff; padding: 0; }
+      .wrap { max-width: 100%; }
+      .card { border: none; padding: 0; margin: 0; }
+    }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header class="no-print">
+    <div>
+      <h2>Certificate Studio &amp; History</h2>
+      <p id="scBadge">School Code: Loading...</p>
+    </div>
+    <a href="school.html" class="btn-back">← Back</a>
+  </header>
+
+  <div class="card no-print">
+    <h3>Template Editor &amp; Bulk Generator</h3>
+    <div class="grid-3">
+      <div>
+        <label>Certificate Type</label>
+        <select id="certType" onchange="onTypeChange()">
+          <option value="School Leaving Certificate (SLC)">School Leaving Certificate (SLC)</option>
+          <option value="Migration Certificate">Migration Certificate</option>
+          <option value="Provisional Certificate">Provisional Certificate</option>
+          <option value="Final / Character Certificate">Final / Character Certificate</option>
+        </select>
+      </div>
+      <div>
+        <label>Single Student (Auto-Fill)</label>
+        <select id="studentSelect" onchange="renderSinglePreview()"><option value="">-- Select Student --</option></select>
+      </div>
+      <div>
+        <label>Bulk Class Print</label>
+        <select id="bulkClass"></select>
+      </div>
+    </div>
+
+    <label>Editable Template (Use {NAME}, {FATHER}, {ADM}, {CLASS}, {SECTION}, {DOB}, {SESSION})</label>
+    <textarea id="certText" oninput="renderSinglePreview()"></textarea>
+
+    <div class="grid-3">
+      <button class="btn btn-gray" onclick="resetTemplate()">Reset Default</button>
+      <button class="btn" onclick="saveTemplateFirestore()">💾 Save Template</button>
+      <button class="btn btn-green" onclick="issueAndSaveCertificate()">📜 Issue &amp; Save</button>
+    </div>
+    <div class="grid-2" style="margin-top:8px;">
+      <button class="btn" onclick="renderBulkCertificates()">Generate Bulk Class PDF</button>
+      <button class="btn" style="background:#0f172a;" onclick="window.print()">🖨️ Print / Save PDF</button>
+    </div>
+    <p id="cMsg" class="msg"></p>
+  </div>
+
+  <div id="certOutput"></div>
+
+  <div class="card no-print">
+    <h3>Issued Certificate History &amp; Reprint</h3>
+    <div id="historyList"><p style="font-size:12px;color:var(--muted);">No certificates issued yet.</p></div>
+  </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="firebase-config.js"></script>
+<script>
+  const DEFAULTS = {
+    "School Leaving Certificate (SLC)": "This is to certify that {NAME}, Son/Daughter of {FATHER}, bearing Admission No. {ADM}, was a bonafide student of Class {CLASS} ({SECTION}) during session {SESSION}. Date of Birth: {DOB}. All school dues are cleared.",
+    "Migration Certificate": "This is to certify that {NAME} (Adm No: {ADM}), Son/Daughter of {FATHER}, has completed Class {CLASS} in session {SESSION}. The school has no objection to migration.",
+    "Provisional Certificate": "This is to certify that {NAME}, Son/Daughter of {FATHER}, Adm No. {ADM}, appeared in Class {CLASS} examination for session {SESSION}.",
+    "Final / Character Certificate": "This is to certify that {NAME}, Son/Daughter of {FATHER}, was a student of Class {CLASS} during session {SESSION} and bears good moral character."
+  };
+  const CLASSES = ["Pre-Nursery","Nursery","LKG","UKG","Class 1","Class 2","Class 3","Class 4","Class 5","Class 6","Class 7","Class 8","Class 9","Class 10","Class 11","Class 12"];
+
+  let schoolCode = (localStorage.getItem("scholvenza_school_code") || "CP1001").toUpperCase();
+  let schoolInfo = { name: "SCHOLVENZA SCHOOL", address: "", session: "2026-27" };
+  let students = [], savedTemplates = {}, historyRows = [];
+  const todayISO = new Date().toISOString().split("T")[0];
+
+  document.getElementById("bulkClass").innerHTML = '<option value="">-- Optional Bulk Class --</option>' +
+    CLASSES.map(c => `<option value="${c}">${c}</option>`).join("");
+
+  function esc(v) { return String(v ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+
+  function fillText(tpl, st) {
+    return String(tpl || "")
+      .replace(/\{NAME\}/g, st?.name || "Student Name")
+      .replace(/\{FATHER\}/g, st?.father || "Father Name")
+      .replace(/\{ADM\}/g, st?.admNo || "-")
+      .replace(/\{CLASS\}/g, st?.class || "-")
+      .replace(/\{SECTION\}/g, st?.section || "A")
+      .replace(/\{DOB\}/g, st?.dob || "-")
+      .replace(/\{SESSION\}/g, st?.session || schoolInfo.session);
+  }
+
+  function sheetHTML(type, st, refNo, dateStr, customBody = null) {
+    const body = customBody ?? fillText(document.getElementById("certText").value, st);
+    return `
+      <div class="cert-sheet">
+        <h1>${esc(schoolInfo.name)}</h1>
+        <p style="font-size:11.5px;color:#475569;margin-top:3px;">${esc(schoolInfo.address)}</p>
+        <h2>${esc(type)}</h2>
+        <div style="display:flex;justify-content:space-between;font-size:11.5px;margin-top:10px;">
+          <span>Ref: <b>${esc(refNo || "-")}</b></span>
+          <span>Date: <b>${esc(dateStr || todayISO)}</b></span>
+        </div>
+        <div class="cert-body">${esc(body)}</div>
+        <div class="cert-sign">
+          <span>Class Teacher</span>
+          <span>Prepared By</span>
+          <span>Principal</span>
+        </div>
+      </div>`;
+  }
+
+  auth.onAuthStateChanged(async (user) => {
+    if (!user) { window.location.href = "index.html"; return; }
+    const sSnap = await db.collection("schools").where("email", "==", user.email).limit(1).get();
+    if (!sSnap.empty) {
+      const s = sSnap.docs[0].data();
+      schoolCode = String(s.code || schoolCode).toUpperCase();
+      schoolInfo = { name: s.name || schoolInfo.name, address: s.address || "", session: s.session || "2026-27" };
+    }
+    document.getElementById("scBadge").textContent = "School Code: " + schoolCode;
+
+    const [stSnap, tplDoc, hSnap] = await Promise.all([
+      db.collection("students").where("schoolCode", "==", schoolCode).get(),
+      db.collection("certificate_templates").doc(schoolCode).get(),
+      db.collection("certificates_issued").where("schoolCode", "==", schoolCode).get()
+    ]);
+    students = stSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+    if (tplDoc.exists) savedTemplates = tplDoc.data().templates || {};
+    historyRows = hSnap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a,b) => (b.date||"").localeCompare(a.date||""));
+
+    document.getElementById("studentSelect").innerHTML = '<option value="">-- Select Student --</option>' +
+      students.map(s => `<option value="${s.id}">${esc(s.name)} (${esc(s.class)}-${esc(s.section)} • ${esc(s.admNo)})</option>`).join("");
+
+    onTypeChange();
+    renderHistory();
+  });
+
+  function onTypeChange() {
+    const type = document.getElementById("certType").value;
+    document.getElementById("certText").value = savedTemplates[type] || DEFAULTS[type] || "";
+    renderSinglePreview();
+  }
+
+  function resetTemplate() {
+    const type = document.getElementById("certType").value;
+    document.getElementById("certText").value = DEFAULTS[type] || "";
+    renderSinglePreview();
+  }
+
+  async function saveTemplateFirestore() {
+    const type = document.getElementById("certType").value;
+    savedTemplates[type] = document.getElementById("certText").value;
+    await db.collection("certificate_templates").doc(schoolCode).set({
+      schoolCode, templates: savedTemplates, updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+    }, { merge: true });
+    document.getElementById("cMsg").style.color = "var(--emerald)";
+    document.getElementById("cMsg").textContent = "Template saved to Firestore!";
+  }
+
+  function renderSinglePreview() {
+    const type = document.getElementById("certType").value;
+    const id = document.getElementById("studentSelect").value;
+    const st = students.find(s => s.id === id) || null;
+    const refNo = st ? `${schoolCode}/CERT/${st.admNo}` : `${schoolCode}/PREVIEW`;
+    document.getElementById("certOutput").innerHTML = sheetHTML(type, st, refNo, todayISO);
+  }
+
+  async function issueAndSaveCertificate() {
+    const type = document.getElementById("certType").value;
+    const id = document.getElementById("studentSelect").value;
+    const st = students.find(s => s.id === id);
+    if (!st) return alert("Select a student first.");
+    const refNo = `${schoolCode}/${Date.now().toString().slice(-6)}/${st.admNo}`;
+    const body = fillText(document.getElementById("certText").value, st);
+
+    await db.collection("certificates_issued").add({
+      schoolCode, refNo, type, admNo: st.admNo, studentName: st.name,
+      class: `${st.class}-${st.section}`, body, date: todayISO,
+      createdAt: firebase.firestore.FieldValue.serverTimestamp()
+    });
+    historyRows.unshift({ refNo, type, studentName: st.name, class: `${st.class}-${st.section}`, body, date: todayISO });
+    renderHistory();
+    document.getElementById("certOutput").innerHTML = sheetHTML(type, st, refNo, todayISO, body);
+    document.getElementById("cMsg").style.color = "var(--emerald)";
+    document.getElementById("cMsg").textContent = `Issued & saved (${refNo})!`;
+  }
+
+  function renderBulkCertificates() {
+    const cls = document.getElementById("bulkClass").value;
+    const type = document.getElementById("certType").value;
+    if (!cls) return alert("Select a class for bulk PDF.");
+    const list = students.filter(s => s.class === cls);
+    if (!list.length) return alert("No students in this class.");
+    document.getElementById("certOutput").innerHTML = list.map((st, i) =>
+      sheetHTML(type, st, `${schoolCode}/${i+1}/${st.admNo}`, todayISO)
+    ).join("");
+  }
+
+  function renderHistory() {
+    const box = document.getElementById("historyList");
+    box.innerHTML = historyRows.length
+      ? historyRows.slice(0, 15).map((r, i) => `
+          <div class="item">
+            <div><b>${esc(r.studentName)}</b> <small style="color:var(--muted);">(${esc(r.class)} • ${esc(r.type)})</small><br/><small style="color:var(--muted);">Ref: ${esc(r.refNo)} • ${esc(r.date)}</small></div>
+            <button class="btn-back" onclick="reprintCert(${i})">Reprint</button>
+          </div>`).join("")
+      : '<p style="font-size:12px;color:var(--muted);">No certificates issued yet.</p>';
+  }
+
+  function reprintCert(i) {
+    const r = historyRows[i];
+    if (!r) return;
+    document.getElementById("certOutput").innerHTML = sheetHTML(r.type, null, r.refNo, r.date, r.body);
+    window.scrollTo({ top: document.getElementById("certOutput").offsetTop - 20, behavior: "smooth" });
+  }
+</script>
+</body>
+</html>

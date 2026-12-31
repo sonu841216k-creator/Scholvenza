@@ -241,7 +241,7 @@
     .st-admitted { background: #dcfce7; color: #15803d; }
     .st-closed { background: #fee2e2; color: #b91c1c; }
 
-    /* 18 Modules Grid */
+    /* Modules Grid */
     .mod-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px 8px; }
     .mod-tile {
       display: flex; flex-direction: column; align-items: center; gap: 6px;
@@ -350,7 +350,7 @@
     <button class="tab-btn active" id="tabDash" onclick="switchTab('dash')">Dashboard</button>
     <button class="tab-btn" id="tabStudents" onclick="switchTab('students')">Students</button>
     <button class="tab-btn" id="tabTeachers" onclick="switchTab('teachers')">Staff</button>
-    <button class="tab-btn" id="tabFinance" onclick="switchTab('finance')">Accounts</button>
+    <button class="tab-btn" id="tabFinance" onclick="switchTab('finance')">Reports &amp; Exp</button>
     <button class="tab-btn" id="tabEvents" onclick="switchTab('events')">Events</button>
   </div>
 
@@ -358,11 +358,11 @@
   <div id="dashSection">
     <div id="schoolExpiryBanner" style="display:none;margin-bottom:12px;padding:12px 14px;border-radius:14px;font-size:12.5px;font-weight:700;line-height:1.45;"></div>
 
-    <!-- School Info & Website Strip -->
+    <!-- School Information Heading Strip -->
     <div class="info-strip" id="schoolInfoStrip">
       <div style="min-width:0;">
-        <b id="schoolInfoName">SCHOLVENZA</b>
-        <small id="schoolInfoMeta">Loading school address &amp; contact...</small>
+        <b id="schoolInfoName">School Information</b>
+        <small id="schoolInfoMeta">Class: All • Address &amp; Email loading...</small>
         <a id="schoolInfoWebsiteLink" class="site-link" href="https://sonu841216k-creator.github.io/Scholvenza/" target="_blank" rel="noopener noreferrer">
           https://sonu841216k-creator.github.io/Scholvenza/
         </a>
@@ -425,13 +425,13 @@
       <div class="card-hdr"><h3>Quick Actions</h3></div>
       <div class="qa-grid">
         <button class="qa-btn" onclick="switchTab('students')"><span class="qi">➕</span><span>Add Student</span></button>
-        <a href="fees.html" class="qa-btn"><span class="qi">💳</span><span>Collect Fee</span></a>
+        <a href="fee-management.html" class="qa-btn"><span class="qi">💳</span><span>Fee Extras</span></a>
         <a href="teacher.html" class="qa-btn"><span class="qi">📋</span><span>Mark Attendance</span></a>
         <button class="qa-btn" onclick="switchTab('events')"><span class="qi">📢</span><span>Create Notice</span></button>
         <button class="qa-btn" onclick="switchTab('teachers')"><span class="qi">👤</span><span>Add Staff</span></button>
         <a href="reportcard.html" class="qa-btn"><span class="qi">📊</span><span>Create Result</span></a>
         <button class="qa-btn" onclick="switchTab('events')"><span class="qi">🗓️</span><span>Add Event</span></button>
-        <button class="qa-btn" onclick="switchTab('finance')"><span class="qi">📈</span><span>View Reports</span></button>
+        <button class="qa-btn" onclick="switchTab('finance')"><span class="qi">📈</span><span>Reports &amp; Exp</span></button>
       </div>
     </div>
 
@@ -525,16 +525,7 @@
       <div id="toppersList"><p class="empty">No online exam results submitted yet.</p></div>
     </div>
 
-    <!-- 7. TODAY'S TIMETABLE -->
-    <div class="card">
-      <div class="card-hdr">
-        <h3>Today's School Schedule</h3>
-        <span style="font-size:11px;color:var(--primary);font-weight:700;" id="todayDayLabel"></span>
-      </div>
-      <div id="todayTimetableList"><p class="empty">No timetable scheduled for today.</p></div>
-    </div>
-
-    <!-- 8. UPCOMING EVENTS & NOTICES -->
+    <!-- 7. UPCOMING EVENTS & NOTICES -->
     <div class="card">
       <div class="card-hdr">
         <h3>Upcoming Events &amp; Notices</h3>
@@ -543,13 +534,13 @@
       <div id="dashEventsList"><p class="empty">No notices or events posted yet.</p></div>
     </div>
 
-    <!-- 9. RECENT ACTIVITIES -->
+    <!-- 8. RECENT ACTIVITIES -->
     <div class="card">
       <div class="card-hdr"><h3>Recent Activities</h3></div>
       <div id="recentActivities"><p class="empty">No recent activity yet.</p></div>
     </div>
 
-    <!-- 10. ALL SCHOOL MODULES -->
+    <!-- 9. ALL SCHOOL MODULES -->
     <div class="card">
       <div class="card-hdr">
         <h3>All School Modules</h3>
@@ -560,17 +551,18 @@
         <button class="mod-tile" onclick="switchTab('teachers')"><div class="mod-ico" style="background:#ede9fe;">👨‍🏫</div><span>Staff</span></button>
         <button class="mod-tile" onclick="openEnquiryModal()"><div class="mod-ico" style="background:#fce7f3;">📝</div><span>Admissions</span></button>
         <a href="teacher.html" class="mod-tile"><div class="mod-ico" style="background:#dcfce7;">✅</div><span>Attendance</span></a>
-        <a href="fees.html" class="mod-tile"><div class="mod-ico" style="background:#d1fae5;">💰</div><span>Fees</span></a>
+        <a href="fee-management.html" class="mod-tile"><div class="mod-ico" style="background:#d1fae5;">💰</div><span>Fee Extras</span></a>
+        <a href="fees.html" class="mod-tile"><div class="mod-ico" style="background:#d1fae5;">🧾</div><span>Fees</span></a>
         <a href="idcards.html" class="mod-tile"><div class="mod-ico" style="background:#e0e7ff;">🪪</div><span>ID Cards</span></a>
-        <a href="teacher.html" class="mod-tile"><div class="mod-ico" style="background:#fef3c7;">🧪</div><span>Examinations</span></a>
+        <a href="exam-master.html" class="mod-tile"><div class="mod-ico" style="background:#fef3c7;">🧪</div><span>Exam Master</span></a>
         <a href="reportcard.html" class="mod-tile"><div class="mod-ico" style="background:#ccfbf1;">📊</div><span>Results</span></a>
         <a href="admit-card.html" class="mod-tile"><div class="mod-ico" style="background:#ffedd5;">🎫</div><span>Admit Cards</span></a>
-        <a href="teacher.html" class="mod-tile"><div class="mod-ico" style="background:#e0f2fe;">⏰</div><span>Timetable</span></a>
-        <a href="teacher.html" class="mod-tile"><div class="mod-ico" style="background:#f3e8fd;">📖</div><span>Homework</span></a>
+        <a href="homework.html" class="mod-tile"><div class="mod-ico" style="background:#f3e8fd;">📖</div><span>Homework</span></a>
+        <a href="certificates-studio.html" class="mod-tile"><div class="mod-ico" style="background:#fce7f3;">📜</div><span>Certificates</span></a>
+        <a href="payroll-studio.html" class="mod-tile"><div class="mod-ico" style="background:#dcfce7;">💵</div><span>Staff Payroll</span></a>
         <button class="mod-tile" onclick="switchTab('events')"><div class="mod-ico" style="background:#cffafe;">🔔</div><span>E-Notice</span></button>
         <button class="mod-tile" onclick="switchTab('events')"><div class="mod-ico" style="background:#ffedd5;">🖼️</div><span>Gallery</span></button>
-        <button class="mod-tile" onclick="switchTab('finance')"><div class="mod-ico" style="background:#fee2e2;">🧾</div><span>Expenses</span></button>
-        <button class="mod-tile" onclick="switchTab('finance')"><div class="mod-ico" style="background:#e0e7ff;">📈</div><span>Reports</span></button>
+        <button class="mod-tile" onclick="switchTab('finance')"><div class="mod-ico" style="background:#e0e7ff;">📈</div><span>Reports &amp; Exp</span></button>
         <button class="mod-tile" onclick="openModuleStoreModal('Library')"><div class="mod-ico" style="background:#f1f5f9;">📚</div><span>Library</span></button>
         <button class="mod-tile" onclick="openModuleStoreModal('Transport')"><div class="mod-ico" style="background:#fef9c3;">🚌</div><span>Transport</span></button>
         <a href="school-profile.html" class="mod-tile"><div class="mod-ico" style="background:#e0e7ff;">🏫</div><span>School Info</span></a>
@@ -605,16 +597,14 @@
         <div><label>Section</label><input type="text" id="studentSection" value="A" placeholder="A" /></div>
       </div>
       <div class="grid-2">
-        <div><label>Father / Guardian Name *</label><input type="text" id="fatherName" placeholder="Father name" /></div>
         <div><label>Parent Mobile / WhatsApp *</label><input type="tel" id="parentPhone" placeholder="10-digit number" /></div>
+        <div><label>Parent Real Email (For Password Reset)</label><input type="email" id="parentEmail" placeholder="e.g. parent@gmail.com" /></div>
       </div>
-      <label>Parent Real Email (For Password Reset)</label>
-      <input type="email" id="parentEmail" placeholder="e.g. parent@gmail.com" />
       <label>Temporary Parent Password * (min 6 chars)</label>
       <input type="text" id="parentPassword" value="Parent@123" />
 
       <div class="sub-box">
-        <div class="sub-box-title">1. Student Academic &amp; Identity (Matches Parent Portal)</div>
+        <div class="sub-box-title">1. Student Academic &amp; Identity</div>
         <div class="grid-2">
           <div><label>Roll No.</label><input type="text" id="rollNo" placeholder="e.g. 20" /></div>
           <div><label>Date of Admission</label><input type="date" id="admDate" /></div>
@@ -641,7 +631,17 @@
               <option value="AB+">AB+</option><option value="AB-">AB-</option>
             </select>
           </div>
-          <div><label>Stream / Category</label><input type="text" id="studentStream" value="GENERAL" placeholder="e.g. GENERAL / OBC" /></div>
+          <div>
+            <label>Category</label>
+            <select id="studentStream">
+              <option value="GENERAL">GENERAL</option>
+              <option value="OBC">OBC</option>
+              <option value="EBC">EBC</option>
+              <option value="SC">SC</option>
+              <option value="ST">ST</option>
+              <option value="EWS">EWS</option>
+            </select>
+          </div>
         </div>
         <div class="grid-2">
           <div><label>Aadhar No.</label><input type="text" id="aadharNo" placeholder="12-digit Aadhar" /></div>
@@ -651,37 +651,61 @@
           <div><label>Apaar ID</label><input type="text" id="apaarId" placeholder="Optional" /></div>
           <div><label>PEN Number</label><input type="text" id="penNumber" placeholder="11-digit UDISE+ PEN" /></div>
         </div>
+        <label>UDISE Code</label>
+        <input type="text" id="studentUdise" placeholder="Optional" />
+
         <div class="grid-2">
-          <div><label>UDISE Code</label><input type="text" id="studentUdise" placeholder="Optional" /></div>
-          <div><label>Residential Address</label><input type="text" id="studentAddress" placeholder="Full address" /></div>
+          <div><label>Religion</label><input type="text" id="studentReligion" placeholder="e.g. Hindu / Muslim" /></div>
+          <div><label>Nationality</label><input type="text" id="studentNationality" value="Indian" /></div>
         </div>
+        <div class="grid-2">
+          <div><label>Community</label><input type="text" id="studentCommunity" placeholder="Optional" /></div>
+          <div><label>Mother Tongue</label><input type="text" id="studentMotherTongue" placeholder="e.g. Hindi / Bhojpuri" /></div>
+        </div>
+        <label>Languages Known</label>
+        <input type="text" id="studentLanguages" placeholder="e.g. Hindi, English" />
+
+        <div class="sub-box-title" style="margin-top:8px;">Address (Village, State, District, Post Office, Pin-code, Police Station)</div>
+        <div class="grid-2">
+          <div><label>Village</label><input type="text" id="addrVillage" placeholder="e.g. Shahpur" /></div>
+          <div><label>State</label><input type="text" id="addrState" placeholder="e.g. Bihar" /></div>
+        </div>
+        <div class="grid-2">
+          <div><label>District</label><input type="text" id="addrDistrict" placeholder="e.g. Patna" /></div>
+          <div><label>Post Office</label><input type="text" id="addrPostOffice" placeholder="e.g. Danapur" /></div>
+        </div>
+        <div class="grid-2">
+          <div><label>Pin-code</label><input type="text" id="addrPincode" placeholder="e.g. 801503" /></div>
+          <div><label>Police Station</label><input type="text" id="addrPoliceStation" placeholder="e.g. Shahpur PS" /></div>
+        </div>
+
         <label>Student Photo (Optional)</label>
         <img id="sPhotoPreview" style="height:52px;width:44px;object-fit:cover;display:none;border-radius:6px;border:1px solid var(--border);margin-bottom:6px;" />
         <input type="file" accept="image/*" onchange="readStudentPhoto(event)" />
       </div>
 
       <div class="sub-box">
-        <div class="sub-box-title">2. Parent's Details (Father &amp; Mother)</div>
+        <div class="sub-box-title">2. Father Details (Separate)</div>
         <div class="grid-2">
+          <div><label>Father Name *</label><input type="text" id="fatherName" placeholder="Father full name" /></div>
           <div><label>Father Qualification</label><input type="text" id="fatherQual" placeholder="e.g. Graduate" /></div>
-          <div><label>Father Occupation</label><input type="text" id="fatherOcc" placeholder="e.g. Business" /></div>
         </div>
         <div class="grid-2">
+          <div><label>Father Occupation</label><input type="text" id="fatherOcc" placeholder="e.g. Business" /></div>
           <div><label>Father Aadhaar</label><input type="text" id="fatherAadhaar" placeholder="Optional" /></div>
+        </div>
+        <div class="grid-2">
           <div><label>Mother's Name</label><input type="text" id="motherName" placeholder="Mother full name" /></div>
+          <div><label>Mother Mobile</label><input type="tel" id="motherPhone" placeholder="10-digit number" /></div>
         </div>
         <div class="grid-2">
           <div><label>Mother Qualification</label><input type="text" id="motherQual" placeholder="e.g. B.A." /></div>
           <div><label>Mother Occupation</label><input type="text" id="motherOcc" placeholder="e.g. Homemaker" /></div>
         </div>
-        <div class="grid-2">
-          <div><label>Mother Mobile</label><input type="tel" id="motherPhone" placeholder="10-digit number" /></div>
-          <div><label>Mother Aadhaar</label><input type="text" id="motherAadhaar" placeholder="Optional" /></div>
-        </div>
       </div>
 
       <div class="sub-box">
-        <div class="sub-box-title">3. Local Guardian Details (Optional)</div>
+        <div class="sub-box-title">3. Guardian Details (Separate)</div>
         <div class="grid-2">
           <div><label>Guardian Name</label><input type="text" id="guardianName" placeholder="Full name" /></div>
           <div><label>Relation</label><input type="text" id="guardianRelation" placeholder="e.g. Uncle" /></div>
@@ -690,8 +714,10 @@
           <div><label>Contact No.</label><input type="tel" id="guardianPhone" placeholder="10-digit number" /></div>
           <div><label>Email</label><input type="email" id="guardianEmail" placeholder="Optional" /></div>
         </div>
-        <label>Guardian Address</label>
-        <input type="text" id="guardianAddress" placeholder="Full address" />
+        <div class="grid-2">
+          <div><label>Guardian Village / PO</label><input type="text" id="guardianVillage" placeholder="Optional" /></div>
+          <div><label>Guardian Dist / Pin</label><input type="text" id="guardianAddress" placeholder="Full address" /></div>
+        </div>
       </div>
 
       <button class="btn" id="studentSubmitBtn" onclick="admitStudent()">Save Admission &amp; Create Parent Login</button>
@@ -704,6 +730,11 @@
       <div style="display:flex; gap:8px; margin-bottom:10px;">
         <button class="mini-btn" style="flex:1; background:#dcfce7; color:#15803d; padding:9px;" onclick="exportStudentsExcel()">📊 Download Excel (CSV)</button>
         <button class="mini-btn" style="flex:1; background:#e0e7ff; color:#4338ca; padding:9px;" onclick="exportStudentsJSON()">💾 Backup (JSON)</button>
+      </div>
+      <div style="margin-bottom:10px;">
+        <label style="color:var(--primary);font-weight:800;">Bulk Student Import (CSV)</label>
+        <input type="file" accept=".csv" onchange="importStudentsCSV(event)" />
+        <small style="font-size:10.5px;color:var(--muted);">Columns: name, class, section, father, phone, rollNo, admNo</small>
       </div>
       <input type="text" id="searchBox" placeholder="Search by name, admission no. or class..." oninput="renderStudents()" />
       <div id="studentList"><p class="item-meta">Loading students...</p></div>
@@ -759,8 +790,28 @@
     </div>
   </div>
 
-  <!-- TAB 4: ACCOUNTS -->
+  <!-- TAB 4: UNIFIED REPORTS & EXPENSES -->
   <div id="financeSection" class="hidden">
+    <div class="card">
+      <div class="card-hdr">
+        <h3>Reports &amp; Expenses Summary</h3>
+        <button class="mini-btn" onclick="exportFeesCSV()">⬇ Export Fees CSV</button>
+      </div>
+      <div class="grid-2">
+        <div><label>From Date</label><input type="date" id="fltFrom" /></div>
+        <div><label>To Date</label><input type="date" id="fltTo" /></div>
+      </div>
+      <button class="btn" style="background:#0f766e;" onclick="filterFeeRevenue()">Calculate Report</button>
+      <div class="item" style="margin-top:10px;display:flex;justify-content:space-between;align-items:center;">
+        <span style="font-size:13px;font-weight:600;">Fee Revenue (Range)</span>
+        <b id="fltRevenue" style="font-size:18px;color:#13b981;">₹0</b>
+      </div>
+      <div class="item" style="margin-top:8px;display:flex;justify-content:space-between;align-items:center;">
+        <span style="font-size:13px;font-weight:600;">Voucher Expenses (Range)</span>
+        <b id="fltExpenses" style="font-size:18px;color:#f06445;">₹0</b>
+      </div>
+    </div>
+
     <div class="card">
       <div class="card-hdr"><h3>Add Income / Expense Voucher</h3></div>
       <div class="grid-2">
@@ -779,22 +830,6 @@
       </div>
       <button class="btn" onclick="addTransaction()">Save Entry</button>
       <p id="txMsg" class="msg"></p>
-    </div>
-
-    <div class="card">
-      <div class="card-hdr">
-        <h3>Fees Collection Report</h3>
-        <button class="mini-btn" onclick="exportFeesCSV()">⬇ Export CSV</button>
-      </div>
-      <div class="grid-2">
-        <div><label>From Date</label><input type="date" id="fltFrom" /></div>
-        <div><label>To Date</label><input type="date" id="fltTo" /></div>
-      </div>
-      <button class="btn" style="background:#0f766e;" onclick="filterFeeRevenue()">Calculate Revenue</button>
-      <div class="item" style="margin-top:10px;display:flex;justify-content:space-between;align-items:center;">
-        <span style="font-size:13px;font-weight:600;">Total Fee Revenue</span>
-        <b id="fltRevenue" style="font-size:18px;color:#13b981;">₹0</b>
-      </div>
     </div>
 
     <div class="card">
@@ -879,10 +914,26 @@
       <p style="font-size:12px;opacity:0.9;" id="storeModalSub">Manage records</p>
     </div>
     <div class="modal-body">
-      <label id="storeLbl1">Title / Item *</label>
-      <input type="text" id="storeInp1" placeholder="Enter details..." />
-      <label id="storeLbl2">Reference / Route / Code *</label>
-      <input type="text" id="storeInp2" placeholder="Enter details..." />
+      <div id="storeLibraryFields">
+        <label>Book Title &amp; Author *</label>
+        <input type="text" id="storeInp1" placeholder="Enter book details..." />
+        <label>Book Code / Issued To *</label>
+        <input type="text" id="storeInp2" placeholder="Enter code or student..." />
+      </div>
+      <div id="storeTransportFields" class="hidden">
+        <div class="grid-2">
+          <div><label>Route Name *</label><input type="text" id="trRoute" placeholder="e.g. Danapur - Shahpur" /></div>
+          <div><label>Bus / Vehicle No. *</label><input type="text" id="trBusNo" placeholder="e.g. BR01PA1234" /></div>
+        </div>
+        <div class="grid-2">
+          <div><label>Driver Name *</label><input type="text" id="trDriver" placeholder="Driver name" /></div>
+          <div><label>Driver Phone *</label><input type="tel" id="trPhone" placeholder="10-digit number" /></div>
+        </div>
+        <div class="grid-2">
+          <div><label>Pickup Point</label><input type="text" id="trPickup" placeholder="e.g. Thakurwadi Mor" /></div>
+          <div><label>Monthly Fare (₹)</label><input type="number" id="trFare" placeholder="e.g. 900" /></div>
+        </div>
+      </div>
       <button class="btn" onclick="saveStoreRecord()">Save Record</button>
       <div id="storeModalList" style="margin-top:12px;"></div>
     </div>
@@ -898,10 +949,10 @@
 
   let _schoolAuthInitialized = false;
   let allStudents = [], allTeachers = [], allReceipts = [], allTx = [], allEvents = [];
-  let recentAttDocs = [], todayAttDocs = [], allTimetable = [], allExamResults = [], allOnlineExams = [], allEnquiries = [];
+  let recentAttDocs = [], todayAttDocs = [], allExamResults = [], allOnlineExams = [], allEnquiries = [];
   let editStudentId = null, editTeacherId = null, currentStoreType = "Library";
   let currentSchoolCode = (localStorage.getItem("scholvenza_school_code") || "CP1001").toUpperCase();
-  let currentSchoolInfo = { name: "SCHOLVENZA", code: currentSchoolCode, address: "", phone: "", email: "", website: DEFAULT_SCHOOL_WEBSITE };
+  let currentSchoolInfo = { name: "SCHOLVENZA", code: currentSchoolCode, classes: "Nursery–12", session: "2026-27", address: "", phone: "", email: "", website: DEFAULT_SCHOOL_WEBSITE };
   let evPhotoData = "", tSignData = "", stPhotoData = "";
 
   const todayISO = new Date().toISOString().split("T")[0];
@@ -1021,15 +1072,17 @@
     currentSchoolInfo = {
       name: String(s.name || "SCHOLVENZA").trim(),
       code: String(s.code || currentSchoolCode).toUpperCase(),
+      classes: String(s.classes || "Nursery–12").trim(),
+      session: String(s.session || "2026-27").trim(),
       address: String(s.address || "").trim(),
       phone: String(s.phone || "").trim(),
-      email: String(s.email || "").trim(),
+      email: String(s.contactEmail || s.email || "").trim(),
       website: normalizeWebsite(s.website)
     };
     document.getElementById("schoolInfoName").textContent = `${currentSchoolInfo.name} (${currentSchoolInfo.code})`;
     document.getElementById("schoolInfoMeta").textContent =
-      [currentSchoolInfo.address, currentSchoolInfo.phone, currentSchoolInfo.email].filter(Boolean).join(" • ") ||
-      "Update address, phone & website in School Info";
+      `Class: ${currentSchoolInfo.classes} • Session: ${currentSchoolInfo.session} • ` +
+      ([currentSchoolInfo.address, currentSchoolInfo.email].filter(Boolean).join(" • ") || "Update address & email in School Info");
     const link = document.getElementById("schoolInfoWebsiteLink");
     link.href = currentSchoolInfo.website;
     link.textContent = currentSchoolInfo.website;
@@ -1198,7 +1251,7 @@
     await Promise.all([
       loadStudents(), loadTeachers(), loadReceipts(),
       loadTransactions(), loadEvents(), loadAttendanceAll(),
-      loadTimetableDash(), loadAcademicsDash(), loadEnquiriesDash()
+      loadAcademicsDash(), loadEnquiriesDash()
     ]);
     renderFullDashboard();
   }
@@ -1209,13 +1262,6 @@
       recentAttDocs = snap.docs.map(d => d.data());
       todayAttDocs = recentAttDocs.filter(d => d.date === todayISO);
     } catch (e) { recentAttDocs = []; todayAttDocs = []; }
-  }
-
-  async function loadTimetableDash() {
-    try {
-      const snap = await db.collection("timetable").where("schoolCode", "==", currentSchoolCode).get();
-      allTimetable = snap.docs.map(d => d.data());
-    } catch (e) { allTimetable = []; }
   }
 
   async function loadAcademicsDash() {
@@ -1400,14 +1446,6 @@
     } else {
       topBox.innerHTML = '<p class="empty">No online exam results submitted yet.</p>';
     }
-
-    const dayNames = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
-    const todayDay = dayNames[new Date().getDay()];
-    document.getElementById("todayDayLabel").textContent = todayDay;
-    const ttList = allTimetable.filter(t => (t.day || "").toLowerCase() === todayDay.toLowerCase());
-    document.getElementById("todayTimetableList").innerHTML = ttList.length
-      ? ttList.slice(0, 6).map(t => `<div class="act-item"><div class="act-dot" style="background:#e0e7ff;">⏰</div><div class="act-body"><b>${esc(t.subject || "Subject")} (${esc(t.class || "All")})</b><span>By ${esc(t.teacherName || "Teacher")}</span></div><div class="act-meta">${esc(t.time || "")}</div></div>`).join("")
-      : `<p class="empty">No timetable scheduled for ${esc(todayDay)}.</p>`;
 
     document.getElementById("dashEventsList").innerHTML = allEvents.length
       ? allEvents.slice(0, 4).map(ev => `<div class="act-item"><div class="act-dot" style="background:#cffafe;">🔔</div><div class="act-body"><b>${esc(ev.title)} (${esc(ev.type)})</b><span>${esc(ev.desc || "")}</span></div><div class="act-meta">${esc(ev.date || "")}</div></div>`).join("")
@@ -1604,20 +1642,40 @@
   // Library / Transport Store Modal
   async function openModuleStoreModal(type) {
     currentStoreType = type;
+    const isTransport = type === "Transport";
     document.getElementById("storeModalTitle").textContent = type + " Management";
-    document.getElementById("storeModalSub").textContent = type === "Library" ? "Track books & issue register" : "Track routes, vehicles & drivers";
-    document.getElementById("storeLbl1").textContent = type === "Library" ? "Book Title & Author *" : "Route Name & Stop *";
-    document.getElementById("storeLbl2").textContent = type === "Library" ? "Book Code / Issued To *" : "Vehicle No. & Driver Phone *";
+    document.getElementById("storeModalSub").textContent = isTransport ? "Route, bus no., driver, pickup & fare" : "Track books & issue register";
+    document.getElementById("storeLibraryFields").classList.toggle("hidden", isTransport);
+    document.getElementById("storeTransportFields").classList.toggle("hidden", !isTransport);
     document.getElementById("storeModal").classList.add("open");
     loadStoreRecords();
   }
   function closeStoreModal() { document.getElementById("storeModal").classList.remove("open"); }
   async function saveStoreRecord() {
-    const f1 = document.getElementById("storeInp1").value.trim();
-    const f2 = document.getElementById("storeInp2").value.trim();
-    if (!f1 || !f2) { alert("Fill both fields."); return; }
-    await db.collection("school_registers").add({ schoolCode: currentSchoolCode, type: currentStoreType, f1, f2, date: todayISO });
-    document.getElementById("storeInp1").value = ""; document.getElementById("storeInp2").value = "";
+    if (currentStoreType === "Transport") {
+      const route = document.getElementById("trRoute").value.trim();
+      const busNo = document.getElementById("trBusNo").value.trim().toUpperCase();
+      const driver = document.getElementById("trDriver").value.trim();
+      const phone = document.getElementById("trPhone").value.trim();
+      const pickup = document.getElementById("trPickup").value.trim();
+      const fare = Number(document.getElementById("trFare").value) || 0;
+      if (!route || !busNo || !driver || !phone) { alert("Fill route, bus no., driver & phone."); return; }
+      await db.collection("school_registers").add({
+        schoolCode: currentSchoolCode,
+        type: "Transport",
+        f1: `${route} (${busNo})`,
+        f2: `Driver: ${driver} • ${phone}` + (pickup ? ` • Pickup: ${pickup}` : "") + (fare ? ` • ₹${fare}/mo` : ""),
+        route, busNo, driver, phone, pickup, fare,
+        date: todayISO
+      });
+      ["trRoute", "trBusNo", "trDriver", "trPhone", "trPickup", "trFare"].forEach(id => { document.getElementById(id).value = ""; });
+    } else {
+      const f1 = document.getElementById("storeInp1").value.trim();
+      const f2 = document.getElementById("storeInp2").value.trim();
+      if (!f1 || !f2) { alert("Fill both fields."); return; }
+      await db.collection("school_registers").add({ schoolCode: currentSchoolCode, type: "Library", f1, f2, date: todayISO });
+      document.getElementById("storeInp1").value = ""; document.getElementById("storeInp2").value = "";
+    }
     loadStoreRecords();
   }
   async function loadStoreRecords() {
@@ -1663,7 +1721,12 @@
     const rev = allReceipts
       .filter(r => (!from || r.payDate >= from) && (!to || r.payDate <= to))
       .reduce((s, r) => s + (Number(r.paidAmount) || 0), 0);
+    const exp = allTx
+      .filter(t => t.type === "expense" && (!from || t.date >= from) && (!to || t.date <= to))
+      .reduce((s, t) => s + (Number(t.amount) || 0), 0);
     document.getElementById("fltRevenue").textContent = "₹" + rev.toLocaleString("en-IN");
+    const expEl = document.getElementById("fltExpenses");
+    if (expEl) expEl.textContent = "₹" + exp.toLocaleString("en-IN");
   }
 
   async function loadTransactions() {
@@ -1720,10 +1783,15 @@
       rollNo: s.rollNo, admDate: s.admDate, studentDob: s.dob, studentGender: s.gender || "Male",
       bloodGroup: s.bloodGroup || "", studentStream: s.stream || "GENERAL", aadharNo: s.aadharNo,
       studentHouse: s.house, apaarId: s.apaarId, penNumber: s.penNumber, studentUdise: s.udise,
-      studentAddress: s.address, fatherQual: s.fatherQual, fatherOcc: s.fatherOcc, fatherAadhaar: s.fatherAadhaar,
+      studentReligion: s.religion, studentNationality: s.nationality || "Indian",
+      studentCommunity: s.community, studentMotherTongue: s.motherTongue, studentLanguages: s.languagesKnown,
+      addrVillage: s.village, addrState: s.state, addrDistrict: s.district,
+      addrPostOffice: s.postOffice, addrPincode: s.pincode, addrPoliceStation: s.policeStation,
+      fatherQual: s.fatherQual, fatherOcc: s.fatherOcc, fatherAadhaar: s.fatherAadhaar,
       motherName: s.mother, motherQual: s.motherQual, motherOcc: s.motherOcc, motherPhone: s.motherPhone,
-      motherAadhaar: s.motherAadhaar, guardianName: s.guardianName, guardianRelation: s.guardianRelation,
-      guardianPhone: s.guardianPhone, guardianEmail: s.guardianEmail, guardianAddress: s.guardianAddress
+      guardianName: s.guardianName, guardianRelation: s.guardianRelation,
+      guardianPhone: s.guardianPhone, guardianEmail: s.guardianEmail,
+      guardianVillage: s.guardianVillage, guardianAddress: s.guardianAddress
     };
     Object.keys(fields).forEach(k => { const el = document.getElementById(k); if (el) el.value = fields[k] || ""; });
     if (s.photo) { stPhotoData = s.photo; const prev = document.getElementById("sPhotoPreview"); prev.src = s.photo; prev.style.display = "block"; }
@@ -1735,9 +1803,10 @@
   }
 
   function clearStudentForm() {
-    ["admNo","studentName","fatherName","parentPhone","parentEmail","rollNo","studentDob","aadharNo","studentHouse","apaarId","penNumber","studentUdise","studentAddress","fatherQual","fatherOcc","fatherAadhaar","motherName","motherQual","motherOcc","motherPhone","motherAadhaar","guardianName","guardianRelation","guardianPhone","guardianEmail","guardianAddress"].forEach(id => {
+    ["admNo","studentName","fatherName","parentPhone","parentEmail","rollNo","studentDob","aadharNo","studentHouse","apaarId","penNumber","studentUdise","studentReligion","studentCommunity","studentMotherTongue","studentLanguages","addrVillage","addrState","addrDistrict","addrPostOffice","addrPincode","addrPoliceStation","fatherQual","fatherOcc","fatherAadhaar","motherName","motherQual","motherOcc","motherPhone","guardianName","guardianRelation","guardianPhone","guardianEmail","guardianVillage","guardianAddress"].forEach(id => {
       const el = document.getElementById(id); if (el) el.value = "";
     });
+    document.getElementById("studentNationality").value = "Indian";
     stPhotoData = ""; document.getElementById("sPhotoPreview").style.display = "none";
     editStudentId = null; document.getElementById("studentSubmitBtn").textContent = "Save Admission & Create Parent Login";
   }
@@ -1760,21 +1829,37 @@
     }
     msg.style.color = "#5146e5"; msg.textContent = editStudentId ? "Updating..." : "Saving...";
     const parentAuthEmail = `${admNo.toLowerCase()}.${schoolCode.toLowerCase()}@parent.scholvenza.app`;
+    const village = document.getElementById("addrVillage").value.trim();
+    const state = document.getElementById("addrState").value.trim();
+    const district = document.getElementById("addrDistrict").value.trim();
+    const postOffice = document.getElementById("addrPostOffice").value.trim();
+    const pincode = document.getElementById("addrPincode").value.trim();
+    const policeStation = document.getElementById("addrPoliceStation").value.trim();
+    const composedAddress = [village, postOffice ? `PO: ${postOffice}` : "", policeStation ? `PS: ${policeStation}` : "", district, state, pincode].filter(Boolean).join(", ");
+
     const extraData = {
       rollNo: document.getElementById("rollNo").value.trim(), admDate: document.getElementById("admDate").value || todayISO,
       dob: document.getElementById("studentDob").value, gender: document.getElementById("studentGender").value,
-      bloodGroup: document.getElementById("bloodGroup").value, stream: document.getElementById("studentStream").value.trim() || "GENERAL",
+      bloodGroup: document.getElementById("bloodGroup").value, category: document.getElementById("studentStream").value, stream: document.getElementById("studentStream").value,
       aadharNo: document.getElementById("aadharNo").value.trim(), house: document.getElementById("studentHouse").value.trim(),
       apaarId: document.getElementById("apaarId").value.trim(), penNumber: document.getElementById("penNumber").value.trim(),
-      udise: document.getElementById("studentUdise").value.trim(), address: document.getElementById("studentAddress").value.trim(),
+      udise: document.getElementById("studentUdise").value.trim(),
+      religion: document.getElementById("studentReligion").value.trim(),
+      nationality: document.getElementById("studentNationality").value.trim() || "Indian",
+      community: document.getElementById("studentCommunity").value.trim(),
+      motherTongue: document.getElementById("studentMotherTongue").value.trim(),
+      languagesKnown: document.getElementById("studentLanguages").value.trim(),
+      village, state, district, postOffice, pincode, policeStation, address: composedAddress,
       photo: stPhotoData || "", fatherQual: document.getElementById("fatherQual").value.trim(),
       fatherOcc: document.getElementById("fatherOcc").value.trim(), fatherAadhaar: document.getElementById("fatherAadhaar").value.trim(),
       mother: document.getElementById("motherName").value.trim(), motherQual: document.getElementById("motherQual").value.trim(),
       motherOcc: document.getElementById("motherOcc").value.trim(), motherPhone: document.getElementById("motherPhone").value.trim(),
-      motherAadhaar: document.getElementById("motherAadhaar").value.trim(), guardianName: document.getElementById("guardianName").value.trim(),
+      guardianName: document.getElementById("guardianName").value.trim(),
       guardianRelation: document.getElementById("guardianRelation").value.trim(), guardianPhone: document.getElementById("guardianPhone").value.trim(),
-      guardianEmail: document.getElementById("guardianEmail").value.trim(), guardianAddress: document.getElementById("guardianAddress").value.trim(),
-      session: "2026-27"
+      guardianEmail: document.getElementById("guardianEmail").value.trim(),
+      guardianVillage: document.getElementById("guardianVillage").value.trim(),
+      guardianAddress: document.getElementById("guardianAddress").value.trim(),
+      session: currentSchoolInfo.session || "2026-27"
     };
     try {
       if (editStudentId) {
@@ -1796,6 +1881,41 @@
       }
       clearStudentForm(); await loadStudents(); renderFullDashboard();
     } catch (err) { msg.style.color = "#ef4444"; msg.textContent = err.message; }
+  }
+
+  async function importStudentsCSV(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const text = await file.text();
+    const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+    if (lines.length < 2) { alert("CSV khali hai ya sirf header hai."); return; }
+
+    const headers = lines[0].split(",").map(h => h.replace(/"/g, "").trim().toLowerCase());
+    let added = 0;
+    for (let i = 1; i < lines.length; i++) {
+      const cols = lines[i].split(",").map(c => c.replace(/^"|"$/g, "").trim());
+      const row = {};
+      headers.forEach((h, idx) => { row[h] = cols[idx] || ""; });
+      if (!row.name || !row.class) continue;
+
+      await db.collection("students").add({
+        schoolCode: currentSchoolCode,
+        admNo: (row.admno || generateAdmNo()).toUpperCase(),
+        name: row.name,
+        class: row.class,
+        section: (row.section || "A").toUpperCase(),
+        father: row.father || "",
+        phone: row.phone || "",
+        rollNo: row.rollno || "",
+        session: currentSchoolInfo.session || "2026-27",
+        createdAt: firebase.firestore.FieldValue.serverTimestamp()
+      });
+      added++;
+    }
+    alert(`${added} students successfully imported!`);
+    e.target.value = "";
+    await loadStudents();
+    renderFullDashboard();
   }
 
   async function loadStudents() {
@@ -1835,8 +1955,8 @@
 
   function exportStudentsExcel() {
     if (!allStudents.length) { alert("No students found to export."); return; }
-    const headers = ["Admission No","Roll No","Student Name","Class","Section","Date of Admission","DOB","Gender","Blood Group","Stream/Category","Aadhar No","Student House","Apaar ID","PEN Number","UDISE Code","Father Name","Father Qualification","Father Occupation","Father Aadhaar","Mother Name","Mother Qualification","Mother Occupation","Mother Mobile","Mother Aadhaar","Guardian Name","Guardian Relation","Guardian Phone","Guardian Email","Guardian Address","Parent Mobile","Parent Email","Address","School Code"];
-    const rows = allStudents.map(s => [s.admNo||"",s.rollNo||"",s.name||"",s.class||"",s.section||"",s.admDate||"",s.dob||"",s.gender||"",s.bloodGroup||"",s.stream||"",s.aadharNo||"",s.house||"",s.apaarId||"",s.penNumber||"",s.udise||"",s.father||"",s.fatherQual||"",s.fatherOcc||"",s.fatherAadhaar||"",s.mother||"",s.motherQual||"",s.motherOcc||"",s.motherPhone||"",s.motherAadhaar||"",s.guardianName||"",s.guardianRelation||"",s.guardianPhone||"",s.guardianEmail||"",s.guardianAddress||"",s.phone||"",s.parentEmail||"",s.address||"",s.schoolCode||currentSchoolCode]);
+    const headers = ["Admission No","Roll No","Student Name","Class","Section","Date of Admission","DOB","Gender","Blood Group","Category","Religion","Nationality","Community","Mother Tongue","Languages Known","Aadhar No","Student House","Apaar ID","PEN Number","UDISE Code","Village","State","District","Post Office","Pin-code","Police Station","Father Name","Father Qualification","Father Occupation","Mother Name","Mother Mobile","Guardian Name","Relation","Guardian Phone","Parent Mobile","Parent Email","School Code"];
+    const rows = allStudents.map(s => [s.admNo||"",s.rollNo||"",s.name||"",s.class||"",s.section||"",s.admDate||"",s.dob||"",s.gender||"",s.bloodGroup||"",s.category||s.stream||"",s.religion||"",s.nationality||"",s.community||"",s.motherTongue||"",s.languagesKnown||"",s.aadharNo||"",s.house||"",s.apaarId||"",s.penNumber||"",s.udise||"",s.village||"",s.state||"",s.district||"",s.postOffice||"",s.pincode||"",s.policeStation||"",s.father||"",s.fatherQual||"",s.fatherOcc||"",s.mother||"",s.motherPhone||"",s.guardianName||"",s.guardianRelation||"",s.guardianPhone||"",s.phone||"",s.parentEmail||"",s.schoolCode||currentSchoolCode]);
     const csvContent = [headers, ...rows].map(row => row.map(val => `"${String(val).replace(/"/g, '""')}"`).join(",")).join("\n");
     const blob = new Blob(["\uFEFF" + csvContent], { type: "text/csv;charset=utf-8;" });
     const url = URL.createObjectURL(blob); const a = document.createElement("a");
